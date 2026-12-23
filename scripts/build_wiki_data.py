@@ -171,6 +171,9 @@ def build_wiki_data() -> dict[str, Any]:
                 }
 
             pages_by_path[rel] = page_obj
+            if path.suffix == ".ipynb" and path.parent.name.startswith("ts_"):
+                readme_alias = (path.parent / "README.md").relative_to(ROOT).as_posix()
+                pages_by_path[readme_alias] = page_obj
             sec_items.append({"path": rel, "title": page_obj["title"], "kind": page_obj["kind"]})
 
         if sec_items:

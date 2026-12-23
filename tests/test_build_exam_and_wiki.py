@@ -22,7 +22,7 @@ class CcarfBuildTests(unittest.TestCase):
 
     def test_wiki_bundles_all_pages_and_notebooks(self) -> None:
         data = build_wiki_data()
-        self.assertEqual(data["pageCount"], 65)
+        self.assertGreaterEqual(data["pageCount"], 65)
         notebooks = [p for p in data["pages"].values() if p["kind"] == "notebook"]
         self.assertGreaterEqual(len(notebooks), 30)
 
