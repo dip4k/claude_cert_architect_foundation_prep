@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCAR-F Prep Wiki &amp; Exam Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button id="sidebarToggleBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Toggle sidebar" title="Toggle sidebar">
+          ☰
+        </button>
+        <span class="brand-badge">CCAR-F</span>
+        <h1>Claude Certified Architect – Foundations — Study Wiki &amp; Simulator</h1>
+      </div>
+      <nav class="topbar-nav" aria-label="Primary sections">
+        <button id="navWikiBtn" class="btn btn-sm btn-primary" type="button">📚 Study Wiki</button>
+        <button id="navSimBtn" class="btn btn-sm btn-ghost" type="button">📝 Exam Simulator</button>
+        <button id="themeToggleBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Toggle color theme">
+          🌙 Dark
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- WIKI WORKSPACE -->
+  <div id="wikiShell" class="wiki-shell">
+    <aside id="wikiSidebar" class="wiki-sidebar" aria-label="Wiki navigation">
+      <div class="sidebar-search-box">
+        <input id="wikiSearchInput" type="search" placeholder="Search wiki... (Ctrl+K or /)" aria-label="Search wiki" />
+      </div>
+      <div id="wikiProgressBox" class="wiki-progress-box">
+        <div class="wiki-progress-meta">
+          <span>Study Progress</span>
+          <strong id="wikiProgressLabel">0 / 0</strong>
+        </div>
+        <div class="bar-track"><div id="wikiProgressBar" class="bar-fill" style="width:0%"></div></div>
+      </div>
+      <div id="wikiSearchResults" class="search-results hidden"></div>
+      <div id="wikiNavTree" class="wiki-nav-tree"></div>
+    </aside>
+
+    <main class="wiki-main">
+      <div class="wiki-content-wrap">
+        <article id="wikiArticle" class="wiki-article">
+          <div id="wikiArticleHeader" class="wiki-article-header">
+            <div id="wikiBreadcrumb" class="wiki-breadcrumb muted"></div>
+            <div class="wiki-header-actions">
+              <button id="wikiCompleteBtn" class="btn btn-ghost btn-sm" type="button">○ Mark as Read</button>
+              <button id="wikiDomainPracticeBtn" class="btn btn-secondary btn-sm hidden" type="button">
+                Practice Domain Questions →
+              </button>
+            </div>
+          </div>
+          <div id="wikiBody" class="wiki-body"></div>
+          <div id="wikiPager" class="wiki-pager"></div>
+        </article>
+        <aside id="wikiTocCard" class="wiki-toc-card">
+          <h4>On This Page</h4>
+          <ul id="wikiTocList" class="wiki-toc-list"></ul>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- SIMULATOR WORKSPACE -->
+  <main id="simShell" class="container hidden">
+    <section id="homeView" class="view">
+      <div class="hero-card">
+        <div>
+          <h2>Interactive Browser Exam &amp; Study Simulator</h2>
+          <p class="muted">
+            Practice sets parsed directly from <code>practice_exam_bank_300/</code>.
+            Scaled scoring (100–1,000, passing cut score 720).
+          </p>
+        </div>
+        <div class="mode-selector" role="group" aria-label="Practice mode">
+          <label class="mode-pill">
+            <input type="radio" name="simMode" value="exam" checked />
+            <span>
+              <strong>Timed Exam Mode</strong>
+              <small>Countdown timer, answers hidden until submit</small>
+            </span>
+          </label>
+          <label class="mode-pill">
+            <input type="radio" name="simMode" value="practice" />
+            <span>
+              <strong>Study / Practice Mode</strong>
+              <small>Instant answer check &amp; detailed explanations</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div id="resumeBanner" class="resume-banner hidden">
+        <div>
+          <strong>In-progress session found:</strong>
+          <span id="resumeSummary"></span>
+        </div>
+        <div class="resume-actions">
+          <button id="resumeBtn" class="btn btn-primary" type="button">Resume</button>
+          <button id="discardResumeBtn" class="btn btn-ghost" type="button">Discard</button>
+        </div>
+      </div>
+
+      <h3 class="section-title">Select a Practice Set</h3>
+      <div id="examGrid" class="exam-grid"></div>
+
+      <div class="domain-drill-card">
+        <div>
+          <h3>Custom Domain Drill</h3>
+          <p class="muted">Practice all questions for a specific blueprint domain across the full item pool.</p>
+        </div>
+        <div class="domain-drill-controls">
+          <select id="domainSelect" aria-label="Select domain"></select>
+          <button id="startDomainDrillBtn" class="btn btn-secondary" type="button">Start Domain Drill</button>
+        </div>
+      </div>
+
+      <div id="historySection" class="history-section hidden">
+        <div class="history-header">
+          <h3 class="section-title">Recent Attempts (Saved in Browser)</h3>
+          <button id="clearHistoryBtn" class="btn btn-ghost btn-sm" type="button">Clear History</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+    <section id="runnerView" class="view hidden">
+      <div class="runner-header">
+        <div class="runner-meta">
+          <button id="exitExamBtn" class="btn btn-ghost btn-sm" type="button">← Back</button>
+          <div>
+            <h2 id="runnerTitle">Practice Set</h2>
+            <span id="runnerModeBadge" class="badge">Timed Exam</span>
+          </div>
+        </div>
+        <div class="runner-controls">
+          <div id="timerBox" class="timer-box" aria-live="polite">
+            <span class="timer-label">Time Left</span>
+            <strong id="timerDisplay">60:00</strong>
+          </div>
+          <button id="submitExamBtn" class="btn btn-primary" type="button">Submit Exam</button>
+        </div>
+      </div>
+
+      <div class="runner-layout">
+        <article class="question-card">
+          <div class="question-top">
+            <div class="question-tags">
+              <span id="qNumberBadge" class="badge badge-accent">Q1 / 30</span>
+              <span id="qIdBadge" class="badge">Q1</span>
+              <span id="qDomainBadge" class="badge">D1: Agentic Architecture</span>
+              <span id="qMultiBadge" class="badge badge-warn hidden">Select TWO</span>
+            </div>
+            <button id="flagBtn" class="btn btn-ghost btn-sm" type="button">⚑ Flag</button>
+          </div>
+
+          <div id="qPrompt" class="question-prompt"></div>
+
+          <div id="qOptions" class="options-list" role="group" aria-label="Answer choices"></div>
+
+          <div id="practiceCheckRow" class="practice-check-row hidden">
+            <button id="checkAnswerBtn" class="btn btn-secondary" type="button">Check Answer</button>
+          </div>
+
+          <div id="rationalePanel" class="rationale-panel hidden"></div>
+
+          <div class="question-nav">
+            <button id="prevBtn" class="btn btn-ghost" type="button">← Previous</button>
+            <span class="keyboard-hint muted">Keys: A–E select · ←/→ navigate · F flag</span>
+            <button id="nextBtn" class="btn btn-primary" type="button">Next →</button>
+          </div>
+        </article>
+
+        <aside class="navigator-card">
+          <div class="nav-card-header">
+            <h3>Question Map</h3>
+            <span id="answeredCountLabel" class="muted">0 / 30 answered</span>
+          </div>
+          <div id="questionGrid" class="q-grid"></div>
+          <div class="legend">
+            <span><i class="dot dot-answered"></i> Answered</span>
+            <span><i class="dot dot-flagged"></i> Flagged</span>
+            <span><i class="dot dot-current"></i> Current</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="resultsView" class="view hidden">
+      <div class="results-header">
+        <div>
+          <h2 id="resultsTitle">Exam Results</h2>
+          <p id="resultsSubtitle" class="muted"></p>
+        </div>
+        <div class="results-actions">
+          <button id="retakeBtn" class="btn btn-secondary" type="button">Retake Exam</button>
+          <button id="resultsHomeBtn" class="btn btn-primary" type="button">All Exams</button>
+        </div>
+      </div>
+
+      <div class="score-summary-grid">
+        <div class="score-card">
+          <span class="score-label">Scaled Score (100–1,000)</span>
+          <div class="score-big">
+            <strong id="scaledScoreVal">0</strong>
+            <span id="passBadge" class="badge">PASS</span>
+          </div>
+          <small class="muted">Passing benchmark: 720</small>
+        </div>
+        <div class="score-card">
+          <span class="score-label">Raw Accuracy</span>
+          <div class="score-big"><strong id="rawScoreVal">0 / 0</strong></div>
+          <small id="percentVal" class="muted">0%</small>
+        </div>
+        <div class="score-card">
+          <span class="score-label">Time Used</span>
+          <div class="score-big"><strong id="timeUsedVal">0m 00s</strong></div>
+          <small id="flaggedSummaryVal" class="muted">0 flagged</small>
+        </div>
+      </div>
+
+      <div class="domain-breakdown-card">
+        <h3>Domain Breakdown</h3>
+        <div id="domainBars" class="domain-bars"></div>
+      </div>
+
+      <div class="review-section">
+        <div class="review-toolbar">
+          <h3>Question-by-Question Review</h3>
+          <div class="filter-pills" role="group" aria-label="Filter review items">
+            <button class="btn btn-sm btn-secondary filter-btn active" data-filter="all" type="button">All</button>
+            <button class="btn btn-sm btn-ghost filter-btn" data-filter="incorrect" type="button">Incorrect Only</button>
+            <button class="btn btn-sm btn-ghost filter-btn" data-filter="flagged" type="button">Flagged Only</button>
+          </div>
+        </div>
+        <div id="reviewList" class="review-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <button id="backToTopBtn" class="back-to-top hidden" type="button" aria-label="Back to top" title="Back to top">
+    ↑ Top
+  </button>
+
+  <script src="./wiki-data.js"></script>
+  <script src="./exams-data.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+  <script src="./app.js"></script>
+</body>
+</html>
