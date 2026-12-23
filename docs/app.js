@@ -486,11 +486,12 @@
           py.FS.writeFile(full, content, { encoding: "utf8" });
         });
         await py.runPythonAsync(`
-import os, sys
+import importlib, os, sys
 os.chdir("/repo/Notebooks")
 for p in ("/repo", "/repo/Notebooks", "/repo/Agent-Patterns"):
     if p not in sys.path:
         sys.path.insert(0, p)
+importlib.invalidate_caches()
 `);
         pyodideInstance = py;
         if (statusEl) statusEl.textContent = "Python 3.12 (Pyodide) Ready";
