@@ -480,7 +480,10 @@
         py.FS.mkdirTree("/repo/Agent-Patterns");
         const pyFiles = (WIKI && WIKI.pythonFiles) || {};
         Object.entries(pyFiles).forEach(([rel, content]) => {
-          py.FS.writeFile(`/repo/${rel}`, content, { encoding: "utf8" });
+          const full = `/repo/${rel}`;
+          const dir = full.slice(0, full.lastIndexOf("/"));
+          if (dir) py.FS.mkdirTree(dir);
+          py.FS.writeFile(full, content, { encoding: "utf8" });
         });
         await py.runPythonAsync(`
 import os, sys

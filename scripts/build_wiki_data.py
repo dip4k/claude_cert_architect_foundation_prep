@@ -179,11 +179,83 @@ def build_wiki_data() -> dict[str, Any]:
         if sec_items:
             sections_out.append({"id": sec_id, "title": sec_title, "items": sec_items})
 
+    python_files: dict[str, str] = {
+        "pyproject.toml": '[project]\nname = "ccar-f-browser"\nversion = "1.0.0"\n',
+        "lib/__init__.py": '"""In-browser simulation helpers for CCAR-F notebooks."""\n',
+        "lib/mock_claude.py": '''"""Offline mock Anthropic client for in-browser notebook execution."""
+from __future__ import annotations
+from typing import Any
+
+
+class MockContentBlock:
+    def __init__(self, block_type: str = "text", **kwargs: Any) -> None:
+        self.type = block_type
+        self.text = kwargs.get("text", "")
+        self.id = kwargs.get("id", "toolu_mock_01")
+        self.name = kwargs.get("name", "")
+        self.input = kwargs.get("input", {})
+        self.thinking = kwargs.get("thinking", "")
+        self.signature = kwargs.get("signature", "")
+        for k, v in kwargs.items():
+            setattr(self, k, v)
+
+
+class MockMessageResponse:
+    def __init__(self, content: list[Any] | None = None, stop_reason: str = "end_turn", **kwargs: Any) -> None:
+        self.content = content or []
+        self.stop_reason = stop_reason
+        self.model = kwargs.get("model", "claude-sonnet-4-5")
+        self.usage = kwargs.get("usage", {"input_tokens": 100, "output_tokens": 50})
+        for k, v in kwargs.items():
+            setattr(self, k, v)
+
+
+class _MessagesAPI:
+    def __init__(self, responses: list[Any]) -> None:
+        self._responses = list(responses)
+        self._idx = 0
+        self.calls: list[dict[str, Any]] = []
+
+    def create(self, **kwargs: Any) -> MockMessageResponse:
+        self.calls.append(kwargs)
+        if self._idx < len(self._responses):
+            resp = self._responses[self._idx]
+            self._idx += 1
+            return resp
+        return MockMessageResponse(
+            content=[MockContentBlock(block_type="text", text="Simulation complete.")],
+            stop_reason="end_turn",
+        )
+
+
+class MockClaudeClient:
+    def __init__(self, responses: list[Any] | None = None) -> None:
+        self.messages = _MessagesAPI(responses or [])
+''',
+        "lib/response_logger.py": '''"""In-memory ResponseTrail stub for in-browser notebook execution."""
+from __future__ import annotations
+from typing import Any
+
+
+class ResponseTrail:
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        self.events: list[dict[str, Any]] = []
+
+    def log(self, *args: Any, **kwargs: Any) -> None:
+        self.events.append({"args": args, "kwargs": kwargs})
+
+    def record(self, *args: Any, **kwargs: Any) -> None:
+        self.events.append({"args": args, "kwargs": kwargs})
+
+    def summary(self) -> dict[str, Any]:
+        return {"event_count": len(self.events)}
+''',
+    }
     return {
         "sections": sections_out,
         "pages": pages_by_path,
         "pageCount": len(pages_by_path),
-        "pythonFiles": {},
+        "pythonFiles": python_files,
     }
 
 
