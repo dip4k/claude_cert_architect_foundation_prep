@@ -175,7 +175,7 @@ strong, b {
 .container {
   width: 100%;
   margin: 0;
-  padding: 1rem 1.25rem 2.5rem;
+  padding: 0.65rem 0.85rem 2rem;
 }
 
 .btn {
@@ -222,7 +222,7 @@ strong, b {
   width: 100%;
   margin: 0;
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: 232px minmax(0, 1fr);
   min-height: calc(100vh - 54px);
   transition: grid-template-columns 0.18s ease;
 }
@@ -240,7 +240,7 @@ strong, b {
 
 .wiki-main {
   position: relative;
-  padding: 0.75rem 0.9rem 2.5rem 1.15rem;
+  padding: 0.5rem 0.6rem 2rem 0.85rem;
   min-width: 0;
 }
 
@@ -248,7 +248,7 @@ strong, b {
   position: fixed;
   top: 50%;
   transform: translateY(-50%);
-  left: 248px;
+  left: 232px;
   z-index: 35;
   width: 18px;
   height: 46px;
@@ -275,7 +275,7 @@ strong, b {
 .wiki-sidebar {
   background: var(--sidebar-bg);
   border-right: 1px solid var(--border);
-  padding: 0.9rem 0.75rem 2rem;
+  padding: 0.65rem 0.55rem 1.75rem;
   position: sticky;
   top: 56px;
   height: calc(100vh - 56px);
@@ -450,8 +450,8 @@ strong, b {
 
 .wiki-content-wrap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 210px;
-  gap: 0.85rem;
+  grid-template-columns: minmax(0, 1fr) 195px;
+  gap: 0.6rem;
   align-items: start;
 }
 
@@ -467,7 +467,7 @@ strong, b {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.3rem 1.55rem;
+  padding: 1rem 1.25rem;
   box-shadow: var(--shadow);
   min-width: 0;
 }
@@ -938,7 +938,7 @@ strong, b {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 0.9rem 1rem;
+  padding: 0.7rem 0.8rem;
   position: sticky;
   top: 70px;
   max-height: calc(100vh - 140px);
@@ -1219,8 +1219,8 @@ select {
 
 .runner-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 265px;
-  gap: 1.2rem;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 0.85rem;
   align-items: start;
 }
 
@@ -1232,7 +1232,7 @@ select {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.35rem;
+  padding: 1.05rem 1.2rem;
   box-shadow: var(--shadow);
 }
 
