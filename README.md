@@ -9,6 +9,9 @@ Comprehensive hands-on curriculum and practice repository for the **Claude Certi
 
 Features end-to-end production implementations for **100% of the 5 Exam Domains (all 27 Task Statements)**, interactive simulations for the **6 Official Production Scenarios**, and a **247-test zero-token offline test suite**.
 
+> 🌐 **Interactive Study Wiki & Exam Simulator (Live):** [https://dip4k.github.io/claude_cert_architect_foundation_prep/](https://dip4k.github.io/claude_cert_architect_foundation_prep/)  
+> **All Certification Wikis:** [CCDV-F](https://dip4k.github.io/claude_cert_developer_foundation_prep/) · [CCDV-P](https://dip4k.github.io/claude_cert_developer_professional_prep/) · **CCAR-F** (`claude_cert_architect_foundation_prep`) · [CCAR-P](https://dip4k.github.io/claude_cert_architect_professional_prep/)
+
 ---
 
 ## 🧭 The Systems Architect Shift
