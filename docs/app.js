@@ -856,7 +856,79 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     els.resultsView.classList.toggle("hidden", name !== "results");
   }
 
-  function renderMermaidDiagrams() {
+  function classifyMermaidText(text) {
+    const t = String(text || "").toLowerCase();
+    if (/(security|safety|hitl|pii|guard|block|deny|injection|risk|fail|error|quarantine|redaction)/.test(t)) {
+      return { key: "sec", icon: "🔒" };
+    }
+    if (/(eval|test|reliab|metric|valid|pass|check|cache|judge|score|audit)/.test(t)) {
+      return { key: "eval", icon: "✅" };
+    }
+    if (/(tool|mcp|integrat|api|payload|schema|json|oauth|idempoten|extract)/.test(t)) {
+      return { key: "tool", icon: "🛠️" };
+    }
+    if (/(deploy|ci|adr|govern|stakeholder|lifecycle|cloud|bedrock|vertex|foundry|surface|policy)/.test(t)) {
+      return { key: "ops", icon: "🚀" };
+    }
+    if (/(rout|branch|triage|escalat|decision|if |choose|\?)/.test(t)) {
+      return { key: "warn", icon: "⚡" };
+    }
+    return { key: "core", icon: "🤖" };
+  }
+
+  function enhanceMermaidSource(src) {
+    return String(src || "").replace(/(\b[A-Za-z0-9_]+\s*\[\s*")([^"]+)("\s*\])/g, (m, p1, label, p3) => {
+      if (/^[\u{1F300}-\u{1FAFF}✅⚡🔒🛠️🚀🤖]/u.test(label.trim())) return m;
+      const { icon } = classifyMermaidText(label);
+      return `${p1}${icon} ${label}${p3}`;
+    });
+  }
+
+  function colorizeMermaidSvgs(nodes, isDark) {
+    const palettes = isDark
+      ? {
+          sec:  { fill: "#3b1820", stroke: "#f87171", text: "#ffe4e6" },
+          eval: { fill: "#133128", stroke: "#34d399", text: "#d1fae5" },
+          tool: { fill: "#2a1f42", stroke: "#a78bfa", text: "#ede9fe" },
+          ops:  { fill: "#143038", stroke: "#22d3ee", text: "#cffafe" },
+          warn: { fill: "#382810", stroke: "#fbbf24", text: "#fef3c7" },
+          core: { fill: "#1a2e4c", stroke: "#60a5fa", text: "#dbeafe" },
+        }
+      : {
+          sec:  { fill: "#fee2e2", stroke: "#dc2626", text: "#7f1d1d" },
+          eval: { fill: "#d1fae5", stroke: "#059669", text: "#064e3b" },
+          tool: { fill: "#ede9fe", stroke: "#7c3aed", text: "#4c1d95" },
+          ops:  { fill: "#cffafe", stroke: "#0891b2", text: "#164e63" },
+          warn: { fill: "#fef3c7", stroke: "#d97706", text: "#78350f" },
+          core: { fill: "#dbeafe", stroke: "#2563eb", text: "#1e3a8a" },
+        };
+
+    const fallbackOrder = ["core", "eval", "tool", "ops", "warn"];
+    nodes.forEach((container) => {
+      const nodeEls = container.querySelectorAll("g.node");
+      nodeEls.forEach((g, idx) => {
+        const labelText = g.textContent || "";
+        const isDiamond = Boolean(g.querySelector("polygon"));
+        let { key } = classifyMermaidText(labelText);
+        if (isDiamond) key = "warn";
+        else if (key === "core" && nodeEls.length > 3) {
+          key = fallbackOrder[idx % fallbackOrder.length];
+        }
+        const pal = palettes[key] || palettes.core;
+        g.querySelectorAll("rect, polygon, circle, ellipse, path").forEach((shape) => {
+          shape.style.fill = pal.fill;
+          shape.style.stroke = pal.stroke;
+          shape.style.strokeWidth = "1.75px";
+        });
+        g.querySelectorAll("text, tspan, span, p, div").forEach((txt) => {
+          txt.style.color = pal.text;
+          txt.style.fill = pal.text;
+        });
+      });
+    });
+  }
+
+  async function renderMermaidDiagrams() {
     if (!window.mermaid || !els.wikiBody) return;
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     try {
@@ -867,25 +939,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
           ? {
               darkMode: true,
               background: "#1e2024",
-              primaryColor: "#1e3a5f",
-              primaryTextColor: "#f0f7ff",
+              primaryColor: "#1a2e4c",
+              primaryTextColor: "#dbeafe",
               primaryBorderColor: "#60a5fa",
-              secondaryColor: "#164e4a",
-              secondaryTextColor: "#e6fffa",
-              secondaryBorderColor: "#2dd4bf",
-              tertiaryColor: "#3b275e",
-              tertiaryTextColor: "#f5f3ff",
-              tertiaryBorderColor: "#a78bfa",
               lineColor: "#94a3b8",
               edgeLabelBackground: "#1e2024",
-              clusterBkg: "#262830",
-              clusterBorder: "#4b5563",
-              actorBkg: "#1e3a5f",
-              actorBorder: "#60a5fa",
-              actorTextColor: "#f0f7ff",
-              noteBkgColor: "#422c14",
-              noteBorderColor: "#fbbf24",
-              noteTextColor: "#fef3c7",
               fontFamily: "Inter, -apple-system, sans-serif",
               fontSize: "14px",
             }
@@ -895,22 +953,8 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
               primaryColor: "#dbeafe",
               primaryTextColor: "#1e3a8a",
               primaryBorderColor: "#2563eb",
-              secondaryColor: "#ccfbf1",
-              secondaryTextColor: "#134e4a",
-              secondaryBorderColor: "#0d9488",
-              tertiaryColor: "#ede9fe",
-              tertiaryTextColor: "#4c1d95",
-              tertiaryBorderColor: "#7c3aed",
               lineColor: "#475569",
               edgeLabelBackground: "#ffffff",
-              clusterBkg: "#f8fafc",
-              clusterBorder: "#cbd5e1",
-              actorBkg: "#dbeafe",
-              actorBorder: "#2563eb",
-              actorTextColor: "#1e3a8a",
-              noteBkgColor: "#fef3c7",
-              noteBorderColor: "#d97706",
-              noteTextColor: "#78350f",
               fontFamily: "Inter, -apple-system, sans-serif",
               fontSize: "14px",
             },
@@ -920,11 +964,12 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         const src = node.getAttribute("data-mermaid-src");
         if (src) {
           node.removeAttribute("data-processed");
-          node.textContent = src;
+          node.textContent = enhanceMermaidSource(src);
         }
       });
       if (nodes.length) {
-        window.mermaid.run({ nodes });
+        await window.mermaid.run({ nodes });
+        colorizeMermaidSvgs(nodes, isDark);
       }
     } catch {
       // Fallback leaves raw mermaid text visible
