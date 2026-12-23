@@ -64,6 +64,28 @@ SECTIONS: list[tuple[str, str, list[str]]] = [
 ]
 
 
+def _friendly_sidebar_title(rel: str, raw_title: str, path: Path) -> str:
+    """Create concise, scannable sidebar titles for CCAR-F domains and scenarios."""
+    if rel.startswith("domain"):
+        if path.name == "README.md":
+            return "📖 Domain Overview"
+        if path.name == "KEY_CONCEPTS.md":
+            return "💡 Key Concepts"
+        if path.name == "CHEATSHEET.md":
+            return "⚡ Cheatsheet"
+        if path.suffix == ".ipynb":
+            short = re.sub(r"^Task Statement\s+", "", raw_title, flags=re.IGNORECASE).strip()
+            return short
+    if rel.startswith("scenarios/scenario_"):
+        m = re.match(r"scenarios/scenario_(\d+)_([^/]+)/", rel)
+        if m:
+            num = m.group(1)
+            slug = m.group(2).replace("_", " ").title()
+            if path.name == "SCENARIO_GUIDE.md":
+                return f"🎬 S{num}: {slug} Guide"
+            if path.name == "scenario_workbench.ipynb":
+                return f"🧪 S{num}: {slug} Lab"
+    return raw_title
 def _extract_md_title(content: str, fallback: str) -> str:
     for line in content.splitlines():
         if line.startswith("# "):
@@ -126,29 +148,25 @@ def build_wiki_data() -> dict[str, Any]:
 
             if path.suffix == ".ipynb":
                 parsed = _parse_notebook(path)
+                sidebar_title = _friendly_sidebar_title(rel, parsed["title"], path)
                 page_obj: dict[str, Any] = {
                     "path": rel,
                     "sectionId": sec_id,
                     "sectionTitle": sec_title,
                     "kind": "notebook",
-                    "title": parsed["title"],
+                    "title": sidebar_title,
                     "cells": parsed["cells"],
                 }
             else:
                 md_text = path.read_text(encoding="utf-8")
-                title = _extract_md_title(md_text, path.stem)
-                if path.name == "README.md" and rel.startswith("domain"):
-                    title = f"Overview: {title}"
-                elif path.name == "KEY_CONCEPTS.md":
-                    title = f"Key Concepts: {title}"
-                elif path.name == "CHEATSHEET.md":
-                    title = f"Cheatsheet: {title}"
+                raw_title = _extract_md_title(md_text, path.stem)
+                sidebar_title = _friendly_sidebar_title(rel, raw_title, path)
                 page_obj = {
                     "path": rel,
                     "sectionId": sec_id,
                     "sectionTitle": sec_title,
                     "kind": "markdown",
-                    "title": title,
+                    "title": sidebar_title,
                     "content": md_text,
                 }
 
