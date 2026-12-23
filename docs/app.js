@@ -439,6 +439,12 @@
     state.workspace = ws;
     els.wikiShell.classList.toggle("hidden", ws !== "wiki");
     els.simShell.classList.toggle("hidden", ws !== "sim");
+    if (els.sidebarToggleBtn) {
+      els.sidebarToggleBtn.classList.toggle("hidden", ws !== "wiki");
+    }
+    if (ws !== "wiki" && els.wikiSidebar) {
+      els.wikiSidebar.classList.remove("open");
+    }
     els.navWikiBtn.className = `btn btn-sm ${ws === "wiki" ? "btn-primary" : "btn-ghost"}`;
     els.navSimBtn.className = `btn btn-sm ${ws === "sim" ? "btn-primary" : "btn-ghost"}`;
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -1380,7 +1386,13 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
   }
 
   function wireEvents() {
-    els.navWikiBtn.addEventListener("click", () => openWikiPage(state.currentWikiPath || "README.md"));
+    els.navWikiBtn.addEventListener("click", () => {
+      if (state.workspace !== "wiki") {
+        els.wikiShell.classList.remove("sidebar-collapsed");
+        localStorage.setItem(STORAGE_SIDEBAR_KEY, "0");
+      }
+      openWikiPage(state.currentWikiPath || "README.md");
+    });
     els.navSimBtn.addEventListener("click", () => {
       window.location.hash = "#simulator";
       renderSimHome();
