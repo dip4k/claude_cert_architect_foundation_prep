@@ -65,7 +65,17 @@ SECTIONS: list[tuple[str, str, list[str]]] = [
 
 
 def _friendly_sidebar_title(rel: str, raw_title: str, path: Path) -> str:
-    """Create concise, scannable sidebar titles for CCAR-F domains and scenarios."""
+    """Create concise, consistently cased sidebar titles for CCAR-F."""
+    overview_map = {
+        "README.md": "Suite Home & Overview",
+        "EXAM_BLUEPRINT.md": "Exam Blueprint",
+        "EXAM_DISTRACTORS_PLAYBOOK.md": "Exam Distractors Playbook",
+        "EXAM_REFRESHER.md": "Exam Refresher",
+        "PROGRESS.md": "Study Progress Log",
+        "practice_exam_bank_300/README.md": "Practice Exam Bank (385 Items)",
+    }
+    if rel in overview_map:
+        return overview_map[rel]
     if rel.startswith("domain"):
         if path.name == "README.md":
             return "📖 Domain Overview"
@@ -76,6 +86,10 @@ def _friendly_sidebar_title(rel: str, raw_title: str, path: Path) -> str:
         if path.suffix == ".ipynb":
             short = re.sub(r"^Task Statement\s+", "", raw_title, flags=re.IGNORECASE).strip()
             return short
+    if rel == "scenarios/README.md":
+        return "Scenarios Overview"
+    if rel == "scenarios/MASTER_SCENARIO_PRACTICE.md":
+        return "Master Scenario Practice"
     if rel.startswith("scenarios/scenario_"):
         m = re.match(r"scenarios/scenario_(\d+)_([^/]+)/", rel)
         if m:
