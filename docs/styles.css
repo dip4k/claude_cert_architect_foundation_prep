@@ -1049,6 +1049,7 @@ strong, b {
 @media (max-width: 1120px) {
   .wiki-content-wrap { grid-template-columns: 1fr; }
   .wiki-toc-card { display: none; }
+  #tocToggleBtn { display: none; }
 }
 
 @media (max-width: 860px) {
