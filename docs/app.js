@@ -27,6 +27,8 @@
     navWikiBtn: document.getElementById("navWikiBtn"),
     navSimBtn: document.getElementById("navSimBtn"),
     sidebarToggleBtn: document.getElementById("sidebarToggleBtn"),
+    tocToggleBtn: document.getElementById("tocToggleBtn"),
+    wikiContentWrap: document.getElementById("wikiContentWrap"),
     backToTopBtn: document.getElementById("backToTopBtn"),
     wikiShell: document.getElementById("wikiShell"),
     wikiSidebar: document.getElementById("wikiSidebar"),
@@ -1447,12 +1449,20 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     });
     els.sidebarToggleBtn.addEventListener("click", () => {
       if (window.innerWidth <= 860) {
-        els.wikiSidebar.classList.toggle("open");
+        const isOpen = els.wikiSidebar.classList.toggle("open");
+        els.sidebarToggleBtn.textContent = isOpen ? "‹" : "›";
       } else {
         const collapsed = els.wikiShell.classList.toggle("sidebar-collapsed");
+        els.sidebarToggleBtn.textContent = collapsed ? "›" : "‹";
         localStorage.setItem(STORAGE_SIDEBAR_KEY, collapsed ? "1" : "0");
       }
     });
+    if (els.tocToggleBtn && els.wikiContentWrap) {
+      els.tocToggleBtn.addEventListener("click", () => {
+        const hidden = els.wikiContentWrap.classList.toggle("toc-collapsed");
+        els.tocToggleBtn.textContent = hidden ? "📑 Show TOC" : "📑 Hide TOC";
+      });
+    }
     els.backToTopBtn.addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });

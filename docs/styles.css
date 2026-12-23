@@ -175,7 +175,7 @@ strong, b {
 .container {
   width: 100%;
   margin: 0;
-  padding: 1.25rem 1.75rem 3rem;
+  padding: 1rem 1.25rem 2.5rem;
 }
 
 .btn {
@@ -222,7 +222,7 @@ strong, b {
   width: 100%;
   margin: 0;
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
+  grid-template-columns: 248px minmax(0, 1fr);
   min-height: calc(100vh - 54px);
   transition: grid-template-columns 0.18s ease;
 }
@@ -236,6 +236,40 @@ strong, b {
   padding: 0;
   border-right: none;
   overflow: hidden;
+}
+
+.wiki-main {
+  position: relative;
+  padding: 0.75rem 0.9rem 2.5rem 1.15rem;
+  min-width: 0;
+}
+
+.sidebar-rail-btn {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 248px;
+  z-index: 35;
+  width: 18px;
+  height: 46px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: left 0.18s ease, color 0.15s, border-color 0.15s;
+}
+.sidebar-rail-btn:hover { color: var(--primary); border-color: var(--primary); }
+.wiki-shell.sidebar-collapsed .sidebar-rail-btn {
+  left: 0;
+  border-left: 1px solid var(--border);
 }
 
 .wiki-sidebar {
@@ -414,23 +448,26 @@ strong, b {
   color: var(--violet);
 }
 
-.wiki-main {
-  padding: 1.25rem 1.5rem 3rem;
-  min-width: 0;
-}
-
 .wiki-content-wrap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
-  gap: 1.35rem;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 0.85rem;
   align-items: start;
+}
+
+.wiki-content-wrap.toc-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wiki-content-wrap.toc-collapsed .wiki-toc-card {
+  display: none;
 }
 
 .wiki-article {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 1.65rem 2rem;
+  padding: 1.3rem 1.55rem;
   box-shadow: var(--shadow);
   min-width: 0;
 }
@@ -1017,18 +1054,19 @@ strong, b {
 @media (max-width: 860px) {
   .mobile-only { display: inline-flex !important; }
   .wiki-shell { grid-template-columns: 1fr; }
+  .sidebar-rail-btn { left: 0; border-left: 1px solid var(--border); }
   .wiki-sidebar {
     display: none;
     position: fixed;
     left: 0;
     top: 54px;
-    width: 280px;
+    width: 265px;
     z-index: 40;
     box-shadow: var(--shadow);
   }
   .wiki-sidebar.open { display: block; }
-  .wiki-main { padding: 0.9rem; }
-  .wiki-article { padding: 1.15rem; }
+  .wiki-main { padding: 0.7rem 0.7rem 2rem; }
+  .wiki-article { padding: 1.05rem; }
 }
 
 /* SIMULATOR STYLES */

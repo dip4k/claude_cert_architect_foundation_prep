@@ -265,6 +265,15 @@ class ResponseTrail:
         return {"event_count": len(self.events)}
 ''',
     }
+    for py_path in sorted(ROOT.glob("domain*/*.py")) + sorted(ROOT.glob("domain*/ts_*/*.py")):
+        rel_py = py_path.relative_to(ROOT).as_posix()
+        python_files[rel_py] = py_path.read_text(encoding="utf-8", errors="ignore")
+    for d in sorted(ROOT.glob("domain*")):
+        if d.is_dir():
+            python_files.setdefault(f"{d.name}/__init__.py", "")
+            for sub in sorted(d.glob("ts_*")):
+                if sub.is_dir():
+                    python_files.setdefault(f"{d.name}/{sub.name}/__init__.py", "")
     return {
         "sections": sections_out,
         "pages": pages_by_path,

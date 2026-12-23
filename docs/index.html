@@ -13,9 +13,6 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <button id="sidebarToggleBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Toggle sidebar" title="Toggle sidebar">
-          ☰
-        </button>
         <span class="brand-badge">CCAR-F</span>
         <h1>Claude Certified Architect – Foundations — Study Wiki &amp; Simulator</h1>
       </div>
@@ -48,12 +45,16 @@
     </aside>
 
     <main class="wiki-main">
-      <div class="wiki-content-wrap">
+      <button id="sidebarToggleBtn" class="sidebar-rail-btn" type="button" aria-label="Toggle left sidebar" title="Toggle left sidebar">
+        ‹
+      </button>
+      <div id="wikiContentWrap" class="wiki-content-wrap">
         <article id="wikiArticle" class="wiki-article">
           <div id="wikiArticleHeader" class="wiki-article-header">
             <div id="wikiBreadcrumb" class="wiki-breadcrumb muted"></div>
             <div class="wiki-header-actions">
               <button id="wikiCompleteBtn" class="btn btn-ghost btn-sm" type="button">○ Mark as Read</button>
+              <button id="tocToggleBtn" class="btn btn-ghost btn-sm" type="button" title="Toggle right sidebar">📑 TOC</button>
               <button id="wikiDomainPracticeBtn" class="btn btn-secondary btn-sm hidden" type="button">
                 Practice Domain Questions →
               </button>
