@@ -944,8 +944,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
   function initTheme() {
     const saved = localStorage.getItem(STORAGE_THEME_KEY) || "light";
     applyTheme(saved);
-    const collapsed = localStorage.getItem(STORAGE_SIDEBAR_KEY) === "1";
-    if (collapsed) els.wikiShell.classList.add("sidebar-collapsed");
+    els.wikiShell.classList.remove("sidebar-collapsed");
   }
 
   function toggleTheme() {
