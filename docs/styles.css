@@ -500,10 +500,10 @@ strong, b {
   letter-spacing: -0.014em;
 }
 
-.wiki-body h1 { font-size: 1.8rem; margin-top: 0; font-weight: 600; line-height: 1.28; }
-.wiki-body h2 { font-size: 1.38rem; margin-top: 1.9rem; font-weight: 600; padding-bottom: 0.38rem; border-bottom: 1px solid var(--border-subtle); }
-.wiki-body h3 { font-size: 1.16rem; margin-top: 1.45rem; font-weight: 600; }
-.wiki-body h4 { font-size: 1.04rem; margin-top: 1.15rem; font-weight: 550; }
+.wiki-body h1 { font-size: 1.8rem; margin-top: 0; font-weight: 600; line-height: 1.28; padding-bottom: 0.55rem; border-bottom: 2px solid var(--border); }
+.wiki-body h2 { font-size: 1.38rem; margin-top: 2.15rem; padding-top: 1.1rem; font-weight: 600; padding-bottom: 0.4rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border-subtle); }
+.wiki-body h3 { font-size: 1.16rem; margin-top: 1.55rem; padding: 0.4rem 0 0.2rem 0.65rem; font-weight: 600; border-left: 3px solid var(--primary); border-top: 1px dashed var(--border-subtle); }
+.wiki-body h4 { font-size: 1.04rem; margin-top: 1.15rem; padding-left: 0.55rem; font-weight: 550; border-left: 2px solid var(--border); }
 
 .wiki-body p { margin: 0.85rem 0; }
 .wiki-body ul, .wiki-body ol { padding-left: 1.4rem; margin: 0.75rem 0 1.1rem; }
