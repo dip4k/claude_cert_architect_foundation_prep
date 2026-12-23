@@ -137,6 +137,12 @@ def build_wiki_data() -> dict[str, Any]:
             else:
                 md_text = path.read_text(encoding="utf-8")
                 title = _extract_md_title(md_text, path.stem)
+                if path.name == "README.md" and rel.startswith("domain"):
+                    title = f"Overview: {title}"
+                elif path.name == "KEY_CONCEPTS.md":
+                    title = f"Key Concepts: {title}"
+                elif path.name == "CHEATSHEET.md":
+                    title = f"Cheatsheet: {title}"
                 page_obj = {
                     "path": rel,
                     "sectionId": sec_id,
