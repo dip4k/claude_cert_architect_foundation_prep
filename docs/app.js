@@ -73,6 +73,7 @@
     qOptions: document.getElementById("qOptions"),
     practiceCheckRow: document.getElementById("practiceCheckRow"),
     checkAnswerBtn: document.getElementById("checkAnswerBtn"),
+    copyQuestionPromptBtn: document.getElementById("copyQuestionPromptBtn"),
     rationalePanel: document.getElementById("rationalePanel"),
     prevBtn: document.getElementById("prevBtn"),
     nextBtn: document.getElementById("nextBtn"),
@@ -1154,6 +1155,98 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     return a.length > 0 && a === b;
   }
 
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fallback below for restricted contexts (e.g., file://)
+      }
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function formatQuestionPromptForAI(q, userAns) {
+    const examTitle = state.exam?.title || "Claude Certification Practice Exam";
+    const optionsLines = Object.entries(q.options || {})
+      .map(([letter, text]) => `- **${letter}:** ${text}`)
+      .join("\n");
+    const whyIncorrectLines = Object.entries(q.whyIncorrect || {})
+      .map(([letter, text]) => `  - **${letter}:** ${text}`)
+      .join("\n");
+    const selectedText = userAns && userAns.length ? userAns.join(", ") : "Not answered";
+    const certLabel = DATA.version || "Claude Certification";
+
+    const lines = [
+      "## Role",
+      `You are an expert Anthropic Claude Certification (${certLabel}) instructor and systems architect.`,
+      "",
+      "## Intent",
+      `Perform a deep technical analysis of the exam question below so I can master both this specific scenario and the surrounding ${certLabel} exam blueprint concepts. Please:`,
+      "1. Explain the core architectural or API principle behind the correct answer and why it is optimal here.",
+      "2. Break down why each distractor is incorrect or suboptimal (including subtle version, SDK, or policy traps).",
+      "3. Highlight related blueprint concepts, edge cases, and concrete code or workflow patterns I should explore next.",
+      "",
+      "## Question Context",
+      `- **Exam:** ${examTitle}`,
+      `- **Question ID:** ${q.id}`,
+      `- **Domain:** ${q.domain}: ${q.domainName}`,
+    ];
+    if (q.topic) lines.push(`- **Topic:** ${q.topic}`);
+    lines.push(
+      `- **Type:** ${q.multiSelect ? "Multiple-Response (Select TWO)" : "Single-Choice"}`,
+      "",
+      "## Question",
+      q.prompt || "",
+      "",
+      "## Options",
+      optionsLines,
+      "",
+      "## Official Answer & Rationale",
+      `- **My Selected Answer:** ${selectedText}`,
+      `- **Correct Answer:** ${(q.answer || []).join(", ")}`,
+      `- **Why Correct:** ${q.whyCorrect || ""}`
+    );
+    if (whyIncorrectLines) {
+      lines.push("- **Why Other Options Are Incorrect:**", whyIncorrectLines);
+    }
+    if (q.examHint) {
+      lines.push(`- **Exam Hint:** ${q.examHint}`);
+    }
+    return lines.join("\n");
+  }
+
+  async function triggerCopyPrompt(btn, q, userAns) {
+    if (!btn || !q) return;
+    const originalText = btn.dataset.originalLabel || btn.textContent;
+    btn.dataset.originalLabel = originalText;
+    const promptText = formatQuestionPromptForAI(q, userAns);
+    const ok = await copyTextToClipboard(promptText);
+    btn.textContent = ok ? "✓ Copied Prompt!" : "Copy failed";
+    if (ok) btn.classList.add("btn-copied");
+    window.clearTimeout(Number(btn.dataset.copyTimer || 0));
+    btn.dataset.copyTimer = String(
+      window.setTimeout(() => {
+        btn.textContent = originalText;
+        btn.classList.remove("btn-copied");
+      }, 1600)
+    );
+  }
+
   function renderRationaleHtml(q, userAns) {
     const ok = isAnswerCorrect(q, userAns);
     const incItems = Object.entries(q.whyIncorrect || {})
@@ -1378,11 +1471,18 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
             <span class="badge">${escapeHtml(q.domain)}: ${escapeHtml(q.domainName)}</span>
             ${isFlagged ? '<span class="badge badge-warn">⚑ Flagged</span>' : ""}
           </div>
-          <span class="muted">Your answer: <strong>${escapeHtml(userAns.join(", ") || "—")}</strong></span>
+          <div class="review-item-actions">
+            <span class="muted">Your answer: <strong>${escapeHtml(userAns.join(", ") || "—")}</strong></span>
+            <button type="button" class="btn btn-ghost btn-sm review-copy-btn" title="Copy question, answer, and rationale as a ready-to-paste AI prompt">📋 Copy Prompt for AI</button>
+          </div>
         </div>
         <div class="question-prompt">${renderRichText(q.prompt)}</div>
         <div class="rationale-panel ${ok ? "is-correct" : "is-wrong"}">${renderRationaleHtml(q, userAns)}</div>
       `;
+      const copyBtn = card.querySelector(".review-copy-btn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", () => triggerCopyPrompt(copyBtn, q, userAns));
+      }
       els.reviewList.appendChild(card);
     });
     if (!els.reviewList.children.length) {
@@ -1706,6 +1806,13 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       renderQuestion();
       renderNavigator();
     });
+    if (els.copyQuestionPromptBtn) {
+      els.copyQuestionPromptBtn.addEventListener("click", () => {
+        const q = state.exam?.questions?.[state.currentIndex];
+        if (!q) return;
+        triggerCopyPrompt(els.copyQuestionPromptBtn, q, state.answers[q.id] || []);
+      });
+    }
     els.prevBtn.addEventListener("click", () => {
       if (state.currentIndex > 0) {
         state.currentIndex -= 1;
