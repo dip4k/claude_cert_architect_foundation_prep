@@ -53,33 +53,33 @@ flowchart LR
 
 | # | Domain | TS | Topic | The Golden Rule | Notebook | Wrong Answer to Reject |
 | :---: | :---: | :---: | :--- | :--- | :---: | :--- |
-| **1** | 🏗️ D1 | **1.1** | **Loop Control** | `response.stop_reason == "end_turn"` is the **only true exit**. Loop on `"tool_use"`; `MAX_ITERATIONS` is an emergency cap only. | [TS 1.1](domain1/ts_1_1_multi_tool_agent_loop/ts_1_1_multi_tool_agent_loop.ipynb) | Checking chat text for `"I am finished"` or using a fixed counter as the normal exit. |
-| **2** | 🏗️ D1 | **1.4, 1.5** | **Safety Gates & Hooks** | Hard rules (ID checks, refunds > \$500) must run in **code gates or `PreToolUse` hooks**; `PostToolUse` trims/redacts outputs. | [TS 1.4](domain1/ts_1_4_prerequisite_enforcement/ts_1_4_prerequisite_enforcement.ipynb)<br>[TS 1.5](domain1/ts_1_5_sdk_hooks/ts_1_5_sdk_hooks.ipynb) | Relying on prompt warnings (`"be careful to verify"`); prompts fail probabilistically. |
+| **1** | 🏗️ D1 | **1.1** | **Loop Control** | `response.stop_reason == "end_turn"` is the **only true exit**. Loop on `"tool_use"`, and use `MAX_ITERATIONS` as an emergency cap only. | [TS 1.1](domain1/ts_1_1_multi_tool_agent_loop/ts_1_1_multi_tool_agent_loop.ipynb) | Checking chat text for `"I am finished"` or using a fixed counter as the normal exit. |
+| **2** | 🏗️ D1 | **1.4, 1.5** | **Safety Gates & Hooks** | Hard rules (ID checks, refunds > $500) must run in **code gates or `PreToolUse` hooks**. Use `PostToolUse` only to trim or redact outputs. | [TS 1.4](domain1/ts_1_4_prerequisite_enforcement/ts_1_4_prerequisite_enforcement.ipynb)<br>[TS 1.5](domain1/ts_1_5_sdk_hooks/ts_1_5_sdk_hooks.ipynb) | Relying on prompt warnings (`"be careful to verify"`), because prompts fail probabilistically. |
 | **3** | 🏗️ D1 | **1.2** | **Subagent Isolation** | Subagents start with **zero memory (`[]`)**. Route all traffic through the coordinator and inject needed facts into every prompt. | [TS 1.2](domain1/ts_1_2_coordinator_subagents/ts_1_2_coordinator_subagents.ipynb) | Peer-to-peer subagent mesh, or assuming subagents inherit parent chat history. |
 | **4** | 🏗️ D1 | **1.3** | **Parallel Spawning** | Allow `"Agent"` (formerly `"Task"`) in `allowedTools` and emit **multiple `Agent` calls in one turn** to run concurrently. | [TS 1.3](domain1/ts_1_3_subagent_invocation_spawning/ts_1_3_subagent_invocation_spawning.ipynb) | Calling subagents one by one across separate turns, or forgetting `Agent` in `allowedTools`. |
-| **5** | 🏗️ D1 | **1.6** | **Task Decomposition** | Use **Two-Pass Prompt Chaining** (Pass 1 per-file + Pass 2 cross-file integration) for large reviews; **adaptive** plans for open discovery. | [TS 1.6](domain1/ts_1_6_task_decomposition/ts_1_6_task_decomposition.ipynb) | Dumping 15 files into one prompt or switching to a bigger model/context window. |
-| **6** | 🏗️ D1 | **1.7** | **Session Lifecycle** | `--resume` when files are valid; `--fork-session` to compare branches; **fresh session + summary** when tool results go stale. | [TS 1.7](domain1/ts_1_7_session_management/ts_1_7_session_management.ipynb) | Silently resuming a 60-turn session after a git rebase or large refactor. |
+| **5** | 🏗️ D1 | **1.6** | **Task Decomposition** | Use **Two-Pass Prompt Chaining** (Pass 1 per-file plus Pass 2 cross-file integration) for large reviews, and use **adaptive** plans for open discovery. | [TS 1.6](domain1/ts_1_6_task_decomposition/ts_1_6_task_decomposition.ipynb) | Dumping 15 files into one prompt or switching to a bigger model/context window. |
+| **6** | 🏗️ D1 | **1.7** | **Session Lifecycle** | Use `--resume` when files are valid, `--fork-session` to compare branches, and a **fresh session with a summary** when tool results go stale. | [TS 1.7](domain1/ts_1_7_session_management/ts_1_7_session_management.ipynb) | Silently resuming a 60-turn session after a git rebase or large refactor. |
 | **7** | 🔧 D2 | **2.1** | **Tool Descriptions** | Fix misrouting by writing **rich descriptions** (purpose, input formats, examples, edge cases, negative `BOUNDARY` rules). | [TS 2.1](domain2/ts_2_1_tool_interface_design/ts_2_1_tool_interface_design.ipynb) | Building an external ML router, adding few-shot bloat, or merging unrelated tools. |
 | **8** | 🔧 D2 | **2.2** | **Tool Errors & Empty Sets** | Return `isError: true`, category (`transient`/`validation`/`business`/`permission`), and `isRetryable`. **0 matches = valid empty (`isError: false`)**. | [TS 2.2](domain2/ts_2_2_mcp_structured_errors/ts_2_2_mcp_structured_errors.ipynb) | Returning `"Operation failed"`, or marking 0 search results as an error. |
 | **9** | 🔧 D2 | **2.3** | **Tool Budget & `tool_choice`** | Keep **4–5 scoped tools per role**. Use `tool_choice` (`auto`/`any`/named)—**never force tools when extended thinking is on** (HTTP 400). | [TS 2.3](domain2/ts_2_3_tool_distribution_and_choice/ts_2_3_tool_distribution_and_choice.ipynb) | Giving 18+ tools to every agent, or combining `any`/forced tool with `thinking`. |
-| **10** | 🔧 D2 | **2.4** | **MCP Config & Resources** | Team servers go in **`.mcp.json`** with **`${ENV_VAR}` secrets**; personal in `~/.claude.json`; expose static schemas as **MCP Resources**. | [TS 2.4](domain2/ts_2_4_mcp_server_integration/ts_2_4_mcp_server_integration.ipynb) | Committing raw API tokens to Git or wasting bash turns exploring schemas. |
+| **10** | 🔧 D2 | **2.4** | **MCP Config & Resources** | Team servers go in **`.mcp.json`** with **`${ENV_VAR}` secrets**, while personal servers live in `~/.claude.json`. Expose static schemas as **MCP Resources**. | [TS 2.4](domain2/ts_2_4_mcp_server_integration/ts_2_4_mcp_server_integration.ipynb) | Committing raw API tokens to Git or wasting bash turns exploring schemas. |
 | **11** | 🔧 D2 | **2.5** | **Built-in Discovery & Edit** | Explore incrementally (**`Glob` → `Grep` → chunked `Read`** + wrapper aliases). On `Edit` collision: expand anchor, then **`Read` + `Write`**. | [TS 2.5](domain2/ts_2_5_builtin_tools_usage/ts_2_5_builtin_tools_usage.ipynb) | Reading 300 files upfront, or repeating the same failing `Edit`. |
 | **12** | 💻 D3 | **3.1** | **`CLAUDE.md` Hierarchy** | Shared team rules live in **project `./CLAUDE.md` / `.claude/CLAUDE.md`** (< 200 lines + `@import`), never personal `~/.claude/CLAUDE.md`. Debug with `/memory`. | [TS 3.1](domain3/ts_3_1_claude_code_workflows/ts_3_1_claude_code_workflows.ipynb) | Putting team standards in home directories (invisible to teammates and CI). |
 | **13** | 💻 D3 | **3.2** | **Commands & Skills** | Team shortcuts go in `.claude/commands/`. Noisy on-demand workflows use **`SKILL.md` with `context: fork`** and scoped `allowed-tools`. | [TS 3.2](domain3/ts_3_2_slash_commands_and_skills/ts_3_2_slash_commands_and_skills.ipynb) | Running verbose discovery skills inline in the main conversation. |
 | **14** | 💻 D3 | **3.3** | **Path-Scoped Rules** | Use **`.claude/rules/*.md` with YAML `paths:` globs** (e.g. `**/*.test.tsx`) for conventions spanning many directories. | [TS 3.3](domain3/ts_3_3_path_specific_rules/ts_3_3_path_specific_rules.ipynb) | Copy-pasting `CLAUDE.md` into 30 subdirectories. |
-| **15** | 💻 D3 | **3.4, 3.5** | **Plan Mode & Refinement** | Use **Plan Mode** for multi-file/ambiguous changes; **Direct Execution** for clear 1-file bugs. Refine with **2–3 I/O examples** & the **Interview Pattern**. | [TS 3.4](domain3/ts_3_4_plan_mode_and_refinement/ts_3_4_plan_mode_and_refinement.ipynb)<br>[TS 3.5](domain3/ts_3_5_iterative_refinement_interview/ts_3_5_iterative_refinement_interview.ipynb) | Entering Plan Mode for a 1-line stack-trace fix, or giving vague prose (`"be careful"`). |
+| **15** | 💻 D3 | **3.4, 3.5** | **Plan Mode & Refinement** | Use **Plan Mode** for multi-file or ambiguous changes, and **Direct Execution** for clear single-file bugs. Refine outputs with **2–3 I/O examples** and the **Interview Pattern**. | [TS 3.4](domain3/ts_3_4_plan_mode_and_refinement/ts_3_4_plan_mode_and_refinement.ipynb)<br>[TS 3.5](domain3/ts_3_5_iterative_refinement_interview/ts_3_5_iterative_refinement_interview.ipynb) | Entering Plan Mode for a 1-line stack-trace fix, or giving vague prose (`"be careful"`). |
 | **16** | 💻 D3 | **3.6** | **Headless CI/CD** | Run CI with **`claude -p` (`--print`)**, `--output-format json`, and `--json-schema`, using an **independent review instance**. | [TS 3.6](domain3/ts_3_6_cicd_pipeline_automation/ts_3_6_cicd_pipeline_automation.ipynb) | Running `claude` without `-p` (hangs), or inventing flags (`--batch`, `CLAUDE_HEADLESS`). |
 | **17** | 🎯 D4 | **4.1** | **Explicit Criteria** | Define concrete **report vs. skip** rules, **negative boundaries**, and code severity examples. **Disable noisy categories** while refining. | [TS 4.1](domain4/ts_4_1_explicit_criteria_classification/ts_4_1_explicit_criteria_classification.ipynb) | Prompting `"be conservative"` or filtering alerts by self-reported confidence. |
 | **18** | 🎯 D4 | **4.2** | **Few-Shot Diversity** | Provide **2–4 targeted examples** across **varied layouts** (table, narrative, receipt) with explicit reasoning and `null` cases. | [TS 4.2](domain4/ts_4_2_few_shot_and_multi_instance/ts_4_2_few_shot_and_multi_instance.ipynb) | Providing 15 identical tabular examples (causes layout overfitting). |
 | **19** | 🎯 D4 | **4.3** | **Guaranteed JSON** | Enforce JSON syntax via **`tool_use` + `input_schema`** (`strict: true`) and check **math/semantics in Python code**. | [TS 4.3](domain4/ts_4_3_structured_output_tool_use/ts_4_3_structured_output_tool_use.ipynb) | Asking for markdown ` ```json ` prose, or assuming a schema verifies arithmetic. |
-| **20** | 🎯 D4 | **4.3, 4.4** | **Nullables & Retry Limits** | Mark uncertain fields **`["string", "null"]`** + `"unclear"`/`"other"` enums. Retry fixable format/math errors; **fast-fail absent facts**. | [TS 4.3](domain4/ts_4_3_structured_output_tool_use/ts_4_3_structured_output_tool_use.ipynb)<br>[TS 4.4](domain4/ts_4_4_validation_retry_feedback/ts_4_4_validation_retry_feedback.ipynb) | Making every field required, or retrying 5 times when the source lacks the fact. |
+| **20** | 🎯 D4 | **4.3, 4.4** | **Nullables & Retry Limits** | Mark uncertain fields **`["string", "null"]`** with `"unclear"` and `"other"` enums. Retry fixable format or math errors, and **fast-fail absent facts**. | [TS 4.3](domain4/ts_4_3_structured_output_tool_use/ts_4_3_structured_output_tool_use.ipynb)<br>[TS 4.4](domain4/ts_4_4_validation_retry_feedback/ts_4_4_validation_retry_feedback.ipynb) | Making every field required, or retrying 5 times when the source lacks the fact. |
 | **21** | 🎯 D4 | **4.5** | **Message Batches** | **50% off**, up to **24h window**, no latency SLA. Test on a sample first, match by **`custom_id`**, and resubmit only failed IDs. | [TS 4.5](domain4/ts_4_5_message_batches_api/ts_4_5_message_batches_api.ipynb) | Batching blocking pre-merge PR checks, or resubmitting an entire 10k batch. |
-| **22** | 🎯 D4 | **4.6** | **Independent Multi-Pass** | Eliminate self-review bias with an **independent reviewer**; split PRs into **Pass 1 (per-file) + Pass 2 (integration)**; route low confidence to humans. | [TS 4.6](domain4/ts_4_6_multi_pass_review/ts_4_6_multi_pass_review.ipynb) | Having the generating session review its own code, or silently dropping low-confidence findings. |
-| **23** | 🛡️ D5 | **5.1, 5.4** | **Case Facts & External Memory** | Pin exact IDs/amounts in **Case Facts** outside summaries; trim 40+ tool fields early; put key findings first; use **`scratchpad.md` & `/compact`**. | [TS 5.1](domain5/ts_5_1_context_preservation/ts_5_1_context_preservation.ipynb)<br>[TS 5.4](domain5/ts_5_4_scratchpads_and_human_review/ts_5_4_scratchpads_and_human_review.ipynb) | Trusting progressive summaries to keep exact numbers, or telling Claude `"don't forget"`. |
+| **22** | 🎯 D4 | **4.6** | **Independent Multi-Pass** | Eliminate self-review bias with an **independent reviewer**. Split PRs into **Pass 1 (per-file) and Pass 2 (integration)**, and route low-confidence items to humans. | [TS 4.6](domain4/ts_4_6_multi_pass_review/ts_4_6_multi_pass_review.ipynb) | Having the generating session review its own code, or silently dropping low-confidence findings. |
+| **23** | 🛡️ D5 | **5.1, 5.4** | **Case Facts & External Memory** | Pin exact IDs and amounts in **Case Facts** outside summaries, trim 40+ tool fields early, put key findings first, and use **`scratchpad.md` with `/compact`**. | [TS 5.1](domain5/ts_5_1_context_preservation/ts_5_1_context_preservation.ipynb)<br>[TS 5.4](domain5/ts_5_4_scratchpads_and_human_review/ts_5_4_scratchpads_and_human_review.ipynb) | Trusting progressive summaries to keep exact numbers, or telling Claude `"don't forget"`. |
 | **24** | 🛡️ D5 | **5.2** | **Escalation & Ambiguity** | **Escalate immediately** on human request, policy gap, or no progress. On multiple DB matches, **ask for more IDs**—never guess. | [TS 5.2](domain5/ts_5_2_escalation_and_provenance/ts_5_2_escalation_and_provenance.ipynb) | Escalating from sentiment/confidence scores, or picking the most recent customer match. |
-| **25** | 🛡️ D5 | **5.3** | **Propagation & Coverage** | Subagents retry `transient` errors locally, then return structured error context; coordinator continues and adds **Coverage Notices**. | [TS 5.3](domain5/ts_5_3_error_propagation_coverage/ts_5_3_error_propagation_coverage.ipynb) | Aborting the whole workflow on one outage, or hiding missing sources. |
+| **25** | 🛡️ D5 | **5.3** | **Propagation & Coverage** | Subagents retry `transient` errors locally and then return structured error context, while the coordinator continues and adds **Coverage Notices**. | [TS 5.3](domain5/ts_5_3_error_propagation_coverage/ts_5_3_error_propagation_coverage.ipynb) | Aborting the whole workflow on one outage, or hiding missing sources. |
 | **26** | 🛡️ D5 | **5.5** | **Segmented Audit Sampling** | Measure accuracy **per `(type, field)` segment**, calibrate field confidence on labeled sets, and **audit 5–10% stratified samples** (including high-confidence). | [TS 5.5](domain5/ts_5_5_human_review_calibration/ts_5_5_human_review_calibration.ipynb) | Approving 100% automation from 97% aggregate accuracy. |
-| **27** | 🛡️ D5 | **5.6** | **Provenance & Conflicts** | Preserve **claim-source mappings & dates**; show conflicting values **side-by-side**; distinguish timelines from conflicts; render by content type. | [TS 5.6](domain5/ts_5_6_provenance_and_uncertainty/ts_5_6_provenance_and_uncertainty.ipynb) | Averaging conflicting numbers (`$1.35B`) or flagging different years as contradictions. |
+| **27** | 🛡️ D5 | **5.6** | **Provenance & Conflicts** | Preserve **claim-source mappings and dates**, show conflicting values **side-by-side**, distinguish timelines from conflicts, and render by content type. | [TS 5.6](domain5/ts_5_6_provenance_and_uncertainty/ts_5_6_provenance_and_uncertainty.ipynb) | Averaging conflicting numbers (`$1.35B`) or flagging different years as contradictions. |
 
 ---
 
@@ -118,13 +118,13 @@ for _ in range(MAX_ITERATIONS):
 
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Check `content[0].text` for `'All tasks completed'`, or increase the loop cap to 50."
-  - *Why it breaks:* Narration text fires early; larger caps waste calls on short tasks and still cut off longer ones.
+  - *Why it breaks:* Narration text fires early, while larger fixed caps waste calls on short tasks and still cut off longer ones.
   - *Real fix:* Branch strictly on `response.stop_reason` (`end_turn`, `tool_use`, `pause_turn`), preserve `thinking` blocks verbatim, and keep `MAX_ITERATIONS` as an error fallback only.
-- **🧠 Memory Hook:** *Read `stop_reason`, never the chat text; echo assistant blocks unchanged.*
+- **🧠 Memory Hook:** *Read `stop_reason`, never the chat text, and echo assistant blocks unchanged.*
 
 ##### Rule 2: Real Code Gates vs. Polite Prompt Signs ([TS 1.4](domain1/ts_1_4_prerequisite_enforcement/README.md) · [TS 1.5](domain1/ts_1_5_sdk_hooks/README.md))
-- **🧒 Simple Picture:** A paper sign on a bank vault saying `"Authorized Staff Only"` will not stop a burglar. An electronic turnstile with a keycard reader will. Prompts are paper signs; code gates and hooks are turnstiles.
-- **💥 Why Naive Fails:** Prompts are **probabilistic**—even 99% compliance leaks 1 unauthorized refund in 100 under pressure or edge cases. And `PostToolUse` runs *after* execution, so it cannot un-send money; it only normalizes, trims, or redacts tool outputs before they enter context.
+- **🧒 Simple Picture:** A paper sign on a bank vault saying `"Authorized Staff Only"` will not stop a burglar, whereas an electronic turnstile with a keycard reader will. Prompts are paper signs, and code gates and hooks are turnstiles.
+- **💥 Why Naive Fails:** Prompts are **probabilistic**—even 99% compliance leaks 1 unauthorized refund in 100 under pressure or edge cases. And `PostToolUse` runs *after* execution, so it cannot un-send money. Instead, it only normalizes, trims, or redacts tool outputs before they enter context.
 - **✅ Working Pattern:**
 
 | Approach | Where It Runs | Reliability | Behavior / Failure Mode | Exam Verdict |
@@ -132,12 +132,12 @@ for _ in range(MAX_ITERATIONS):
 | **System Prompt Warning** | Prompt text ("Never refund without ID") | Probabilistic (~95–98%) | Bypassed by urgent user wording | **Reject** |
 | **Few-Shot Prompting** | 3 in-context examples | Probabilistic (~98%) | Fails on unseen edge cases | **Reject** |
 | **Programmatic Code Gate** | Python `if` check in tool handler | **100% Deterministic** | Blocks unverified calls before execution | **Correct Answer** |
-| **SDK Hook (`PreToolUse`)** | Claude Agent SDK interceptor | **100% Deterministic** | Denies policy/amount violations (e.g. > \$500) before tool runs | **Correct Answer** |
+| **SDK Hook (`PreToolUse`)** | Claude Agent SDK interceptor | **100% Deterministic** | Denies policy/amount violations (e.g. > $500) before tool runs | **Correct Answer** |
 
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Add bold uppercase instructions: `'NEVER ISSUE A REFUND WITHOUT VERIFYING IDENTITY'`."
   - *Why it breaks:* A demanding customer (*"Emergency, refund me now!"*) causes Claude's helpfulness to override prompt rules.
-  - *Real fix:* Gate execution in Python workflow state (`if not state.verified: return error`) or a `PreToolUse` hook; use `PostToolUse` for output cleanup/trimming.
+  - *Real fix:* Gate execution in Python workflow state (`if not state.verified: return error`) or a `PreToolUse` hook, and reserve `PostToolUse` for output cleanup and trimming.
 - **🧠 Memory Hook:** *Rules that must never break go in code gates or `PreToolUse` hooks, never prompts.*
 
 ##### Rule 3: Hub-and-Spoke Coordinator & Subagent Isolation ([TS 1.2](domain1/ts_1_2_coordinator_subagents/README.md))
@@ -149,9 +149,9 @@ for _ in range(MAX_ITERATIONS):
   - Run a coverage check (`evaluate_synthesis`) on returned findings and re-delegate missing slices.
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "The final report missed music trends even though the art and film subagents returned great results—tune the synthesis subagent's prompt."
-  - *Why it breaks:* The synthesis agent only sees what it receives; the coordinator decomposed the query too narrowly and never assigned music.
+  - *Why it breaks:* The synthesis agent only sees what it receives, and here the coordinator decomposed the query too narrowly and never assigned music.
   - *Real fix:* Fix the **coordinator's decomposition** to cover every topic slice and inject explicit context into every subagent call.
-- **🧠 Memory Hook:** *Subagents start blind (`[]`); all traffic flows through the coordinator.*
+- **🧠 Memory Hook:** *Subagents start blind (`[]`), and all traffic flows through the coordinator.*
 
 ##### Rule 4: Single-Turn Concurrent Subagent Spawning ([TS 1.3](domain1/ts_1_3_subagent_invocation_spawning/README.md))
 - **🧒 Simple Picture:** A restaurant kitchen sending appetizer, salad, and dessert tickets out at the same time instead of waiting for each course to finish before starting the next.
@@ -179,13 +179,13 @@ flowchart TD
 - **🧒 Simple Picture:** Grading 15 student essays: grade each essay individually with a fresh checklist first, then do one comparison pass to spot contradictions across essays. For exploring an unknown cave, draw the map first and adapt as you discover new tunnels.
 - **💥 Why Naive Fails:** Stuffing 14 changed files into one giant review prompt causes **attention dilution**—file 1 gets style nitpicks while cross-file security bugs in file 12 are missed. Using a fixed script for unfamiliar legacy codebases breaks as soon as real dependencies surprise you.
 - **✅ Working Pattern:**
-  - **Known repeatable multi-file workflow (PR review):** **Two-Pass Prompt Chaining** — Pass 1 reviews each file in isolation (fast worker `claude-haiku-4-5`) producing compact finding cards + signatures; Pass 2 audits cross-file contracts (`claude-sonnet-4-5`).
+  - **Known repeatable multi-file workflow (PR review):** **Two-Pass Prompt Chaining** — Pass 1 reviews each file in isolation (with a fast worker like `claude-haiku-4-5`) to produce compact finding cards and signatures, and Pass 2 audits cross-file contracts (`claude-sonnet-4-5`).
   - **Open-ended discovery ("add tests to legacy repo"):** **Dynamic Adaptive Decomposition** — map structure, prioritize high-risk modules, and adapt the plan after each step.
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Upgrade to a larger model/context window, vote 3 times, or ask developers to split PRs into 1-file PRs."
-  - *Why it breaks:* Bigger windows still dilute attention; voting repeats the same single-pass blind spot.
+  - *Why it breaks:* Bigger windows still dilute attention, and voting repeats the same single-pass blind spot.
   - *Real fix:* Split into per-file Pass 1 + cross-file Pass 2.
-- **🧠 Memory Hook:** *Fixed workflow → two-pass chain; unknown legacy repo → map, prioritize, adapt.*
+- **🧠 Memory Hook:** *Use a two-pass chain for fixed workflows, and map, prioritize, and adapt for unknown legacy repos.*
 
 ##### Rule 6: Session Resumption, Forking, & Stale-Context Resets ([TS 1.7](domain1/ts_1_7_session_management/README.md))
 - **🧒 Simple Picture:** A video-game save file. Load the save (`--resume`) if the world hasn't changed. Tell the game what moved if a few items shifted. Copy the save (`--fork-session`) to try two competing strategies. If the whole map was rebuilt, start a **New Game** carrying a short notebook of verified facts.
@@ -193,7 +193,7 @@ flowchart TD
 - **✅ Working Pattern:**
   - Unchanged repo → `claude --resume <name>` (SDK: `resume=<id>`).
   - A few files changed → `--resume` and explicitly list the changed files so Claude re-reads them.
-  - Compare 2 designs → `--fork-session` (SDK: `fork_session=True`; copies history, not disk files).
+  - Compare 2 designs using `--fork-session` (in the SDK, `fork_session=True` copies history, not disk files).
   - Many stale tool results → extract verified facts into a structured Markdown summary and start a **fresh session** seeded with that summary.
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Always `--resume` the existing 65-turn session after rebasing 40 commits so Claude keeps prior reasoning."
@@ -223,7 +223,7 @@ flowchart TD
 
 ##### Rule 8: Structured Error Contracts & Valid Empty Sets ([TS 2.2](domain2/ts_2_2_mcp_structured_errors/README.md))
 - **🧒 Simple Picture:** An ER triage tag vs. shouting `"Patient sick!"`. And an empty filing folder (proven zero records) vs. a locked cabinet (`503 Timeout`).
-- **💥 Why Naive Fails:** Returning `"Operation failed"` gives Claude zero recovery signal. Flagging `0` search results as `isError: true` triggers pointless retries; returning `[]` on a network timeout hides an outage.
+- **💥 Why Naive Fails:** Returning `"Operation failed"` gives Claude zero recovery signal. Flagging `0` search results as `isError: true` triggers pointless retries, while returning `[]` on a network timeout hides an outage.
 - **✅ Working Pattern:**
 
 ```json
@@ -249,21 +249,21 @@ flowchart TD
 - **🧒 Simple Picture:** A plumber brings a 5-tool plumbing belt, not all 18 tools in the garage. Fewer tools = faster, sharper picks. And `tool_choice` is the rule for *when* a tool must be used.
 - **💥 Why Naive Fails:** Giving 18+ tools to every agent degrades selection accuracy and burns thousands of schema tokens per turn. Open tools (`fetch_url`) invite SSRF/unwanted browsing. Combining `tool_choice: "any"` or a forced tool with manual extended thinking returns **HTTP 400**.
 - **✅ Working Pattern:**
-  - Limit each role to **4–5 scoped tools**; replace open primitives (`fetch_url`) with constrained ones (`load_document` by ID/allowlisted host); give synthesis a narrow read-only `verify_fact` tool.
+  - Limit each role to **4–5 scoped tools**, replace open primitives (`fetch_url`) with constrained ones (`load_document` by ID or allowlisted host), and give synthesis a narrow read-only `verify_fact` tool.
   - **`tool_choice` modes:** `"auto"` (text or tools), `"any"` (must call some tool), `{"type": "tool", "name": "..."}` (must call this tool first, then switch back to `"auto"` on Turn 2).
   - **Thinking constraint:** When `thinking` is enabled, use **only `"auto"` or `"none"`**.
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Give every agent all 20 company tools 'just in case', or combine `tool_choice: 'any'` with `thinking={'type': 'enabled'}`."
   - *Why it breaks:* Causes tool saturation/misselection and triggers an immediate HTTP 400 with extended thinking.
-  - *Real fix:* Scope to 4–5 tools per role; never combine forced/`any` `tool_choice` with manual thinking.
-- **🧠 Memory Hook:** *4–5 scoped tools per role; extended thinking allows only `tool_choice` `auto` or `none`.*
+  - *Real fix:* Scope each role to 4–5 tools, and never combine forced or `any` `tool_choice` with manual thinking.
+- **🧠 Memory Hook:** *Keep 4–5 scoped tools per role, and allow only `auto` or `none` `tool_choice` with extended thinking.*
 
 ##### Rule 10: MCP Server Scoping, `${ENV_VAR}` Secrets & Resources ([TS 2.4](domain2/ts_2_4_mcp_server_integration/README.md))
 - **🧒 Simple Picture:** A shared team Wi-Fi setup sheet in Git (`.mcp.json`) vs. personal notes (`~/.claude.json`), with passwords kept in each person's locker (`${GITHUB_TOKEN}`), and a library card catalog (**MCP Resources**) so you don't search every aisle.
 - **💥 Why Naive Fails:** Putting shared MCP servers in `~/.claude.json` leaves teammates without them. Hardcoding tokens in `.mcp.json` leaks credentials into Git history. Exploring database schemas via 12 bash tool calls burns turns and tokens.
 - **✅ Working Pattern:**
   - Project `.mcp.json` (committed) with `"env": {"GITHUB_TOKEN": "${GITHUB_TOKEN}"}`.
-  - User `~/.claude.json` for personal/experimental servers; all configured servers' tools load together at startup (`mcp__<server>__<action>`).
+  - User `~/.claude.json` stores personal or experimental servers, and all configured servers' tools load together at startup (`mcp__<server>__<action>`).
   - Expose read-only static schemas, issue catalogs, and doc trees as **MCP Resources** (`catalog://schema/orders`). If Claude still prefers `Grep` over an MCP tool, improve the MCP tool's description (don't remove `Grep`).
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Paste the API token in `.mcp.json`, or disable `Grep` so Claude uses the MCP search tool."
@@ -291,13 +291,13 @@ flowchart TD
 - **🧒 Simple Picture:** Posters on walls. The school hallway poster (project `CLAUDE.md`) is seen by every teammate and CI runner. Your private diary (`~/.claude/CLAUDE.md`) is seen only by you. A classroom poster (directory `CLAUDE.md`) applies only inside that room.
 - **💥 Why Naive Fails:** Putting team standards in `~/.claude/CLAUDE.md` gives *"works on my laptop, fails for Priya and CI"*. Bloating root `CLAUDE.md` past 200 lines dilutes attention across unrelated rules.
 - **✅ Working Pattern:**
-  - Commit shared standards in `./CLAUDE.md` or `.claude/CLAUDE.md` (< 200 lines); modularize into `.claude/rules/*.md` via `@path/to/file` imports (`CLAUDE.md` files concatenate across scopes, not override).
+  - Commit shared standards in `./CLAUDE.md` or `.claude/CLAUDE.md` (< 200 lines) and modularize into `.claude/rules/*.md` via `@path/to/file` imports (`CLAUDE.md` files concatenate across scopes rather than overriding).
   - Run `/memory` first whenever Claude appears to ignore an instruction. Remember `CLAUDE.md` is guidance, not hard enforcement (use `PreToolUse` for guarantees).
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Store team build and commit conventions in `~/.claude/CLAUDE.md`."
   - *Why it breaks:* Home-directory configs are never committed to Git or read by teammates/CI.
   - *Real fix:* Move shared rules to project-level `CLAUDE.md` / `.claude/rules/`, keep it modular with `@import`, and verify with `/memory`.
-- **🧠 Memory Hook:** *Scope decides who gets it; team rules in Git, debug with `/memory`.*
+- **🧠 Memory Hook:** *Scope decides who gets it, team rules belong in Git, and you debug loaded files with `/memory`.*
 
 ##### Rule 13: Shared Commands & Isolated Skills (`context: fork`) ([TS 3.2](domain3/ts_3_2_slash_commands_and_skills/README.md))
 - **🧒 Simple Picture:** A shared remote-control shortcut (`.claude/commands/`) vs. a recipe cooked in a separate kitchen (`context: fork`) so the messy prep stays out of your living room.
@@ -309,14 +309,14 @@ flowchart TD
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Put always-on security rules in a skill, or run verbose dependency discovery inline in the main session."
   - *Why it breaks:* Skills only load on demand, and inline discovery pollutes the main context window.
-  - *Real fix:* Always-on → `CLAUDE.md`; noisy on-demand workflow → skill with `context: fork`.
-- **🧠 Memory Hook:** *Commands in `.claude/commands/`; noisy workflows in `SKILL.md` with `context: fork`.*
+  - *Real fix:* Put always-on rules in `CLAUDE.md`, and put noisy on-demand workflows in a skill with `context: fork`.
+- **🧠 Memory Hook:** *Keep team commands in `.claude/commands/` and noisy workflows in `SKILL.md` with `context: fork`.*
 
 ##### Rule 14: Path-Scoped Rules for Cross-Folder Patterns ([TS 3.3](domain3/ts_3_3_path_specific_rules/README.md))
 - **🧒 Simple Picture:** *"Whenever you wear a lab coat, also wear goggles."* The rule follows the **file pattern** (`**/*.test.tsx`), not the folder.
 - **💥 Why Naive Fails:** Copying `CLAUDE.md` into 30 subdirectories is unmaintainable, misses newly added folders, and wrongly applies test rules to sibling `Button.tsx` source files in the same directory.
 - **✅ Working Pattern:**
-  - Create `.claude/rules/testing.md` with YAML frontmatter: `paths: ["**/*.test.tsx", "tests/**"]`. It loads just-in-time only when matching files are touched (`*.md` matches root only; `**/*.md` matches everywhere).
+  - Create `.claude/rules/testing.md` with YAML frontmatter `paths: ["**/*.test.tsx", "tests/**"]` so it loads just-in-time only when matching files are touched (`*.md` matches root only, whereas `**/*.md` matches everywhere).
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Add a `CLAUDE.md` file inside every directory that contains co-located test files."
   - *Why it breaks:* Drifts across folders and leaks test conventions into implementation files.
@@ -329,12 +329,12 @@ flowchart TD
 - **✅ Working Pattern:**
   - **Plan Mode (`Shift+Tab` / `--permission-mode plan`):** Multi-file refactors, unfamiliar architectures, multiple valid designs (use Explore subagent for reconnaissance).
   - **Direct Execution:** Small, localized fixes with clear requirements or stack traces.
-  - **Refinement (TS 3.5):** Give **2–3 concrete input/output examples**; write failing tests first; use the **Interview Pattern** (let Claude ask clarifying questions before coding) when requirements are open; group *interacting* issues in one message and *independent* issues in separate turns.
+  - **Refinement (TS 3.5):** Give **2–3 concrete input/output examples** and write failing tests first. Use the **Interview Pattern** (let Claude ask clarifying questions before coding) when requirements are open, and group *interacting* issues in one message while keeping *independent* issues in separate turns.
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Always use Plan Mode for every bug fix to be safe, or write a longer prose prompt when formatting stays inconsistent."
-  - *Why it breaks:* Plan Mode adds unnecessary overhead to trivial fixes; prose cannot beat 2–3 concrete I/O examples.
+  - *Why it breaks:* Plan Mode adds unnecessary overhead to trivial fixes, and prose cannot beat 2–3 concrete I/O examples.
   - *Real fix:* Match mode to blast radius, and refine with concrete I/O examples + Interview Pattern.
-- **🧠 Memory Hook:** *Big/ambiguous → Plan Mode; clear 1-file → Direct; vague output → 2–3 I/O examples + Interview.*
+- **🧠 Memory Hook:** *Use Plan Mode for big or ambiguous tasks, Direct Execution for clear 1-file fixes, and 2–3 I/O examples with the Interview Pattern for vague requirements.*
 
 ##### Rule 16: Headless CI/CD Automation with `-p` & JSON Schemas ([TS 3.6](domain3/ts_3_6_cicd_pipeline_automation/README.md))
 - **🧒 Simple Picture:** A factory robot with nobody at the keyboard. Without `-p`, Claude waits forever for Enter. `-p` means *"answer once in JSON and exit."* And the author never grades its own exam.
@@ -347,7 +347,7 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
   --json-schema '{"type":"object","properties":{"findings":{"type":"array"}}}'
 ```
 
-  - Always use an **independent review instance**; on re-runs after new commits, include prior findings and ask only for *newly introduced or still-unaddressed* issues. For test generation, pass existing test files so it doesn't duplicate coverage. (Do not use `--bare` if CI needs `CLAUDE.md`!)
+  - Always use an **independent review instance**. On re-runs after new commits, include prior findings and ask only for *newly introduced or still-unaddressed* issues. For test generation, pass existing test files so it does not duplicate coverage (and do not use `--bare` if CI needs `CLAUDE.md`!).
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Set `CLAUDE_HEADLESS=true` or `--batch`, or resume the generating session to review its own PR."
   - *Why it breaks:* Both flags are fabricated (do not exist), and same-session review suffers self-review bias.
@@ -359,8 +359,8 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
 #### 🎯 Domain 4: Prompt Engineering & Structured Output (20% · Rules 17–22)
 
 ##### Rule 17: Explicit Criteria, Negative Boundaries & Category Disablement ([TS 4.1](domain4/ts_4_1_explicit_criteria_classification/README.md))
-- **🧒 Simple Picture:** A sports referee rulebook. `"Be fair"` causes endless arguments; `"Yellow card for late tackle (video example); ignore clean shoulder-to-shoulder contact"` is clear. If one rule causes constant bad calls, pause that rule until rewritten.
-- **💥 Why Naive Fails:** Vague directives (*"be conservative; only report high-confidence bugs"*) fail because model confidence isn't calibrated—noisy alerts cause **alert fatigue**, making engineers dismiss real security vulnerabilities.
+- **🧒 Simple Picture:** A sports referee rulebook. `"Be fair"` causes endless arguments, whereas `"Yellow card for late tackle (video example); ignore clean shoulder-to-shoulder contact"` is clear. If one rule causes constant bad calls, pause that rule until rewritten.
+- **💥 Why Naive Fails:** Vague directives (*"be conservative, and only report high-confidence bugs"*) fail because model confidence is not calibrated. Noisy alerts cause **alert fatigue**, making engineers dismiss real security vulnerabilities.
 - **✅ Working Pattern:**
   - Define **explicit report categories**, **explicit skip categories / negative boundaries** (e.g., ignore `mock_*` keys in `tests/`), and **concrete code examples per severity tier**.
   - Attach `detected_pattern` tags to track dismissal rates. If a category has high false positives, **temporarily disable that category** while refining criteria and re-test before re-enabling.
@@ -368,7 +368,7 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
   - *Tempting wrong choice:* "Tell Claude to be more conservative or filter out findings with model confidence < 0.85."
   - *Why it breaks:* Models often assign 90%+ confidence to stylistic false positives.
   - *Real fix:* Write explicit report/skip boundaries and temporarily disable noisy categories.
-- **🧠 Memory Hook:** *Explicit report + skip criteria beat `"be conservative"`; disable noisy categories instead of filtering confidence.*
+- **🧠 Memory Hook:** *Explicit report and skip criteria beat `"be conservative"`, and disabling noisy categories beats filtering confidence.*
 
 ##### Rule 18: Few-Shot Prompting with 2–4 Structurally Diverse Examples ([TS 4.2](domain4/ts_4_2_few_shot_and_multi_instance/README.md))
 - **🧒 Simple Picture:** Teaching an apprentice carpenter with 3 tricky corner joints instead of hammering 20 identical straight nails.
@@ -377,7 +377,7 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
   - Provide **2–4 targeted examples** showing: (a) **varied document layouts** (table, narrative prose, key-value receipt), (b) **acceptable pattern vs. genuine issue** pairs, (c) **explicit `null`/empty cases**, and (d) brief **reasoning steps** explaining *why* the output matches.
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Add 15 more tabular invoice examples, or write a regex CSV pre-processor for narrative paragraphs."
-  - *Why it breaks:* More identical examples deepen overfitting and burn tokens; regex breaks on varied prose.
+  - *Why it breaks:* More identical examples deepen overfitting and burn tokens, while regex breaks on varied prose.
   - *Real fix:* Curate 2–4 structurally diverse examples with reasoning and null cases.
 - **🧠 Memory Hook:** *2–4 diverse examples with reasons beat 15 identical ones.*
 
@@ -390,23 +390,23 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
   - Place long `<document_data>` **before** instructions/schema at the bottom of the prompt, and compute `calculated_total` vs `stated_total` (`conflict_detected`) in Python.
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Ask for JSON in markdown fences, or combine `tool_choice: 'any'` with extended thinking so Claude verifies the math."
-  - *Why it breaks:* Markdown fences fail parsing; forced tool + thinking raises HTTP 400; schemas never catch math bugs.
+  - *Why it breaks:* Markdown fences fail parsing, forced tools with thinking raise HTTP 400, and schemas never catch math bugs.
   - *Real fix:* `tool_use` for syntax + `"auto"` if thinking is on + Python code for semantic/math validation.
-- **🧠 Memory Hook:** *`tool_use` guarantees JSON syntax; Python checks math; never force tools with thinking.*
+- **🧠 Memory Hook:** *`tool_use` guarantees JSON syntax, Python checks math, and you should never force tools with thinking.*
 
 ##### Rule 20: Nullable Fields & Validation Retry Boundaries ([TS 4.3](domain4/ts_4_3_structured_output_tool_use/README.md) · [TS 4.4](domain4/ts_4_4_validation_retry_feedback/README.md))
 - **🧒 Simple Picture:** A customs form with an `"N/A"` box (`null`), plus a teacher circling a math slip to re-calculate—vs. stopping immediately if the required page was never attached.
 - **💥 Why Naive Fails:** Non-nullable `required` fields force Claude to fabricate `"PO-99999"` when absent. Closed enums force wrong categories. Retrying 3 times when data is physically absent from the source document pressures Claude into inventing fake values on attempt 3.
 - **✅ Working Pattern:**
-  - Schema: `"type": ["string", "null"]` for missing-prone fields; add `"unclear"` and `"other"` + `other_detail` to enums.
+  - Schema: `"type": ["string", "null"]` for missing-prone fields, plus `"unclear"` and `"other"` with `other_detail` in enums.
   - Retry loop (TS 4.4):
     - **Recoverable** (bad date format, arithmetic mismatch) → retry with source document + failed extraction + exact validator error.
-    - **Unrecoverable** (fact missing from source) → abort retries immediately; keep `null` or route to human review.
+    - **Unrecoverable** (fact missing from source) → abort retries immediately, keeping `null` or routing to human review.
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Keep all fields required and retry up to 5 times with `'Do not leave fields blank'`."
   - *Why it breaks:* Combines schema pressure with retry pressure, maximizing hallucinations.
   - *Real fix:* Nullable schema fields + `"unclear"`/`"other"` enums + targeted retry for fixable errors only.
-- **🧠 Memory Hook:** *Nullable stops fabrication; retries fix format/math, never absent facts.*
+- **🧠 Memory Hook:** *Nullable fields stop fabrication, and retries fix format or math errors rather than absent facts.*
 
 ##### Rule 21: Message Batches API Economics & SLA Math ([TS 4.5](domain4/ts_4_5_message_batches_api/README.md))
 - **🧒 Simple Picture:** Express courier vs. bulk overnight freight. Bulk freight costs **50% less**, finishes within **24 hours**, and items arrive out of order—so every item carries a `custom_id` label.
@@ -414,11 +414,11 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
 - **✅ Working Pattern:**
   - **Use for:** Nightly debt audits, weekly compliance reports, offline test gen (up to 100k requests / 256 MB per batch). **Never for:** blocking PR gates or live chat.
   - **SLA math:** `Worst Case = Submission Interval + 24h + Margin` (30h SLA with 2h margin → submit every 4 hours).
-  - **Workflow:** Test prompt on 50–100 sample items first; match results by `custom_id`; resubmit only `errored`/`expired` IDs (chunking oversized documents).
+  - **Workflow:** Test the prompt on 50–100 sample items first, match results by `custom_id`, and resubmit only `errored` or `expired` IDs (chunking oversized documents).
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Route pre-merge CI checks through the Message Batches API to save 50%, or resubmit all 8,000 items after 18 timeouts."
   - *Why it breaks:* Blocks merges for up to 24h and wastes redundant tokens.
-  - *Real fix:* Synchronous API for blocking work; Batches for async jobs with `custom_id` partial resubmission.
+  - *Real fix:* Use the synchronous API for blocking work, and use Batches for async jobs with `custom_id` partial resubmission.
 - **🧠 Memory Hook:** *50% off, 24h window, no SLA—never batch anything someone is waiting on.*
 
 ##### Rule 22: Independent Multi-Instance & Two-Pass Review ([TS 4.6](domain4/ts_4_6_multi_pass_review/README.md))
@@ -431,7 +431,7 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
   - *Tempting wrong choice:* "Have the code-generating session enable extended thinking and carefully audit its own output."
   - *Why it breaks:* Even with thinking, prior conversation turns anchor the model to its own assumptions.
   - *Real fix:* Independent fresh reviewer + two-pass architecture + confidence-based routing.
-- **🧠 Memory Hook:** *Fresh reviewer kills self-bias; two passes catch cross-file bugs; route low confidence, don't drop it.*
+- **🧠 Memory Hook:** *A fresh reviewer eliminates self-bias, two passes catch cross-file bugs, and low-confidence items should be routed rather than dropped.*
 
 ---
 
@@ -442,7 +442,7 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
 - **💥 Why Naive Fails:** Progressive summarization erases exact IDs, cents, and dates. Dumping 40+ raw CRM fields per tool call bloats context and triggers **lost-in-the-middle** attention drops. Telling Claude `"remember LegacyOrderManager"` after turn 35 fails when context is already saturated.
 - **✅ Working Pattern:**
   - Keep an immutable **Case Facts** block pinned at the **top** of the prompt, outside summarized narrative, with recent verbatim turns at the **end**.
-  - Trim bloated tool payloads (`47 fields → 4–5 needed fields`) via `PostToolUse` *before* appending to history; subagents return structured facts/citations, not 2,000-word reasoning transcripts.
+  - Trim bloated tool payloads (`47 fields → 4–5 needed fields`) via `PostToolUse` *before* appending to history, and have subagents return structured facts and citations instead of 2,000-word reasoning transcripts.
   - For large codebases (TS 5.4): write discoveries to `scratchpad.md`, delegate noisy reads to **Explore subagents**, summarize between phases, use `/compact`, and persist per-agent state + coordinator **`manifest.json`** for crash recovery.
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Add `'preserve all numbers and IDs verbatim'` to the summarization prompt, or restart a crashed 2-hour job from scratch."
@@ -461,20 +461,20 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Train a sentiment classifier to trigger escalation, or pick the most recently active account when two John Smiths match."
   - *Why it breaks:* Sentiment/confidence are poor proxies for policy gaps, and guessing leaks/mutates the wrong account.
-  - *Real fix:* Explicit criteria + few-shot examples for escalation; ask clarifying IDs on multi-match.
-- **🧠 Memory Hook:** *Human request or policy gap → escalate now; multiple matches → ask, never guess.*
+  - *Real fix:* Define explicit criteria and few-shot examples for escalation, and ask for clarifying IDs on multiple matches.
+- **🧠 Memory Hook:** *Escalate immediately on a human request or policy gap, and ask instead of guessing when multiple matches appear.*
 
 ##### Rule 25: Multi-Agent Error Propagation & Coverage Annotations ([TS 5.3](domain5/ts_5_3_error_propagation_coverage/README.md))
 - **🧒 Simple Picture:** A weather station whose rain gauge is unplugged must report `"sensor offline"` rather than `"0 mm rainfall"`, so forecasters publish the sunny regions while noting which region's sensor was down.
 - **💥 Why Naive Fails:** Returning `"Search unavailable"` hides *what* failed and partial results. Turning a timeout into `[]` fakes a clean search. Aborting an entire 5-source research report because 1 source timed out throws away 80% of valid intelligence.
 - **✅ Working Pattern:**
-  - Subagents retry `transient` errors locally up to their retry budget; unresolved failures propagate structured error context (`failure_type`, `attempted_query`, `partial_results`, `alternatives`).
+  - Subagents retry `transient` errors locally up to their retry budget, and unresolved failures propagate structured error context (`failure_type`, `attempted_query`, `partial_results`, `alternatives`).
   - Coordinator distinguishes `ACCESS_FAILURE` from `VALID_EMPTY`, continues synthesis with surviving subagents, and attaches explicit **Coverage Annotations** explaining what was checked and what was omitted.
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Fail the entire workflow when one subagent times out, or omit the missing section silently."
-  - *Why it breaks:* Aborting wastes completed work; silent omission deceives readers into thinking coverage was 100%.
+  - *Why it breaks:* Aborting wastes completed work, and silent omission deceives readers into thinking coverage was 100%.
   - *Real fix:* Local transient retry → structured error propagation → graceful synthesis + Coverage Notice.
-- **🧠 Memory Hook:** *Recover transient locally; propagate structured gaps; continue and annotate coverage.*
+- **🧠 Memory Hook:** *Recover from transient errors locally, propagate structured gaps, and continue while annotating coverage.*
 
 ##### Rule 26: Per-Segment Accuracy & Stratified Audit Sampling ([TS 5.5](domain5/ts_5_5_human_review_calibration/README.md))
 - **🧒 Simple Picture:** A school boasting a 97% average can still hide one failing class behind five easy ones. And spot-checking only `"I'm confused"` homework misses students who are **confidently wrong**.
@@ -482,25 +482,25 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
 - **✅ Working Pattern:**
   - Measure accuracy **per `(document_type, field)` segment** before reducing human review for that segment.
   - Calibrate **field-level confidence** against labeled holdout sets (`0.90` confidence ≈ 90% accuracy).
-  - Continuously audit a **5–10% stratified random sample** of *high-confidence* automated approvals from every segment; always route low-confidence, ambiguous, or conflicting items to humans.
+  - Continuously audit a **5–10% stratified random sample** of *high-confidence* automated approvals from every segment, and always route low-confidence, ambiguous, or conflicting items to humans.
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Aggregate accuracy is 97.6%—enable full straight-through processing and only review confidence < 0.80."
   - *Why it breaks:* Rare segments suffer silent ~40% failure rates and overconfident hallucinations slip through unmonitored.
   - *Real fix:* Per-segment validation + field-level calibration + stratified sampling including high-confidence items.
-- **🧠 Memory Hook:** *Overall accuracy hides weak segments; sample 5–10% stratified, including high-confidence.*
+- **🧠 Memory Hook:** *Overall accuracy hides weak segments, so sample 5–10% stratified across all bands, including high-confidence approvals.*
 
 ##### Rule 27: Provenance Preservation, Conflicts & Content Rendering ([TS 5.6](domain5/ts_5_6_provenance_and_uncertainty/README.md))
 - **🧒 Simple Picture:** A historical ledger with footnotes. If Witness A says `\$1.2B` and Witness B says `\$1.4B` for Q3, you quote both side-by-side with their dates and methods—never invent `\$1.3B` as an average. And 1,200 staff in 2024 vs. 1,850 in 2026 is a **timeline**, not a contradiction.
 - **💥 Why Naive Fails:** Summarization strips claim-to-source links, and averaging creates synthetic numbers that neither source supports. Missing dates turn normal multi-year growth into false conflicts, while forcing all content into one format obscures financial tables or lists.
 - **✅ Working Pattern:**
   - Preserve structured **claim-source mappings** (`claim`, `source`, `excerpt`, `publication_date`, `period`, `method`) through every synthesis step.
-  - Group by metric & period: same period + different values → **Contested** (present side-by-side with attribution/methodology); different periods → **Temporal timeline**; single/agreeing → **Established** (separated clearly from contested).
+  - Group by metric and period: same period with different values is **Contested** (present side-by-side with attribution and methodology), different periods form a **Temporal timeline**, and single or agreeing values are **Established** (separated clearly from contested findings).
   - Render by **content type**: financial numbers as **tables**, news/events as **prose**, technical enumerations as **lists**.
 - **⚠️ Exam Trap:**
   - *Tempting wrong choice:* "Average conflicting numbers into a midpoint, silently pick the newer publisher, or flag 2024 vs 2026 values as a contradiction."
   - *Why it breaks:* Invents fake facts, hides uncertainty, or manufactures false contradictions.
   - *Real fix:* Keep claim-source-date provenance, annotate conflicts side-by-side, separate established from contested, and match format to content type.
-- **🧠 Memory Hook:** *Keep source + date on every claim; show conflicts side-by-side; never average.*
+- **🧠 Memory Hook:** *Keep the source and date on every claim, show conflicts side-by-side, and never average.*
 
 ---
 
@@ -512,21 +512,21 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
 | 🏗️ D1 | **Agent skips identity checks in 10% of refund cases** | Prompt rules fail probabilistically under pressure | **Add a programmatic code gate** or `PreToolUse` hook ([TS 1.4](domain1/ts_1_4_prerequisite_enforcement/main.py), [TS 1.5](domain1/ts_1_5_sdk_hooks/main.py)) | Writing `"strictly verify customer"` in bold in the prompt |
 | 🏗️ D1 | **Subagents defined, never called, or slow sequential runs** | Missing `"Agent"` in `allowedTools` or 1 call/turn | Whitelist `"Agent"` and **emit multiple `Agent` calls in 1 turn** ([TS 1.3](domain1/ts_1_3_subagent_invocation_spawning/main.py)) | Spawning sequentially across turns or tweaking subagent system prompts |
 | 🏗️ D1 | **Session resumes after git rebase and edits deleted lines** | Stale cached file reads in old session history | **Extract verified summary → start fresh session** ([TS 1.7](domain1/ts_1_7_session_management/main.py)) | Silently `--resume`ing a 60-turn stale session |
-| 🔧 D2 | **Agent mispicks among 18+ tools or forces tool with `thinking`** | Tool saturation & incompatible `tool_choice` | **4–5 scoped tools/role**; use `auto`/`none` with thinking ([TS 2.3](domain2/ts_2_3_tool_distribution_and_choice/main.py)) | Keeping 20 tools or passing `tool_choice: "any"` + `thinking` (HTTP 400) |
-| 🔧 D2 | **MCP token leaks or Claude wastes 12 turns exploring DB schema** | Secret committed or schema lacks MCP Resource | **`.mcp.json` + `${ENV_VAR}`**; expose **MCP Resources** ([TS 2.4](domain2/ts_2_4_mcp_server_integration/main.py)) | Hardcoding keys or removing `Grep` |
+| 🔧 D2 | **Agent mispicks among 18+ tools or forces tool with `thinking`** | Tool saturation & incompatible `tool_choice` | **4–5 scoped tools per role**.<br>Use `auto` or `none` with thinking ([TS 2.3](domain2/ts_2_3_tool_distribution_and_choice/main.py)). | Keeping 20 tools or passing `tool_choice: "any"` + `thinking` (HTTP 400) |
+| 🔧 D2 | **MCP token leaks or Claude wastes 12 turns exploring DB schema** | Secret committed or schema lacks MCP Resource | **`.mcp.json` + `${ENV_VAR}`**.<br>Expose **MCP Resources** ([TS 2.4](domain2/ts_2_4_mcp_server_integration/main.py)). | Hardcoding keys or removing `Grep` |
 | 💻 D3 | **New developers lack team commands or rules** | Files saved in personal `~/.claude/` folder | Move to **`.claude/CLAUDE.md` / `.claude/commands/`** in Git ([TS 3.1](domain3/ts_3_1_claude_code_workflows/main.py), [TS 3.2](domain3/ts_3_2_slash_commands_and_skills/main.py)) | Asking teammates to copy `~/.claude/` files manually |
 | 💻 D3 | **Team rules must apply to `**/*.test.tsx` across 30 folders** | Giant `CLAUDE.md` wastes tokens on non-test files | **`.claude/rules/tests.md` with `paths: ["**/*.test.tsx"]`** ([TS 3.3](domain3/ts_3_3_path_specific_rules/main.py)) | Copy-pasting `CLAUDE.md` into 30 subdirectories |
 | 💻 D3 | **Refactoring 40 files or requirements are ambiguous** | Direct edits cause broken imports & guesswork | **Plan Mode** + **2–3 I/O examples** + **Interview Pattern** ([TS 3.4](domain3/ts_3_4_plan_mode_and_refinement/main.py), [TS 3.5](domain3/ts_3_5_iterative_refinement_interview/main.py)) | Direct editing immediately or vague `"be thorough"` prompts |
 | 💻 D3 | **Custom discovery skill dumps 30k tokens of logs into chat** | Discovery runs inline in main session | Configure skill with **`context: fork`** in `SKILL.md` ([TS 3.2](domain3/ts_3_2_slash_commands_and_skills/main.py)) | Clearing history manually or raising `max_tokens` |
 | 💻 D3 | **Automated CI/CD job hangs forever on Claude Code** | Claude Code waits for interactive keyboard input | Pass **`-p` (`--print`)** + `--output-format json --json-schema` ([TS 3.6](domain3/ts_3_6_cicd_pipeline_automation/main.py)) | `CLAUDE_HEADLESS=true` or `--batch` (do not exist) |
-| 🎯 D4 | **Code review bot triggers alert fatigue on style/test mocks** | Vague criteria & noisy category | **Explicit report/skip criteria**; disable noisy category ([TS 4.1](domain4/ts_4_1_explicit_criteria_classification/main.py)) | Prompting `"be conservative"` or filtering by model confidence |
+| 🎯 D4 | **Code review bot triggers alert fatigue on style/test mocks** | Vague criteria & noisy category | **Explicit report/skip criteria**.<br>Disable noisy category ([TS 4.1](domain4/ts_4_1_explicit_criteria_classification/main.py)). | Prompting `"be conservative"` or filtering by model confidence |
 | 🎯 D4 | **Extraction fails on narrative invoices (works on tables)** | Homogeneous tabular few-shot examples | **2–4 structurally diverse examples** with reasoning ([TS 4.2](domain4/ts_4_2_few_shot_and_multi_instance/main.py)) | Adding 15 more tabular examples or regex CSV hacks |
 | 🎯 D4 | **Reviewing 15 files in one prompt gives superficial feedback** | Attention dilution across large unified diff | **Two-Pass Review**: Pass 1 per-file + Pass 2 integration ([TS 1.6](domain1/ts_1_6_task_decomposition/main.py), [TS 4.6](domain4/ts_4_6_multi_pass_review/main.py)) | Bigger context window, self-review, or 3-run voting |
 | 🎯 D4 | **Extraction fabricates phone numbers when missing in source** | Required non-nullable schema fields | Mark fields **nullable (`["string", "null"]`)** ([TS 4.3](domain4/ts_4_3_structured_output_tool_use/main.py)) | Prompting `"do not hallucinate"` or raising temperature |
-| 🎯 D4 | **Retry loop spins on missing insurance rider** | Fact physically absent from source document | **Fast-fail and escalate** absent data; retry math/format only ([TS 4.4](domain4/ts_4_4_validation_retry_feedback/main.py)) | Increasing max retries to 10 |
-| 🎯 D4 | **Need 50% cost savings on PR bot + nightly audits** | Mixing blocking vs. latency-tolerant workloads | **Message Batches API for nightly audits only**; sync for PRs ([TS 4.5](domain4/ts_4_5_message_batches_api/main.py)) | Batching pre-merge PR checks (blocks team up to 24h) |
+| 🎯 D4 | **Retry loop spins on missing insurance rider** | Fact physically absent from source document | **Fast-fail and escalate** absent data.<br>Retry math/format only ([TS 4.4](domain4/ts_4_4_validation_retry_feedback/main.py)). | Increasing max retries to 10 |
+| 🎯 D4 | **Need 50% cost savings on PR bot + nightly audits** | Mixing blocking vs. latency-tolerant workloads | **Message Batches API for nightly audits only**.<br>Use sync API for PRs ([TS 4.5](domain4/ts_4_5_message_batches_api/main.py)). | Batching pre-merge PR checks (blocks team up to 24h) |
 | 🛡️ D5 | **Subagent times out on an external database query** | Outage hidden as empty or aborts whole run | Return **structured error context** + add **Coverage Notice** ([TS 5.3](domain5/ts_5_3_error_propagation_coverage/main.py)) | Returning `[]` as success or crashing the whole pipeline |
-| 🛡️ D5 | **Customer demands a human, or 2 John Smiths match** | Agent quizzes user or guesses by recency | **Transfer immediately**; **ask for clarifying ID** on multi-match ([TS 5.2](domain5/ts_5_2_escalation_and_provenance/main.py)) | Asking diagnostic questions first or picking the latest record |
+| 🛡️ D5 | **Customer demands a human, or 2 John Smiths match** | Agent quizzes user or guesses by recency | **Transfer immediately**.<br>**Ask for clarifying ID** on multi-match ([TS 5.2](domain5/ts_5_2_escalation_and_provenance/main.py)). | Asking diagnostic questions first or picking the latest record |
 | 🛡️ D5 | **Two credible sources report `\$1.2B` vs `\$1.5B` for Q3** | Synthesis averages them into synthetic `\$1.35B` | **Show both side-by-side with sources & dates** ([TS 5.6](domain5/ts_5_6_provenance_and_uncertainty/main.py)) | Averaging into `\$1.35B` or silently dropping one source |
 | 🛡️ D5 | **Long session forgets classes or exact order amounts** | Context degradation & progressive summarization | **Case Facts block** + **scratchpad** + `/compact` ([TS 5.1](domain5/ts_5_1_context_preservation/main.py), [TS 5.4](domain5/ts_5_4_scratchpads_and_human_review/main.py)) | Telling Claude `"remember exact numbers"` |
 | 🛡️ D5 | **97.5% overall accuracy hides 58% failure on customs forms** | Aggregate metric masks weak segment | **Per-segment validation** + **5–10% stratified sampling** ([TS 5.5](domain5/ts_5_5_human_review_calibration/main.py)) | Approving full automation from aggregate accuracy |
@@ -550,11 +550,11 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
 4. **📊 The "Trusting Aggregate Accuracy & Raw Confidence" Trap (`TS 4.1`, `TS 5.5`)**  
    - ❌ *Tempting choice:* "Overall accuracy is 97%, so automate everything and only review items with confidence < 80%."  
    - 💥 *Why it fails:* Aggregate averages hide weak subgroups, and uncalibrated models report 99% confidence on hallucinations.  
-   - ✅ *Real fix:* **Per-segment accuracy** + **5–10% stratified sampling** across all bands (including high-confidence); disable noisy categories instead of confidence-filtering.
+   - ✅ *Real fix:* Use **per-segment accuracy** plus **5–10% stratified sampling** across all bands (including high-confidence), and disable noisy categories instead of confidence-filtering.
 5. **📦 The "Batch API for Real-Time Work" Trap (`TS 4.5`)**  
    - ❌ *Tempting choice:* "Use Message Batches API for pre-merge PR checks to cut costs by 50%."  
    - 💥 *Why it fails:* 24-hour processing window with no latency SLA blocks developers for hours.  
-   - ✅ *Real fix:* **Synchronous API** for blocking/interactive checks; **Message Batches** for overnight/async jobs only.
+   - ✅ *Real fix:* Use the **synchronous API** for blocking or interactive checks, and reserve **Message Batches** for overnight or async jobs only.
 6. **🪞 The "Self-Review" Trap (`TS 3.6`, `TS 4.6`)**  
    - ❌ *Tempting choice:* "Ask the code-generating session to carefully re-read its own PR for bugs."  
    - 💥 *Why it fails:* Authoring history anchors the model to defend its own assumptions.  
@@ -573,7 +573,7 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
    - ✅ *Real fix:* Extract verified facts into a summary and start a **fresh session** (or explicitly name the few changed files).
 10. **➗ The "Average the Conflict" Trap (`TS 5.6`)**  
     - ❌ *Tempting choice:* "Two reports say `\$1.2B` and `\$1.5B`—average them to `\$1.35B`, or flag 2024 vs 2026 metrics as a conflict."  
-    - 💥 *Why it breaks:* Averaging invents a fictional number neither source supports; missing dates fabricate false contradictions.  
+    - 💥 *Why it breaks:* Averaging invents a fictional number neither source supports, and missing dates fabricate false contradictions.  
     - ✅ *Real fix:* Present conflicting claims **side-by-side with sources & dates**, and render multi-year changes as a **dated timeline**.
 
 ---
@@ -634,9 +634,9 @@ elif response.stop_reason == "end_turn":
     return response.content
 ```
 
-- **Parallel Subagents ([TS 1.3](domain1/ts_1_3_subagent_invocation_spawning/main.py)):** Coordinator emits multiple `Agent` (formerly `Task`) blocks in one turn; `allowedTools` must include `"Agent"`.
-- **SDK Hooks ([TS 1.5](domain1/ts_1_5_sdk_hooks/main.py)):** `PreToolUse` for policy/threshold gating (halting payouts > \$500); `PostToolUse` for payload trimming and normalization before context append.
-- **Decomposition & Sessions ([TS 1.6](domain1/ts_1_6_task_decomposition/main.py), [TS 1.7](domain1/ts_1_7_session_management/main.py)):** Two-pass review (Pass 1 per-file, Pass 2 integration); `--resume`, `--fork-session`, or fresh summary reset after codebase drift.
+- **Parallel Subagents ([TS 1.3](domain1/ts_1_3_subagent_invocation_spawning/main.py)):** The coordinator emits multiple `Agent` (formerly `Task`) blocks in one turn, and `allowedTools` must include `"Agent"`.
+- **SDK Hooks ([TS 1.5](domain1/ts_1_5_sdk_hooks/main.py)):** Use `PreToolUse` for policy or threshold gating (halting payouts > $500), and use `PostToolUse` for payload trimming and normalization before appending to context.
+- **Decomposition & Sessions ([TS 1.6](domain1/ts_1_6_task_decomposition/main.py), [TS 1.7](domain1/ts_1_7_session_management/main.py)):** Use two-pass review (Pass 1 per-file, Pass 2 integration) and choose `--resume`, `--fork-session`, or a fresh summary reset after codebase drift.
 
 ---
 
@@ -661,8 +661,8 @@ elif response.stop_reason == "end_turn":
 ```
 
 - **Tool Descriptions ([TS 2.1](domain2/ts_2_1_tool_interface_design/main.py)):** Include purpose, input formats, 2–3 examples, edge cases, and negative `BOUNDARY` directives.
-- **Toolbox Budget ([TS 2.3](domain2/ts_2_3_tool_distribution_and_choice/main.py)):** Give each agent **4–5 scoped tools max**; force tools only when `thinking` is disabled.
-- **MCP Server Scopes ([TS 2.4](domain2/ts_2_4_mcp_server_integration/main.py)):** Project `.mcp.json` with `${ENV_VAR}` expansion (in Git); user `~/.claude.json` (personal); static schemas as **MCP Resources**.
+- **Toolbox Budget ([TS 2.3](domain2/ts_2_3_tool_distribution_and_choice/main.py)):** Give each agent **4–5 scoped tools max**, and force tools only when `thinking` is disabled.
+- **MCP Server Scopes ([TS 2.4](domain2/ts_2_4_mcp_server_integration/main.py)):** Store project servers in `.mcp.json` with `${ENV_VAR}` expansion (in Git), personal servers in `~/.claude.json`, and static schemas as **MCP Resources**.
 - **Progressive Discovery & Edit Fallback ([TS 2.5](domain2/ts_2_5_builtin_tools_usage/main.py)):**
 
 ```mermaid
@@ -689,7 +689,7 @@ flowchart LR
     Subdir --> PathRules["Path Rules<br>(.claude/rules/*.md)"]
 ```
 
-- **`CLAUDE.md` Hierarchy ([TS 3.1](domain3/ts_3_1_claude_code_workflows/main.py)):** Keep root `< 200` lines; split via `@import ./path/to/standards.md`; inspect loaded files with `/memory`.
+- **`CLAUDE.md` Hierarchy ([TS 3.1](domain3/ts_3_1_claude_code_workflows/main.py)):** Keep the root file `< 200` lines, split via `@import ./path/to/standards.md`, and inspect loaded files with `/memory`.
 - **Custom Skills (`.claude/skills/<name>/SKILL.md`) ([TS 3.2](domain3/ts_3_2_slash_commands_and_skills/main.py)):**
 
 ```yaml
@@ -703,7 +703,7 @@ argument-hint: [module-name]
 ```
 
 - **Path-Scoped Rules ([TS 3.3](domain3/ts_3_3_path_specific_rules/main.py)):** `.claude/rules/*.md` with `paths: ["**/*.test.tsx"]` loads only when matching files are edited.
-- **Modes & Refinement ([TS 3.4](domain3/ts_3_4_plan_mode_and_refinement/main.py), [TS 3.5](domain3/ts_3_5_iterative_refinement_interview/main.py)):** Plan Mode for multi-file refactors; Direct Execution for clear single-file fixes; refine with 2–3 I/O examples, tests, and the Interview Pattern.
+- **Modes & Refinement ([TS 3.4](domain3/ts_3_4_plan_mode_and_refinement/main.py), [TS 3.5](domain3/ts_3_5_iterative_refinement_interview/main.py)):** Use Plan Mode for multi-file refactors and Direct Execution for clear single-file fixes, and refine with 2–3 I/O examples, tests, and the Interview Pattern.
 - **CI/CD Automation ([TS 3.6](domain3/ts_3_6_cicd_pipeline_automation/main.py)):** `claude -p "..." --output-format json --json-schema '...'` with an independent review instance.
 
 ---
@@ -735,9 +735,9 @@ argument-hint: [module-name]
 }
 ```
 
-- **Explicit Criteria ([TS 4.1](domain4/ts_4_1_explicit_criteria_classification/main.py)):** Report vs. skip lists + negative boundaries + severity code snippets; disable noisy categories while tuning.
-- **Few-Shot Diversity ([TS 4.2](domain4/ts_4_2_few_shot_and_multi_instance/main.py)):** 2–4 structurally varied examples (table, narrative, receipt) with reasoning and null cases.
-- **Batches & Multi-Pass ([TS 4.5](domain4/ts_4_5_message_batches_api/main.py), [TS 4.6](domain4/ts_4_6_multi_pass_review/main.py)):** Batches = 50% off, 24h async, `custom_id` partial retry; Two-Pass independent review = Pass 1 per-file + Pass 2 cross-file integration.
+- **Explicit Criteria ([TS 4.1](domain4/ts_4_1_explicit_criteria_classification/main.py)):** Provide report vs. skip lists, negative boundaries, and severity code snippets, and disable noisy categories while tuning.
+- **Few-Shot Diversity ([TS 4.2](domain4/ts_4_2_few_shot_and_multi_instance/main.py)):** Provide 2–4 structurally varied examples (table, narrative, receipt) with reasoning and null cases.
+- **Batches & Multi-Pass ([TS 4.5](domain4/ts_4_5_message_batches_api/main.py), [TS 4.6](domain4/ts_4_6_multi_pass_review/main.py)):** Use Batches for 50% cost savings on 24h async jobs with `custom_id` partial retries, and use Two-Pass independent review (Pass 1 per-file plus Pass 2 cross-file integration).
 - **Validation Retries ([TS 4.4](domain4/ts_4_4_validation_retry_feedback/main.py)):**
 
 ```mermaid
@@ -769,12 +769,12 @@ flowchart TD
     History --> Context
 ```
 
-- **Case Facts & Codebase Context ([TS 5.1](domain5/ts_5_1_context_preservation/main.py), [TS 5.4](domain5/ts_5_4_scratchpads_and_human_review/main.py)):** Pin transactional IDs/amounts outside summaries; trim 40+ tool fields to 4–5; persist `scratchpad.md`, Explore subagents, `/compact`, and crash manifests.
-- **Escalation & Propagation ([TS 5.2](domain5/ts_5_2_escalation_and_provenance/main.py), [TS 5.3](domain5/ts_5_3_error_propagation_coverage/main.py)):** Immediate human transfer on request/policy gap; clarify multi-match IDs; propagate structured error context + Coverage Notices.
+- **Case Facts & Codebase Context ([TS 5.1](domain5/ts_5_1_context_preservation/main.py), [TS 5.4](domain5/ts_5_4_scratchpads_and_human_review/main.py)):** Pin transactional IDs and amounts outside summaries, trim 40+ tool fields to 4–5, and persist `scratchpad.md`, Explore subagents, `/compact`, and crash manifests.
+- **Escalation & Propagation ([TS 5.2](domain5/ts_5_2_escalation_and_provenance/main.py), [TS 5.3](domain5/ts_5_3_error_propagation_coverage/main.py)):** Transfer immediately to a human on request or policy gaps, clarify multi-match IDs, and propagate structured error context with Coverage Notices.
 - **Stratified Audit Formula ([TS 5.5](domain5/ts_5_5_human_review_calibration/main.py)):**
   > `n_sample = max(10, ceil(N_segment × 0.10))`  
   Validate accuracy per `(type, field)` segment and sample 5–10% across all strata (including high-confidence items).
-- **Provenance & Rendering ([TS 5.6](domain5/ts_5_6_provenance_and_uncertainty/main.py)):** Keep `source`, `excerpt`, `date`, and `period` on every claim; present conflicts side-by-side (never average) and separate established from contested findings.
+- **Provenance & Rendering ([TS 5.6](domain5/ts_5_6_provenance_and_uncertainty/main.py)):** Keep `source`, `excerpt`, `date`, and `period` on every claim, present conflicts side-by-side (never average), and separate established from contested findings.
 
 ---
 

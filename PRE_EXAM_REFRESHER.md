@@ -18,17 +18,17 @@ When you see a production symptom in a question stem, map it immediately:
 
 | Symptom in Question Stem | Root Cause | Pick This Architecture |
 | :--- | :--- | :--- |
-| Agent stops early or loops forever | Parsing text instead of `stop_reason` | Loop while `stop_reason == "tool_use"`; exit on `"end_turn"` |
+| Agent stops early or loops forever | Parsing text instead of `stop_reason` | Loop while `stop_reason == "tool_use"`, and exit on `"end_turn"`. |
 | Agent skips auth or exceeds refund cap | Relying on prompt text (`CRITICAL: ...`) | Programmatic gate / `PreToolUse` hook in code |
 | Subagents miss context or chat directly | Shared noisy history / peer chatter | Hub-and-spoke coordinator + explicit metadata + concurrent `Task` calls |
 | Model picks the wrong tool | Ambiguous/overlapping tool descriptions | Rewrite tool descriptions with input formats, examples, and boundaries |
 | Extended `thinking` + `tool_choice: "any"` crashes | Invalid API combination | HTTP 400 — use `tool_choice: "auto"` (or `"none"`) with `thinking` |
 | Upstream API timeout looks like "0 results" | Returning `[]` on error | Return MCP `isError: true` + category + `retryable` flag + coverage warning |
 | CI pipeline hangs waiting for input | Interactive `claude` without print flag | `claude -p "..." --output-format json` |
-| Code review misses cross-file bugs or defends own code | Same-session review / attention dilution | Fresh independent instance; Two-Pass Review (file-level → integration) |
+| Code review misses cross-file bugs or defends own code | Same-session review / attention dilution | Use a fresh independent instance with Two-Pass Review (file-level → integration). |
 | Extracted JSON invents plausible values | Non-nullable required schema fields | `tool_use` schema with `["string", "null"]`, `[]` lists, and `"unclear"` enum |
 | Exact order IDs/amounts lost after long chat | Prose compaction overwrote numbers | Immutable **Case Facts** block outside summarized history + trim raw payloads |
-| Blocking PR check uses Batch API | 24-hour async SLA | Use synchronous Messages API for blocking CI; reserve Batch API (50% off) for 24h offline jobs |
+| Blocking PR check uses Batch API | 24-hour async SLA | Use synchronous Messages API for blocking CI, and reserve Batch API (50% off) for 24h offline jobs. |
 | Two sources report conflicting metrics | Model averages them into fake number | Preserve both numbers side-by-side with timestamps and source citations |
 
 ---
@@ -49,7 +49,7 @@ Cross out any option that suggests:
 
 | Pass | Time Window | Goal |
 | :--- | :---: | :--- |
-| **Pass 1** | `0:00 – 1:15` | Answer all clear questions at ~`1.25 min/question`; flag dense multi-turn/code stems for Pass 2. |
+| **Pass 1** | `0:00 – 1:15` | Answer all clear questions at ~`1.25 min/question`, and flag dense multi-turn or code stems for Pass 2. |
 | **Pass 2** | `1:15 – 1:45` | Work through flagged questions by eliminating red-flag distractors first. |
 | **Pass 3** | `1:45 – 2:00` | Verify every question is answered (no blank items) and double-check `"Select TWO"` constraints. |
 
