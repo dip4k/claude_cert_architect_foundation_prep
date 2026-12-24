@@ -287,9 +287,9 @@
         continue;
       }
 
-      const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+      const hMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
       if (hMatch) {
-        const level = hMatch[1].length;
+        const level = Math.min(hMatch[1].length, 6);
         const rawHeading = hMatch[2].trim();
         const id = slugify(rawHeading);
         if (tocOut && (level === 2 || level === 3)) {
@@ -374,6 +374,10 @@
         !/^[-*]\s+/.test(lines[i].trim()) &&
         !/^\d+\.\s+/.test(lines[i].trim())
       ) {
+        para.push(lines[i].trim());
+        i += 1;
+      }
+      if (!para.length && i < lines.length) {
         para.push(lines[i].trim());
         i += 1;
       }
