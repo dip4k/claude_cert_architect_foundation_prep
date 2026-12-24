@@ -144,8 +144,9 @@
       if (resolved.startsWith("Mock-Exams/") || resolved === "Question-Bank/Questions.md") {
         return `<a href="#simulator" data-sim-source="${escapeHtml(resolved)}">${labelHtml}</a>`;
       }
-      if (/\.(py|json|toml|yaml|yml|sh|txt|pdf)$/i.test(resolved)) {
-        return `<a href="https://github.com/dip4k/claude_cert_architect_foundation_prep/blob/main/${encodeURI(resolved)}" target="_blank" rel="noopener">${labelHtml}</a>`;
+      if (resolved) {
+        const kind = resolved.endsWith("/") ? "tree" : "blob";
+        return `<a href="https://github.com/dip4k/claude_cert_architect_foundation_prep/${kind}/main/${encodeURI(resolved)}" target="_blank" rel="noopener">${labelHtml}</a>`;
       }
       return `<span class="muted" title="${escapeHtml(resolved)}">${labelHtml}</span>`;
     };
