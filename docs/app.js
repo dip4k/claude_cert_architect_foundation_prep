@@ -122,26 +122,52 @@
   }
 
   function renderInline(raw, basePath) {
-    let s = escapeHtml(raw);
-    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
-    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+    const codeTokens = [];
+    let s = escapeHtml(raw).replace(/`([^`]+)`/g, (_, code) => {
+      const idx = codeTokens.length;
+      codeTokens.push(`<code>${code}</code>`);
+      return `\u0000CODE${idx}\u0000`;
+    });
+
+    const renderHref = (href, labelHtml) => {
       if (href.startsWith("http://") || href.startsWith("https://")) {
-        return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${label}</a>`;
+        return `<a href="${href}" target="_blank" rel="noopener">${labelHtml}</a>`;
       }
       if (href.startsWith("#")) {
-        return `<a href="${escapeHtml(href)}">${label}</a>`;
+        return `<a href="${href}">${labelHtml}</a>`;
       }
       const resolved = resolveRepoPath(basePath, href);
       if (WIKI && WIKI.pages[resolved]) {
-        return `<a href="#wiki/${encodeURIComponent(resolved)}" data-wiki-path="${escapeHtml(resolved)}">${label}</a>`;
+        return `<a href="#wiki/${encodeURIComponent(resolved)}" data-wiki-path="${escapeHtml(resolved)}">${labelHtml}</a>`;
       }
       if (resolved.startsWith("Mock-Exams/") || resolved === "Question-Bank/Questions.md") {
-        return `<a href="#simulator" data-sim-source="${escapeHtml(resolved)}">${label}</a>`;
+        return `<a href="#simulator" data-sim-source="${escapeHtml(resolved)}">${labelHtml}</a>`;
       }
-      return `<span class="muted" title="${escapeHtml(resolved)}">${label}</span>`;
+      return `<span class="muted" title="${escapeHtml(resolved)}">${labelHtml}</span>`;
+    };
+
+    // 1. Linked images / badges: [![alt](imgSrc)](href)
+    s = s.replace(
+      /\[!\[([^\]]*)\]\(((?:[^()]|\([^)]*\))+)\)\]\(((?:[^()]|\([^)]*\))+)\)/g,
+      (_, alt, imgSrc, href) => {
+        const imgHtml = `<img class="md-badge" src="${imgSrc}" alt="${alt}" loading="lazy" />`;
+        return renderHref(href, imgHtml);
+      }
+    );
+
+    // 2. Standalone images: ![alt](src)
+    s = s.replace(/!\[([^\]]*)\]\(((?:[^()]|\([^)]*\))+)\)/g, (_, alt, src) => {
+      return `<img class="md-img" src="${src}" alt="${alt}" loading="lazy" />`;
     });
+
+    // 3. Standard links: [label](href)
+    s = s.replace(/\[([^\]]+)\]\(((?:[^()]|\([^)]*\))+)\)/g, (_, label, href) => {
+      return renderHref(href, label);
+    });
+
     s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    s = s.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)] || "");
     return s;
   }
 

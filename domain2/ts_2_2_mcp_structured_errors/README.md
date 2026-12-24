@@ -143,10 +143,6 @@ Code: `create_mcp_error()`, `validate_error_payload()`, `recovery_action()` and 
 ## 🏗️ Architecture
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Call["Subagent calls tool"] --> Out{"What came back?"}
     Out -->|"Success with data or count 0"| Ok["Use result<br>(empty is valid)"]

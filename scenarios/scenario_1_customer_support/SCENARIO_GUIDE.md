@@ -20,10 +20,6 @@ Putting a sign on a bank vault that says *"Authorized Staff Only"* will not stop
 ## 2. How the System Works
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     User["Customer Message"] --> Cache["1. Prompt Caching Prefix<br>(Static Tools and Rules Cached)"]
     Cache --> Loop["2. Core Agent Loop<br>(Checks stop_reason)"]
@@ -67,10 +63,6 @@ flowchart TD
    When a backend service times out, return `isError: true` with a category (`"transient"`), a human-readable message, and `isRetryable: true`. Never return an empty list `{}` with `isError: false`, or Claude will assume the customer has no orders.
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Q{"What problem appears<br>in the question?"} -->|"Rule must hold 100%"| Code["Enforce in Python code<br>or a PreToolUse hook"]
     Q -->|"Agent picks wrong tool"| Desc["Rewrite and clarify<br>tool descriptions first"]

@@ -17,10 +17,6 @@ Every task statement in Domain 2 follows 5 clear steps:
 > **1. Simple Picture (Mental Model)** → **2. Architectural Why** → **3. Working Code / Schema** → **4. Exam Traps & Wrong Answers** → **5. Memory Hook**
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     M1["1. Simple Picture<br>Everyday physical metaphor<br>Why the problem is hard"] --> M2["2. Why It Matters<br>Tool misrouting & saturation<br>Comparing good vs bad designs"]
     M2 --> M3["3. Working Code & Contracts<br>Syntactically exact schemas<br>Structured error contracts"]
@@ -47,10 +43,6 @@ flowchart LR
 Follow this sequential path. Each step builds on the interface guarantees of the previous step:
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     A["TS 2.1 Tool<br>Descriptions"] --> B["TS 2.2 Structured<br>Errors"]
     B --> C["TS 2.3 Tool Distribution<br>& tool_choice"]
@@ -126,10 +118,6 @@ flowchart LR
 ## 🧭 Quick Decision Flow
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Q1["Agent picks the wrong tool?"] -->|"Yes"| A1["Expand descriptions with formats<br>& boundaries (TS 2.1)"]
     Q1 -->|"No"| Q2["Tool call failed?"]

@@ -40,10 +40,6 @@ While progressive summarization preserves broad conversational themes, it catast
 - Within 20 turns, the agent cannot execute tool calls like `process_refund(order_id=...)` because the ground truth was erased. When forced to provide required tool parameters, Claude might hallucinate a fake ID (`"ORD-12345"`), causing database corruption!
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     Turn1["Turn 1:<br>Order ORD-9921, $149.99"] --> Sum1["Turn 10 Summary:<br>'Order issue for ~$150'"]
     Sum1 --> Sum2["Turn 20 Summary:<br>'User asked about an order'"]
@@ -149,10 +145,6 @@ Run `main.py` to see this offline: `lossy_summary()` shows the drift, `facts_sur
 ## 🏗️ Architecture
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     UserMsg["Customer message"] --> Extract["Extract case facts<br>(IDs, amounts, dates)"]
     ToolRaw["Raw tool result<br>(40+ fields)"] --> Trim["PostToolUse trim<br>(5 fields)"]

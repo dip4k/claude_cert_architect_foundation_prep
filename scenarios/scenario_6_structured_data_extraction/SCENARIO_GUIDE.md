@@ -21,10 +21,6 @@ If a customs form has a mandatory box asking for *"Serial Number of Secondary El
 ## 2. How the System Works
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Doc["Messy Document<br>(PDF / Scan / Receipt)"] --> Router{"How urgent<br>is the job?"}
 
@@ -76,10 +72,6 @@ flowchart TD
    A `98%` overall score can hide a `40%` failure rate on rare foreign invoices (**Simpson's Paradox**). Keep continuous **5–10% stratified sampling** grouped by vendor, format, and currency.
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Q{"What extraction issue<br>appears on the exam?"} -->|"Random markdown or bad JSON"| ToolChoice["Enforce JSON via tool_use<br>or output_config.format"]
     Q -->|"Model invents missing PO/tax ID"| Nullable["Mark field nullable<br>and add 'other'/'unclear' enum"]

@@ -20,10 +20,6 @@ You do not inspect a warehouse by opening every single box on day one. First you
 ## 2. How the System Works
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Dev["Developer Question or Task"] --> Agent["Developer Assistant"]
 
@@ -71,10 +67,6 @@ flowchart TD
    - For tools that run tests, use a strict enum (e.g., `["unit", "integration", "lint"]`) executed without a raw shell instead of accepting arbitrary bash strings.
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Q{"What does the<br>developer need?"} -->|"Find files by name"| GlobTool["Use Glob<br>(path patterns)"]
     Q -->|"Find symbol callers"| GrepTool["Use Grep<br>(code search)"]

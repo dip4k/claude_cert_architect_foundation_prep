@@ -13,10 +13,6 @@ Domain 5 represents **15%** of the **Claude Certified Architect – Foundations 
 > **1. Simple Picture (Mental Model)** → **2. Architectural Why** → **3. Working Code / Schema** → **4. Exam Traps & Wrong Answers** → **5. Memory Hook**
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     M1["1. Simple Picture<br>Everyday physical metaphor<br>Why the problem is hard"] --> M2["2. Why It Matters<br>Context drift & blind spots<br>Comparing failure models"]
     M2 --> M3["3. Working Code & Schemas<br>Case facts & tool trimming<br>Stratified audit sampling"]
@@ -46,10 +42,6 @@ Some folder names mix topics. **Folder names stay unchanged** (tests import them
 **Suggested path:** 5.1 → 5.4 (context) → 5.2 → 5.5 (human involvement) → 5.3 → 5.6 (multi-agent reliability and sources).
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     subgraph Context ["Keep context accurate"]
         T51["TS 5.1<br>Case facts + trimming"]
@@ -82,10 +74,6 @@ flowchart LR
 ## 🧭 Rapid Decision Matrix
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Q1["Customer asks for a human?"] -->|"Yes"| A1["Escalate now (5.2)"]
     Q1 -->|"No"| Q2["Several customer matches?"]

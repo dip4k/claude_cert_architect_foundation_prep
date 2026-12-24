@@ -20,10 +20,6 @@ If a doorknob is loose, you grab a screwdriver and tighten it right away. If you
 ## 2. How the System Works
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Dev["Developer Request"] --> Scope{"How big and clear<br>is the task?"}
 
@@ -73,10 +69,6 @@ flowchart TD
    If a skill scans 100 files and produces hundreds of lines of intermediate output, put `context: fork` in `SKILL.md` so the scan runs in a separate subagent buffer and returns only the clean summary table to your main chat.
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Q{"What does the<br>scenario need?"} -->|"Rules only for infra/**"| PathRule["Add path-scoped rule in<br>.claude/rules/"]
     Q -->|"Shared team slash command"| ProjCmd["Commit command to<br>.claude/commands/"]

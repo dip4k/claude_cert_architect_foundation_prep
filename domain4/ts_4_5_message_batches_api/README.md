@@ -131,10 +131,6 @@ for result in client.messages.batches.results(batch.id):
 ## 🏗️ Architecture
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Work{"Is someone waiting<br>for the result?"}
     Work -->|"Yes: PR gate, chat"| Sync["Synchronous Messages API"]

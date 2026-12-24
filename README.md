@@ -21,10 +21,6 @@ Features end-to-end production implementations for **100% of the 5 Exam Domains 
 Preparing for the CCAR-F certification requires shifting from conversational prompting to deterministic software architecture. In production, Claude is not an oracle chatbot; it is an intelligent reasoning component within an asynchronous, stateful, and distributed software system.
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     subgraph Chatbot ["Conversational Chatbot (Naive)"]
         direction TB
@@ -109,10 +105,6 @@ npx @modelcontextprotocol/inspector ../../../.venv/Scripts/python.exe mcp_server
 ## 🏛️ Exam Content Domains (27 Task Statements)
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     CCAR["Claude Certified Architect<br>Foundations (CCAR-F)<br>Score: 720/1000 · 60 Qs · 120 Mins"]
     

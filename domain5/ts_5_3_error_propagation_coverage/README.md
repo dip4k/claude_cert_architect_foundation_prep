@@ -130,10 +130,6 @@ A web search subagent **times out** while the document analysis subagent succeed
 ## 🏗️ Architecture
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Coord["Coordinator"] --> SubA["Subagent A"]
     Coord --> SubB["Subagent B"]

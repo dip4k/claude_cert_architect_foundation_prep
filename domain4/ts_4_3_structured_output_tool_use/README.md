@@ -173,10 +173,6 @@ request = {
 ## 🏗️ Architecture
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Doc["Document"] --> Choice{"Which tool_choice?"}
     Choice -->|"type unknown, several tools"| Any["any"]

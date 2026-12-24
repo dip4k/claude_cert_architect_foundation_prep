@@ -76,10 +76,6 @@ Use these six quick charts to verify your instinct whenever a question asks you 
 ### Decision Tree 1: Choosing Plan Mode vs. Direct Execution (Domain 3 & Scenario 2)
 *Use this when deciding whether Claude Code should plan first, ask questions first, or edit code right away.*
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     TaskStart["Incoming Coding Task"] --> ScopeCheck{"Touches 3+ files<br>or core schemas?"}
     
@@ -99,10 +95,6 @@ flowchart TD
 
 ### Decision Tree 2: API Selection: Real-Time vs. Message Batches (Domain 4 & 5)
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Workload["Inference Workload"] --> LatencyCheck{"Pre-merge or<br>developer blocking?"}
     
@@ -124,10 +116,6 @@ flowchart TD
 ### Decision Tree 3: Handling Missing Document Attributes (Domain 4 & Scenario 6)
 *Use this when extracting fields from invoices, contracts, or medical forms that sometimes omit information.*
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     ExtractDoc["Extracting Field<br>from Document"] --> FactPresent{"Fact physically<br>in document?"}
     
@@ -154,10 +142,6 @@ flowchart TD
 ### Decision Tree 4: Customer Support Safety Gates & Escalation (Domains 1, 2, 5 & Scenario 1)
 *Use this when deciding whether a support agent should answer directly, ask for 2FA, trim fields, or hand off to a human.*
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     UserTurn["Incoming Customer Turn"] --> DemandHuman{"Customer explicitly<br>asks for human?"}
     DemandHuman -- "Yes" --> Escalate["Escalate Immediately<br>(No extra troubleshooting<br>questions first)"]
@@ -177,10 +161,6 @@ flowchart TD
 ### Decision Tree 5: Multi-Agent Research Coverage & Conflicting Facts (Domains 1, 2, 5 & Scenario 3)
 *Use this when a coordinator dispatches research subagents and has to handle timeouts, zero hits, or conflicting numbers.*
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Coord["Coordinator Receives<br>Complex Research Prompt"] --> FanOut["Turn 1: Emit Multiple<br>Task Calls Concurrently"]
     
@@ -206,10 +186,6 @@ flowchart TD
 ### Decision Tree 6: Codebase Search & Safe Edit Recovery (Domains 1, 2, 3 & Scenario 4)
 *Use this when exploring a large repository and recovering from an ambiguous `Edit` match.*
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Task["Developer Codebase<br>Exploration Task"] --> KnowPath{"Target file path<br>known?"}
     

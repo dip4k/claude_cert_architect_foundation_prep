@@ -149,10 +149,6 @@ Code: `load_mcp_config()`, `expand_env()`, `find_hardcoded_secrets()`, `discover
 ## 🏗️ Architecture
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Repo[".mcp.json<br>(version controlled)<br>GitHub, Jira servers<br>tokens as ${VAR}"] --> Claude["Claude Code<br>connects at startup"]
     User["~/.claude.json<br>(personal)<br>experimental servers"] --> Claude

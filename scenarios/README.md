@@ -30,10 +30,6 @@ All six `SCENARIO_GUIDE.md` files follow the same 7-part structure (aligned with
 7. **Hands-On Lab, Self-Check & Memory Hook** — Offline lab commands, a self-check list, and a one-line reminder for exam day.
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Exam["CCAR-F Exam Scenarios<br>(4 of 6 Chosen at Random)"]
 

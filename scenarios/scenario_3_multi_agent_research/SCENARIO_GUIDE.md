@@ -20,10 +20,6 @@ An air traffic control tower directs each plane separately so flights land safel
 ## 2. How the System Works
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     User["User Research Question"] --> Coord["Coordinator Agent<br>(claude-sonnet-4-5)"]
     Coord --> Decomp{"Coverage Check<br>Every required topic assigned?"}
@@ -68,10 +64,6 @@ flowchart TD
    Follow Least Privilege: give the final writer zero raw scraping tools (or at most one lightweight `verify_fact` tool), and summarize huge worker outputs in stages (**hierarchical tree reduction**) before final synthesis.
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Q{"What issue appears<br>in the scenario?"} -->|"Missing 2 of 4 topics"| Decomp["Fix Coordinator breakdown<br>Add topic coverage check"]
     Q -->|"Subagent ignores rules"| CtxPass["Pass constraints explicitly<br>in subagent prompt"]

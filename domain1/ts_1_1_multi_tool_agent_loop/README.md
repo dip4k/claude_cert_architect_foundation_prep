@@ -157,10 +157,6 @@ User asks: *"Search for the population of Tokyo, then calculate 15% of it."*
 ## 🏗️ Architecture
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Start["User prompt"] --> Send["Call Claude Messages API<br>(claude-sonnet-4-5)"]
     Send --> Check{"Read response.stop_reason"}

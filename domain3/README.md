@@ -13,10 +13,6 @@ Domain 3 represents **20%** of the **Claude Certified Architect – Foundations 
 > **1. Simple Picture (Mental Model)** → **2. Architectural Why** → **3. Working Code / Schema** → **4. Exam Traps & Wrong Answers** → **5. Memory Hook**
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     M1["1. Simple Picture<br>Everyday physical metaphor<br>Why the problem is hard"] --> M2["2. Why It Matters<br>Config hierarchy & context bloat<br>Plan mode vs direct execution"]
     M2 --> M3["3. Working Code & Config<br>Exact CLAUDE.md & rules<br>CI commands with -p"]
@@ -44,10 +40,6 @@ flowchart LR
 Learn what configuration loads first (3.1 to 3.3), then how you interact (3.4, 3.5), then how you automate in CI/CD (3.6):
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     A["3.1 CLAUDE.md<br>Hierarchy"] --> B["3.2 Commands<br>& Skills"]
     B --> C["3.3 Path-Scoped<br>Rules"]
@@ -95,10 +87,6 @@ flowchart LR
 ## 🧭 Quick Decision Flow
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Q1["Rule needed by every teammate<br>on every turn?"] -->|"Yes"| A1["Project ./CLAUDE.md or .claude/CLAUDE.md<br>under 200 lines with @import (TS 3.1)"]
     Q1 -->|"No"| Q2["Rule tied to specific file patterns<br>across many folders?"]

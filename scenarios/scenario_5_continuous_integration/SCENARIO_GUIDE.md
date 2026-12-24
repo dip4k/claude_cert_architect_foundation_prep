@@ -20,10 +20,6 @@ A robot inspecting parts on a factory conveyor belt must never stop the line and
 ## 2. How the System Works
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     PR["Pull Request Opened or Updated"] --> Runner["CI Runner<br>(GitHub Actions / GitLab CI)"]
     Runner --> Exec["Headless CLI Command<br>claude -p --bare<br>--output-format json<br>--json-schema inline_json"]
@@ -68,10 +64,6 @@ flowchart TD
    Put your team's testing standards and review rules in `CLAUDE.md`, and when generating new tests in CI, include existing test files so Claude matches conventions and avoids duplicates.
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Q{"What problem appears<br>in CI/CD?"} -->|"Job hangs until timeout"| AddP["Add -p flag for<br>non-interactive mode"]
     Q -->|"Blocking PR check too slow"| RealTime["Use Real-Time API<br>(Never Batches for PR gates)"]

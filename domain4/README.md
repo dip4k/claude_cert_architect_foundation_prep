@@ -13,10 +13,6 @@ Domain 4 represents **20%** of the **Claude Certified Architect – Foundations 
 > **1. Simple Picture (Mental Model)** → **2. Architectural Why** → **3. Working Code / Schema** → **4. Exam Traps & Wrong Answers** → **5. Memory Hook**
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     M1["1. Simple Picture<br>Everyday physical metaphor<br>Why the problem is hard"] --> M2["2. Why It Matters<br>Attention loss & batch tradeoffs<br>Comparing prompt strategies"]
     M2 --> M3["3. Working Code & Schemas<br>Exact tool_use schemas<br>Validation retry loops"]
@@ -44,10 +40,6 @@ flowchart LR
 Follow this sequence from prompt rules (4.1–4.2) to schema contracts (4.3–4.4) to scale & review (4.5–4.6):
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     T1["4.1 Explicit<br>Criteria"] --> T2["4.2 Few-Shot<br>Examples"]
     T2 --> T3["4.3 Structured<br>Output"]
@@ -130,10 +122,6 @@ flowchart LR
 ### 🧠 Domain 4 Rapid Decision Matrix for Scenario Questions
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Q1["1. JSON syntax parsing errors?"] -->|"Yes"| A1["tool_use with forced tool_choice<br>Valid JSON syntax<br>(semantics need checks)"]
     Q1 -->|"No"| Q2["2. Document attributes missing?"]

@@ -135,10 +135,6 @@ The code in [main.py](main.py) has both tools, `audit_tool()` to flag thin descr
 ## 🏗️ Architecture
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Query["User asks:<br>Where is order ORD-9821?"] --> Router["Claude reads all<br>tool descriptions"]
     Router --> Check{"Which description<br>matches best?"}

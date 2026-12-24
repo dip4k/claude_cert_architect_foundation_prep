@@ -142,10 +142,6 @@ def post_tool_hook(tool_name: str, raw_result: dict) -> dict:
 ## 🏗️ Architecture
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     Model["Claude tool_use<br>(claude-sonnet-4-5)"] --> Pre["Pre-tool hook<br>(policy check)"]
     Pre --> Allowed{"Allowed?<br>e.g. amount at most 500"}

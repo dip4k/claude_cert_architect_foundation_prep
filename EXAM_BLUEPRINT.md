@@ -35,10 +35,6 @@ To master real engineering intuition, every topic and scenario in this curriculu
 > **1. Simple Picture (Mental Model)** → **2. Architectural Why** → **3. Working Code / Schema** → **4. Exam Traps & Wrong Answers** → **5. Memory Hook**
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     M1["1. Everyday Metaphor<br>Simple physical picture<br>Why the problem is hard"] --> M2["2. Why It Matters<br>Attention loss & token costs<br>Comparing good vs bad designs"]
     M2 --> M3["3. Working Code & Contracts<br>Exact Python loops<br>Clean JSON schemas"]
@@ -68,10 +64,6 @@ Architectural decisions on the CCAR-F exam come down to solving four core failur
 | **Total** | **All 5 Domains (27 Task Statements)** | **100%** | **60 questions** | [Interactive Progress Checklist](PROGRESS.md) |
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     Exam["CCAR-F Exam Matrix<br>(60 Questions | 100%)"]
     Exam --> D1["Domain 1: Agentic Arch (27%)<br>~16 Questions | TS 1.1 - 1.7"]
@@ -226,10 +218,6 @@ The exam questions evaluate architectural judgment, not textbook trivia:
 3. **Safety & Real Code Gates (~25% of exam)**: Ensuring security, auth checks, financial caps, and compliance using real code gates and SDK hooks.
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     Q["60 Exam Questions"] --> Syn["Design & Topologies (35%)<br>Multi-agent & tool schemas"]
     Q --> Trb["Troubleshooting (40%)<br>Tool misrouting, CI hangs, attention loss"]

@@ -27,10 +27,6 @@ Every rule on the CCAR-F exam exists because something broke in production. Buil
 > **1. Simple Picture** → **2. Why Naive Fails** → **3. Working Pattern** → **4. Exam Trap** → **5. Memory Hook**
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     S1["1. Simple Picture<br>Everyday physical metaphor<br>Why the problem is hard"] --> S2["2. Why It Matters<br>Attention loss & token costs<br>Comparing good vs bad designs"]
     S2 --> S3["3. Working Code & Contracts<br>Exact Python loops<br>Clean JSON schemas"]
@@ -162,10 +158,6 @@ for _ in range(MAX_ITERATIONS):
 - **✅ Working Pattern:**
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Coord["Coordinator (Claude Sonnet 4.5)<br>allowedTools includes Agent (Task)"]
     Coord -->|"Turn 1: 3 parallel Agent calls"| S1["Financial Subagent<br>(Isolated context)"]
@@ -597,10 +589,6 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
 ### 🏗️ [Domain 1: Agentic Architecture & Orchestration (27%)](domain1/README.md) · [Key Concepts](domain1/KEY_CONCEPTS.md)
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 sequenceDiagram
     autonumber
     participant App as Orchestrator / App
@@ -677,10 +665,6 @@ elif response.stop_reason == "end_turn":
 - **Progressive Discovery & Edit Fallback ([TS 2.5](domain2/ts_2_5_builtin_tools_usage/main.py)):**
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Start["Explore Codebase"] --> Glob["1. Glob Tool<br>(Find candidate file names)"]
     Glob --> Grep["2. Grep Tool<br>(Find symbols & wrapper aliases)"]
@@ -698,10 +682,6 @@ flowchart TD
 ### 💻 [Domain 3: Claude Code Configuration & Workflows (20%)](domain3/README.md) · [Key Concepts](domain3/KEY_CONCEPTS.md)
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     User["User Scope<br>(~/.claude/CLAUDE.md)"] --> Project["Project Scope<br>(.claude/CLAUDE.md or root)"]
     Project --> Subdir["Directory Scope<br>(subdir/CLAUDE.md)"]
@@ -760,10 +740,6 @@ argument-hint: [module-name]
 - **Validation Retries ([TS 4.4](domain4/ts_4_4_validation_retry_feedback/main.py)):**
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Extr["Extract Structured Entity<br>via tool_use"] --> Val{"Schema & Math Valid?"}
     Val -->|"Valid"| Success["Commit Record"]
@@ -781,10 +757,6 @@ flowchart TD
 ### 🛡️ [Domain 5: Context Management & Reliability (15%)](domain5/README.md) · [Key Concepts](domain5/KEY_CONCEPTS.md)
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     subgraph Facts ["Immutable Case Facts Layer"]
         CF["Customer ID: C-88129<br>Order #: ORD-44102<br>Amount: $149.99<br>Tracking: 1Z9999999999"]
@@ -824,10 +796,6 @@ flowchart TD
 ## ⏱️ 6. Exam Day Pacing Strategy
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     P1["Pass 1 (0:00 - 0:45)<br>Direct Architecture Questions<br>Target: 25-30 items"] --> P2["Pass 2 (0:45 - 1:40)<br>Scenario Deep Dive<br>Target: 30-35 items"]
     P2 --> P3["Pass 3 (1:40 - 2:00)<br>Review & Polish<br>Check marked items"]

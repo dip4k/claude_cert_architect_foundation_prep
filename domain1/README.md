@@ -15,10 +15,6 @@ To master agentic architecture, every task statement in Domain 1 is organized th
 > **1. Simple Picture (Mental Model)** → **2. Architectural Why** → **3. Working Code / Schema** → **4. Exam Traps & Wrong Answers** → **5. Memory Hook**
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     M1["1. Simple Picture<br>Everyday physical metaphor<br>Why the problem is hard"] --> M2["2. Why It Matters<br>Attention loss & token costs<br>Comparing good vs bad designs"]
     M2 --> M3["3. Working Code & Contracts<br>Exact Python loops<br>Code gates & SDK hooks"]
@@ -57,10 +53,6 @@ flowchart LR
 Follow this sequential progression. Each step builds on the mechanical guarantees of the prior step:
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart LR
     T11["1.1 Agentic Loop<br>stop_reason engine"] --> T14["1.4 Code Gates<br>& Handoffs"]
     T14 --> T15["1.5 SDK Hooks<br>Pre/Post boundaries"]
@@ -125,10 +117,6 @@ flowchart LR
 ## 🧭 Quick Decision Flow
 
 ```mermaid
----
-config:
-  htmlLabels: false
----
 flowchart TD
     Q1["Loop stopping early or hanging?"] -->|"Yes"| A1["Branch on response.stop_reason<br>never on text or cap (TS 1.1)"]
     Q1 -->|"No"| Q2["Must enforce a rule or limit every time?"]
