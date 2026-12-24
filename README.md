@@ -12,7 +12,7 @@ Features end-to-end production implementations for **100% of the 5 Exam Domains 
 ## ⚡ Quick Start & Refreshers
 
 - **Refreshers & Cheat Sheets:** [Quick-Reference Cheat Sheet](QUICK_REFERENCE.md) · [Pre-Exam Rapid Refresher (15–30 min)](PRE_EXAM_REFRESHER.md) · [Complete Exam Refresher](EXAM_REFRESHER.md) · [Exam Distractors Playbook](EXAM_DISTRACTORS_PLAYBOOK.md)
-- **Interactive Practice:** Use the **Exam Simulator** in the top bar (or run `python -m http.server 8002 --directory docs` locally; see [docs/README.md](./docs/README.md)).
+- **Interactive Practice:** [Start Exam Simulator →](#simulator) (or run `python -m http.server 8002 --directory docs` locally; see [docs/README.md](./docs/README.md)).
 
 ---
 

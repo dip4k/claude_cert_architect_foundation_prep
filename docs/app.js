@@ -679,6 +679,18 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       els.wikiDomainPracticeBtn.classList.remove("hidden");
       els.wikiDomainPracticeBtn.textContent = `Practice ${dom} Questions →`;
       els.wikiDomainPracticeBtn.onclick = () => startDomainDrill(dom);
+    } else if (
+      path === "README.md" ||
+      path === "practice_exam_bank_300/README.md" ||
+      path === "Mock-Exams/README.md" ||
+      path === "Question-Bank/README.md"
+    ) {
+      els.wikiDomainPracticeBtn.classList.remove("hidden");
+      els.wikiDomainPracticeBtn.textContent = "📝 Start Exam Simulator →";
+      els.wikiDomainPracticeBtn.onclick = () => {
+        window.location.hash = "#simulator";
+        renderSimHome();
+      };
     } else {
       els.wikiDomainPracticeBtn.classList.add("hidden");
     }

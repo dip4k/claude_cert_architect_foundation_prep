@@ -2,6 +2,8 @@
 ### Claude Certified Architect – Foundations (CCAR-F)
 **Aligned with the Official CCAR-F 27 Task Statements, Claude 4.5 Family, and Production Agentic Architectures**
 
+**[📝 Start Exam Simulator →](#simulator)** — Drill all `385` items in Timed Exam Mode, Study / Practice Mode, or by Domain.
+
 ---
 
 ## 📋 Exam Blueprint & Domain Distribution
