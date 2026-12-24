@@ -161,12 +161,12 @@ for _ in range(MAX_ITERATIONS):
 ```mermaid
 flowchart TD
     Coord["Coordinator (Claude Sonnet 4.5)<br>allowedTools includes Agent (Task)"]
-    Coord -->|"Turn 1: 3 parallel Agent calls"| S1["Financial Subagent<br>(Isolated context)"]
-    Coord -->|"Turn 1: 3 parallel Agent calls"| S2["Patent Subagent<br>(Isolated context)"]
-    Coord -->|"Turn 1: 3 parallel Agent calls"| S3["Clinical Subagent<br>(Isolated context)"]
-    S1 -->|"Structured finding + metadata"| Coord
-    S2 -->|"Structured finding + metadata"| Coord
-    S3 -->|"Structured finding + metadata"| Coord
+    Coord -->|"Turn 1: parallel"| S1["Financial Subagent<br>(Isolated context)"]
+    Coord -->|"Turn 1: parallel"| S2["Patent Subagent<br>(Isolated context)"]
+    Coord -->|"Turn 1: parallel"| S3["Clinical Subagent<br>(Isolated context)"]
+    S1 --> Synth["Coordinator Synthesis<br>(Structured findings + metadata)"]
+    S2 --> Synth
+    S3 --> Synth
 ```
 
 - **⚠️ Exam Trap:**
