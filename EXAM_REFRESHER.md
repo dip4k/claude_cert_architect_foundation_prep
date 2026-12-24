@@ -199,7 +199,7 @@ flowchart TD
   - *Tempting wrong choice:* "Always `--resume` the existing 65-turn session after rebasing 40 commits so Claude keeps prior reasoning."
   - *Why it breaks:* Stale cached file contents corrupt every subsequent edit.
   - *Real fix:* Summarize verified facts into a fresh session whenever codebase drift makes old tool outputs stale.
-- **🧠 Memory Hook:** *Valid → resume; small drift → name changed files; big drift → fresh session + summary; A/B → fork.*
+- **🧠 Memory Hook:** *Resume when context is valid, name changed files on small drift, start a fresh session with a summary on major drift, and fork to test A/B fixes.*
 
 ---
 
@@ -448,7 +448,7 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
   - *Tempting wrong choice:* "Add `'preserve all numbers and IDs verbatim'` to the summarization prompt, or restart a crashed 2-hour job from scratch."
   - *Why it breaks:* LLM prose summarization still drifts, and restarting wastes hours of compute.
   - *Real fix:* Separate structured Case Facts from summaries, trim early, persist scratchpads, and resume from manifests.
-- **🧠 Memory Hook:** *Case Facts outside summaries; trim tools early; key facts at top/end; scratchpads & manifests on disk.*
+- **🧠 Memory Hook:** *Keep Case Facts outside summaries, trim tool outputs early, place key facts at the top or end, and persist scratchpads and manifests on disk.*
 
 ##### Rule 24: Rule-Based Escalation & Ambiguity Resolution ([TS 5.2](domain5/ts_5_2_escalation_and_provenance/README.md))
 - **🧒 Simple Picture:** Immediately calling the floor manager when a shopper asks for one (no 5-question quiz first)—and asking for an account ID or ZIP code when `"John Smith"` matches three accounts instead of guessing.
@@ -491,7 +491,7 @@ claude -p "Review this PR diff against CLAUDE.md criteria" \
 
 ##### Rule 27: Provenance Preservation, Conflicts & Content Rendering ([TS 5.6](domain5/ts_5_6_provenance_and_uncertainty/README.md))
 - **🧒 Simple Picture:** A historical ledger with footnotes. If Witness A says `\$1.2B` and Witness B says `\$1.4B` for Q3, you quote both side-by-side with their dates and methods—never invent `\$1.3B` as an average. And 1,200 staff in 2024 vs. 1,850 in 2026 is a **timeline**, not a contradiction.
-- **💥 Why Naive Fails:** Summarization strips claim-to-source links; averaging creates synthetic numbers neither source supports; missing dates turn normal multi-year growth into false conflicts; forcing all content into one format obscures financial tables or lists.
+- **💥 Why Naive Fails:** Summarization strips claim-to-source links, and averaging creates synthetic numbers that neither source supports. Missing dates turn normal multi-year growth into false conflicts, while forcing all content into one format obscures financial tables or lists.
 - **✅ Working Pattern:**
   - Preserve structured **claim-source mappings** (`claim`, `source`, `excerpt`, `publication_date`, `period`, `method`) through every synthesis step.
   - Group by metric & period: same period + different values → **Contested** (present side-by-side with attribution/methodology); different periods → **Temporal timeline**; single/agreeing → **Established** (separated clearly from contested).
