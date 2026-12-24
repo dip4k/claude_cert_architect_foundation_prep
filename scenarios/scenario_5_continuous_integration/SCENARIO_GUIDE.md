@@ -256,6 +256,9 @@ An engineer uses a Claude Code session to write a complex consensus module, then
 ## 7. Hands-On Lab, Self-Check & Memory Hook
 
 - **Inspect the code:** Read [`simulation.py`](simulation.py) to see `build_ci_command`, `filter_new_findings`, `route_api_for_workload`, and `run_two_pass_review` (Pass 1 local checks + Pass 2 cross-file contract checks).
+- **Post-Dec 10, 2026 CI/CD & Structured Output Notes:**
+  - In Messages API pipelines, use `output_config.format` (`type: "json_schema"`) for constrained JSON text outputs and `strict: true` on tool definitions for schema-guaranteed `tool_use.input` arguments.
+  - For self-hosted CI/CD runners calling internal corporate APIs, use **Self-Hosted Agent Proxy (Beta, Dec 2026)** so runners authenticate without exposing raw service credentials.
 - **Run the interactive lab:** Open [`scenario_workbench.ipynb`](scenario_workbench.ipynb) and run all cells offline.
 - **Run the unit tests (WSL Ubuntu-26.04):**
   ```bash

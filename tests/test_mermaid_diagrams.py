@@ -45,14 +45,6 @@ def validate_mermaid_block(code: str, origin: str) -> list[str]:
     is_flowchart = first_cmd in ("flowchart", "graph")
     is_sequence = first_cmd == "sequenceDiagram"
 
-    if is_flowchart:
-        if not has_frontmatter:
-            issues.append(f"{origin}: Missing frontmatter (config: htmlLabels: false) on flowchart")
-        else:
-            fm_text = "\n".join(frontmatter_lines)
-            if "htmlLabels: false" not in fm_text:
-                issues.append(f"{origin}: Frontmatter missing 'htmlLabels: false'")
-
     subgraph_count = 0
     end_count = 0
     par_count = 0

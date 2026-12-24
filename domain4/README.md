@@ -91,8 +91,8 @@ flowchart LR
    When a review or extraction category produces unacceptable false positives, **temporarily disable that category entirely** while engineering better prompts. Relying on self-reported confidence thresholds fails because models are often highly confident in false-positive findings.
 3. **Structural Diversity in Few-Shot Examples (`TS 4.2`)**:  
    Provide 2–4 few-shot examples featuring **structurally varied layouts** (e.g., one tabular invoice, one dense narrative paragraph, one key-value receipt). Identical layouts cause structural overfitting, causing the model to extract null when format varies.
-4. **Reliable Syntax via Tool Use (`TS 4.3`)**:  
-   Define tools with JSON schemas and set `tool_choice` to `"any"` (several extraction tools, type unknown) or `{"type": "tool", "name": "..."}` (a specific tool first). This removes JSON syntax errors and markdown parsing crashes, but not semantic errors. A forced tool cannot be combined with extended thinking.
+4. **Reliable Syntax via `output_config.format` & `strict: true` Tool Use (`TS 4.3`)**:  
+   Use **`output_config.format`** (`{"type": "json_schema", "schema": ...}`) when you want Claude's direct `text` response constrained to a JSON schema, and **`strict: true`** on tool definitions when you need guaranteed schema-conformant `tool_use.input` arguments. Set `tool_choice` to `"any"` (several extraction tools) or `{"type": "tool", "name": "..."}` (a specific tool first). This removes JSON syntax errors, but not semantic errors. Note: a forced tool cannot be combined with manual extended thinking (`thinking={"type": "enabled"}`); on Claude 4.7+/5.6, use `thinking={"type": "adaptive"}` with `output_config={"effort": ...}`.
 5. **The Nullable Schema Rule for Missing Data (`TS 4.3`)**:  
    Define attributes that may be absent as nullable (`type: ["string", "null"]`). When a field is marked required but absent from the source document, Claude is pushed to hallucinate a plausible value. Nullable fields allow Claude to return `null` truthfully.
 6. **The Limits of Validation Retries (`TS 4.4`)**:  

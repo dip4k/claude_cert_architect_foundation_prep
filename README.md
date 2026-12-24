@@ -7,7 +7,7 @@
 
 Comprehensive hands-on curriculum and practice repository for the **Claude Certified Architect – Foundations Certification (CCAR-F)** (passing score 720/1000, 60 scenario-based questions, 120 minutes).
 
-Features end-to-end production implementations for **100% of the 5 Exam Domains (all 27 Task Statements)**, interactive simulations for the **6 Official Production Scenarios**, and a **247-test zero-token offline test suite**.
+Features end-to-end production implementations for **100% of the 5 Exam Domains (all 30 Task Statements)**, interactive simulations for the **6 Official Production Scenarios**, and a **250+ test zero-token offline test suite**.
 
 ## ⚡ Quick Start & Refreshers
 
@@ -62,7 +62,7 @@ Every concept and task statement in this repository follows a structured 5-step 
 
 ---
 
-## 🏛️ Exam Content Domains (27 Task Statements)
+## 🏛️ Exam Content Domains (30 Task Statements)
 
 ```mermaid
 flowchart TD
@@ -155,7 +155,7 @@ On the CCAR-F certification exam, **4 out of these 6 production scenarios are ch
 
 ## 📚 Master Study & Exam Preparation References
 
-- 📋 [**Exam Blueprint (`EXAM_BLUEPRINT.md`)**](EXAM_BLUEPRINT.md): 5-domain syllabus, exam weighting, and 27 task statements matrix.
+- 📋 [**Exam Blueprint (`EXAM_BLUEPRINT.md`)**](EXAM_BLUEPRINT.md): 5-domain syllabus, exam weighting, and 30 task statements matrix.
 - ⚡ [**Quick-Reference Cheat Sheet (`QUICK_REFERENCE.md`)**](QUICK_REFERENCE.md): One-page high-yield reference for D1–D5 patterns, `tool_choice` rules, MCP errors, and scenario SLAs.
 - ⏱️ [**Pre-Exam Rapid Refresher (`PRE_EXAM_REFRESHER.md`)**](PRE_EXAM_REFRESHER.md): Focused 15–30 minute exam-day warm-up, symptom-to-architecture table, and 3-pass pacing strategy.
 - 🎓 [**Complete Exam Refresher (`EXAM_REFRESHER.md`)**](EXAM_REFRESHER.md): The 27 Golden Architectural Rules, deep-dive specs, and domain decision matrices.

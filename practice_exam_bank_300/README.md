@@ -1,8 +1,8 @@
-# CCAR-F Exam Practice Question Bank (385 Questions)
+# CCAR-F Exam Practice Question Bank (400 Questions)
 ### Claude Certified Architect – Foundations (CCAR-F)
-**Aligned with the Official CCAR-F Task Statements, Claude 4.5 / 4.7+ / 5.x Models, and Production Agentic Architectures**
+**Aligned with the Official CCAR-F Task Statements, Claude 4.5 / 4.7+ / 5.6 Models, and Production Agentic Architectures**
 
-**[📝 Start Exam Simulator →](#simulator)** — Drill all `385` items in Timed Exam Mode, Study / Practice Mode, or by Domain.
+**[📝 Start Exam Simulator →](#simulator)** — Drill all `400` items in Timed Exam Mode, Study / Practice Mode, or by Domain.
 
 ---
 
@@ -10,7 +10,7 @@
 
 The CCAR-F exam evaluates real-world architectural decision-making, failure recovery, token economics, and governance across 60 scenario-based questions in a 120-minute testing window (passing score: **720 / 1000**).
 
-This question bank provides **385 scenario-based practice questions** (`Q1 – Q385`) with balanced answer keys (`A/B/C/D` and `A–E` multi-response), collapsible `<details>` answer & explanation blocks, full option-by-option breakdowns, and Anti-Pattern alerts:
+This question bank provides **400 scenario-based practice questions** (`Q1 – Q400`) with balanced answer keys (`A/B/C/D` and `A–E` multi-response), collapsible `<details>` answer & explanation blocks, full option-by-option breakdowns, and Anti-Pattern alerts:
 
 > **Note on File Naming vs. Official Blueprint Domain Numbers:** Sets 04–09 keep their original filenames (`set_04_domain2...` through `set_09_domain4...`) so existing study links across `scenarios/` remain intact. Use the **Official Blueprint Mapping** column below to match each set to [EXAM_BLUEPRINT.md](../EXAM_BLUEPRINT.md).
 
@@ -23,7 +23,8 @@ This question bank provides **385 scenario-based practice questions** (`Q1 – Q
 | **Set 10** | **Domain 5:** Context Management, Reliability & Governance (**15%**) | Q276 – Q305 | **30** | Autonomy Spectrum, Approval Fatigue, DLP sanitization, Least Privilege environment isolation, audit trails, OpenTelemetry tracing. |
 | **Set 11** | **Cross-Domain High-Yield CCAR-F Gaps** (**TS 1.7, 2.4–2.5, 3.1–3.5, 4.1–4.6, 5.2–5.6**) | Q306 – Q345 | **40** | Closed-loop extraction retries, fast-fail on missing facts, two-pass PR review & independent sessions, `VALID_EMPTY` vs. `UPSTREAM_FAILURE`, Simpson's Paradox & 5–10% stratified audits, nullable schemas, escalation & disambiguation, session forking, `Glob`/`Grep`/`Edit` fallback, Batch SLA math. |
 | **Set 12** | **Full-Spectrum Exam Simulation: Complex Passages & Multi-Response** (**All 5 Domains · TS 1.1–5.6 · Scenarios 1–6**) | Q346 – Q385 | **40** | Long multi-paragraph scenario passages (72–157 word stems), embedded JSON/YAML/Python/CI artifacts, realistic tie-breaker distractors, and 10 **"Select two"** (`A–E`) multi-response items across all 6 scenarios and 30 task statements. |
-| **TOTAL** | **All 5 Domains (TS 1.1 – 5.6)** | **Q1 – Q385** | **385** | **Full syllabus, scenario, passage, and multi-select coverage.** |
+| **Set 13** | **Post-Dec 10, 2026 Platform, Claude 5.6 & Claude Code v2.1.35x Updates** (**All 5 Domains · Scenarios 1–6**) | Q386 – Q400 | **15** | `claude-opus-5-6` / `claude-sonnet-5-6` (Dec 21 2026), adaptive thinking + `output_config.effort`, Resumable Messages (`resumption-2026-10-08`), Self-Hosted Agent Proxy, `output_config.format` + `strict: true`, `MEMORY.md` 200-line/25KB cap, `sandbox.filesystem.ask`, and Anthropic Academy patterns. |
+| **TOTAL** | **All 5 Domains (TS 1.1 – 5.6)** | **Q1 – Q400** | **400** | **Full syllabus, scenario, passage, multi-select, and Dec 2026 update coverage.** |
 
 ---
 
@@ -112,6 +113,11 @@ Each set is saved in a dedicated markdown file with complete answers, option-by-
     * Dense, multi-paragraph production scenario passages across all 6 Scenarios and all 30 Task Statements (`TS 1.1 – 5.6`)
     * 10 **"Select two"** (`A–E`) multi-response items testing paired architectural controls (e.g., Hub-and-Spoke + isolated briefs, `PreToolUse` + `PostToolUse`, `VALID_EMPTY` + `UPSTREAM_FAILURE`, `Glob/Grep/Read` + 3-stage `Edit`, `tool_use` + nullable schemas)
     * Embedded Python loops, JSON schemas, `.claude/rules/` YAML frontmatter, and GitHub Actions CI configs with realistic tie-breaker distractors
+
+13. [Set 13: Post-Dec 10, 2026 Platform, Claude 5.6 & Claude Code v2.1.35x Updates (Q386 – Q400)](set_13_post_dec2026_updates.md)
+    * Claude 5.6 (`claude-opus-5-6`, `claude-sonnet-5-6`, 1M context, default `medium` effort, non-carryover of 5.5 settings)
+    * Adaptive thinking (`thinking={"type": "adaptive"}` + `output_config={"effort": ...}`) & Resumable Messages (`resumption-2026-10-08`)
+    * Self-Hosted Agent Proxy (Beta), `output_config.format` + `strict: true`, `MEMORY.md` 200-line/25KB limit, `sandbox.filesystem.ask`, and connector governance
 
 ---
 

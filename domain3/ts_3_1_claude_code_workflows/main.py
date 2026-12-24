@@ -168,6 +168,29 @@ def simulate_ci_review_execution(
     }
 
 
+def validate_memory_and_sandbox_config(
+    memory_text: str,
+    sandbox_ask_paths: list[str] | None = None,
+) -> dict[str, Any]:
+    """Validate Claude Code v2.1.354+ MEMORY.md limits (200 lines / 25 KB) and sandbox.filesystem.ask."""
+    lines = memory_text.splitlines()
+    size_bytes = len(memory_text.encode("utf-8"))
+    line_limit = 200
+    byte_limit = 25 * 1024
+    warnings: list[str] = []
+    if len(lines) > line_limit:
+        warnings.append(f"MEMORY.md exceeds {line_limit} lines ({len(lines)} lines)")
+    if size_bytes > byte_limit:
+        warnings.append(f"MEMORY.md exceeds {byte_limit} bytes ({size_bytes} bytes)")
+    return {
+        "line_count": len(lines),
+        "size_bytes": size_bytes,
+        "within_limits": len(warnings) == 0,
+        "warnings": warnings,
+        "sandbox_filesystem_ask": list(sandbox_ask_paths or []),
+    }
+
+
 def main() -> None:
     target = Path("domain3/ts_3_1_claude_code_workflows/main.py")
     print("1. CLAUDE.md chain for", target)

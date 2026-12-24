@@ -103,14 +103,13 @@ flowchart LR
 
 ---
 
-## 🧪 Claude 4.5 Extended Thinking Compliance Notes
+## 🧪 Claude 4.5–5.6 Thinking & Resumption Notes (Post-Dec 10, 2026)
 
-- **Model Split**: Use `claude-sonnet-4-5` for the coordinator and complex synthesis; use `claude-haiku-4-5` for high-throughput, specialized leaf subagents.
-- **Thinking Configuration**: Enabled via `thinking={"type": "enabled", "budget_tokens": N}` with `N >= 1024` and `N < max_tokens`.
-- **Strict Parameter Constraints**:
-  - **Never provide `temperature`, `top_k`, or `top_p`** when `thinking` is active (causes HTTP 400).
-  - With extended thinking, set `tool_choice: "auto"` or `"none"`. Setting `tool_choice: "any"` or a forced named tool triggers HTTP 400.
-  - Thinking tokens consume output token budget against `max_tokens`; always set `max_tokens` substantially higher than `budget_tokens` (e.g. `max_tokens: 8192` with `budget_tokens: 4000`).
+- **Model Split**: Use `claude-sonnet-4-5` / `claude-sonnet-5-6` ($2/$10 MTok, 1M context, Dec 21 2026) for coordinators and high-volume orchestration; use `claude-opus-5-6` ($4/$20 MTok, 1M context) for deep long-running agentic coding; use `claude-haiku-4-5` for fast leaf subagents.
+- **Adaptive vs. Manual Thinking**: On Claude 4.7+/5.x (including 5.6, which defaults to `medium` effort), use `thinking={"type": "adaptive"}` with `output_config={"effort": "low"|"medium"|"high"|"max"}`—manual `budget_tokens` is deprecated on newer models.
+- **Strict Sampling Constraints**: **Never provide `temperature`, `top_k`, or `top_p`** when `thinking` is active (causes HTTP 400). With manual thinking (`claude-sonnet-4-5`), set `tool_choice: "auto"` or `"none"` (`"any"` or forced named tool triggers HTTP 400).
+- **Resumable Messages Beta (`resumption-2026-10-08`)**: When a long assistant turn halts on `max_tokens`, `pause_turn`, or server timeout, pass the `resumption-2026-10-08` beta header and use the returned resumption token to continue generation seamlessly without restarting the turn.
+- **Self-Hosted Agent Proxy (Beta, mid-Dec 2026)**: Lets self-hosted agent runners securely access internal corporate APIs and tools without exposing raw service credentials inside runner environments.
 
 ---
 

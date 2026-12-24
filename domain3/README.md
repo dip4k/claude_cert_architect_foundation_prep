@@ -81,6 +81,11 @@ flowchart LR
    Two or three concrete input/output examples beat vague directives like "be more precise". Write unit tests first and iterate on failures. Let Claude interview you with multiple-choice options to clarify unstated requirements.
 8. **CI Needs Non-Interactive, Structured, Independent Runs (3.6)**:  
    Pass `-p` (`--print`) so the CI job never freezes waiting for stdin. Pass `--output-format json` with `--json-schema` for machine-parseable findings. Review PRs using an independent Claude instance, never the authoring session. Note: `CLAUDE_HEADLESS` and `--batch` do not exist.
+9. **Claude Code v2.1.354–v2.1.357 & Claude 5.6 Updates (Dec 2026)**:  
+   - **`MEMORY.md` 200-Line / 25KB Limit**: Auto-memory files crossing 200 lines or 25KB trigger startup and `/status` warnings—split or prune them just like `CLAUDE.md`.
+   - **Sandbox Path Prompts (`sandbox.filesystem.ask`)**: Specify sensitive paths that sandboxed commands cannot open without explicit user confirmation.
+   - **Effort & Model Controls**: Use `Shift+Up`/`Down` (or `/effort`) to adjust effort; note that Claude 5.6 defaults to `medium` effort and does not inherit `/effort` or `/autocompact` overrides from 5.5.
+   - **Connector File Transfers & Retirements**: Local files can be sent to/saved from connectors under `~/.claude/projects`; experimental advisor retires Jan 5, 2027 (override via `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1`), and Auto Mode requires updates ahead of Feb 16, 2027.
 
 ---
 

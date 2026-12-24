@@ -257,6 +257,10 @@ A repository's root `CLAUDE.md` has grown to 700 lines, mixing build commands, K
   ```bash
   uv run pytest scenarios/scenario_2_code_generation/test_scenario_2_simulation.py
   ```
+- **Dec 2026 Claude Code Updates (`v2.1.354–v2.1.357` & Claude 5.6):**
+  - Keep `MEMORY.md` under **200 lines / 25 KB** (crossing either limit triggers startup and `/status` warnings).
+  - Use `sandbox.filesystem.ask` to require explicit user confirmation before sandboxed commands open sensitive paths.
+  - Adjust reasoning effort with `Shift+Up`/`Down` (or `/effort`); note that Claude 5.6 (`claude-opus-5-6`, `claude-sonnet-5-6`) defaults to `medium` effort and does not carry over `/effort` or `/autocompact` settings from 5.5.
 
 ### Self-Check Checklist
 - [ ] I can tell when config belongs in `.claude/` (team/Git) vs. `~/.claude/` (personal).

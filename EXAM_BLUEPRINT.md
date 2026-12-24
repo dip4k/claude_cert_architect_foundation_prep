@@ -61,7 +61,7 @@ Architectural decisions on the CCAR-F exam come down to solving four core failur
 | **Domain 3** | **Claude Code Configuration & Workflows** | **20%** | **~12 questions** | [Domain 3 Guide](domain3/README.md) · [Deep Dive Concepts](domain3/KEY_CONCEPTS.md) |
 | **Domain 4** | **Prompt Engineering & Structured Output** | **20%** | **~12 questions** | [Domain 4 Guide](domain4/README.md) · [Deep Dive Concepts](domain4/KEY_CONCEPTS.md) |
 | **Domain 5** | **Context Management & Reliability** | **15%** | **~9 questions** | [Domain 5 Guide](domain5/README.md) · [Deep Dive Concepts](domain5/KEY_CONCEPTS.md) |
-| **Total** | **All 5 Domains (27 Task Statements)** | **100%** | **60 questions** | [Interactive Progress Checklist](PROGRESS.md) |
+| **Total** | **All 5 Domains (30 Task Statements)** | **100%** | **60 questions** | [Interactive Progress Checklist](PROGRESS.md) |
 
 ```mermaid
 flowchart LR
@@ -120,7 +120,7 @@ The exam tests whether you can pick the right architecture for speed, cost, and 
 
 ---
 
-## 🏛️ 6. The 27 Task Statements Curriculum Matrix
+## 🏛️ 6. The 30 Task Statements Curriculum Matrix
 
 ### [Domain 1: Agentic Architecture & Orchestration (27%)](domain1/README.md) · [Deep Dive Concepts](domain1/KEY_CONCEPTS.md)
 *Designing autonomous loops, multi-agent topologies, subagent invocation, workflow gates, hooks, and session lifecycles.*
@@ -233,6 +233,6 @@ flowchart LR
 - ⚡ [**Exam Refresher Cheat Sheet (`EXAM_REFRESHER.md`)**](EXAM_REFRESHER.md): The 15 Golden Rules, rapid decision matrix, and distractor traps.
 - 🎯 [**Master Scenario Practice (`scenarios/MASTER_SCENARIO_PRACTICE.md`)**](scenarios/MASTER_SCENARIO_PRACTICE.md): Complete 60-question authentic diagnostic practice exam.
 - 📖 [**Official Scenarios Guide (`scenarios/README.md`)**](scenarios/README.md): Detailed scenario walkthroughs and architecture guides.
-- ✅ [**Progress Tracker (`PROGRESS.md`)**](PROGRESS.md): 27 task statements and 6 scenario checklist.
+- ✅ [**Progress Tracker (`PROGRESS.md`)**](PROGRESS.md): 30 task statements and 6 scenario checklist.
 - 🏠 [**Root README (`README.md`)**](README.md): Main repository hub and zero-token offline test suite.
 - 🛡️ [**Execution Policy (`EXECUTION_POLICY.md`)**](EXECUTION_POLICY.md): Zero-token testing and live execution standards.

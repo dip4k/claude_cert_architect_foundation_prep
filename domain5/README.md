@@ -126,11 +126,12 @@ flowchart TD
 | Trust 97% aggregate accuracy | Hides weak segments | Per-segment accuracy + stratified sampling | 5.5 |
 | Average conflicting statistics | Invents a number | Annotate both with sources | 5.6 |
 
-## 🧪 Claude 4.5 Notes (applies to all six guides)
+## 🧪 Claude 4.5–5.6 Context & Reliability Notes (Post-Dec 10, 2026)
 
-- `claude-sonnet-4-5` for reasoning and coordination; `claude-haiku-4-5` for workers.
-- With extended thinking on: omit `temperature`; leave `top_k` and `top_p` unset; `tool_choice` may only be `auto` or `none`; `budget_tokens` at least 1024 and below `max_tokens`.
-- Echo assistant `thinking` blocks (with signatures) back unchanged in tool-use turns.
+- **Model Split**: `claude-sonnet-4-5` / `claude-sonnet-5-6` (1M context, default `medium` effort) or `claude-opus-5-6` (1M context) for reasoning and coordination; `claude-haiku-4-5` for fast workers. Note: Claude 5.6 does not carry over 5.5 `/effort` or `/autocompact` settings.
+- **Extended / Adaptive Thinking**: Omit `temperature`, `top_k`, and `top_p`. For manual thinking (`claude-sonnet-4-5`), `tool_choice` may only be `auto` or `none`, and assistant `thinking` blocks (with signatures) must be echoed back unchanged. For 4.7+/5.6, prefer `thinking={"type": "adaptive"}` + `output_config={"effort": ...}`.
+- **Resumable Messages (`resumption-2026-10-08`)**: On `max_tokens`, `pause_turn`, or timeout, pass the beta header and resumption token to continue without losing turn context.
+- **Memory & Scratchpad Limits**: Keep `CLAUDE.md` and `MEMORY.md` under 200 lines (and `MEMORY.md` under 25KB) to avoid truncation and `/status` warnings; offload large findings to disk scratchpads.
 
 ## 🛠️ Hands-on & Offline Verification
 

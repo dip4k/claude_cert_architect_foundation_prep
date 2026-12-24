@@ -49,6 +49,27 @@ load_dotenv()
 MAX_ITERATIONS = 20
 
 AGENT_MODEL = COORDINATOR_MODEL
+RESUMPTION_BETA_HEADER = "resumption-2026-10-08"
+
+
+def build_adaptive_thinking_config(effort: str = "medium") -> Dict[str, Any]:
+    """Return Claude 4.7+/5.6 adaptive thinking + output_config effort parameters.
+
+    Note: Omit temperature, top_k, and top_p whenever thinking is enabled.
+    Claude 5.6 defaults to effort='medium' and does not inherit 5.5 overrides.
+    """
+    valid_efforts = {"low", "medium", "high", "max"}
+    if effort not in valid_efforts:
+        raise ValueError(f"Invalid effort '{effort}'; expected one of {sorted(valid_efforts)}")
+    return {
+        "thinking": {"type": "adaptive"},
+        "output_config": {"effort": effort},
+    }
+
+
+def build_resumable_headers(beta_header: str = RESUMPTION_BETA_HEADER) -> Dict[str, str]:
+    """Return beta headers for Resumable Messages (max_tokens / pause_turn / timeout)."""
+    return {"anthropic-beta": beta_header}
 
 
 # ==============================================================================

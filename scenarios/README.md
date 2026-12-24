@@ -148,8 +148,8 @@ uv run pytest scenarios/scenario_3_multi_agent_research/test_scenario_3_simulati
 ## Related Study Hub
 
 - [Exam Refresher Cheat Sheet (`EXAM_REFRESHER.md`)](../EXAM_REFRESHER.md) — The 15 golden rules and quick decision tables.
-- [Exam Blueprint (`EXAM_BLUEPRINT.md`)](../EXAM_BLUEPRINT.md) — Full 5-domain syllabus and 27 task statements.
+- [Exam Blueprint (`EXAM_BLUEPRINT.md`)](../EXAM_BLUEPRINT.md) — Full 5-domain syllabus and 30 task statements.
 - [Master Scenario Practice (`MASTER_SCENARIO_PRACTICE.md`)](MASTER_SCENARIO_PRACTICE.md) — Complete 60-question timed practice exam with decision trees and scorecard.
-- [Progress Tracker (`PROGRESS.md`)](../PROGRESS.md) — Track your readiness across all 27 task statements and 6 scenarios.
+- [Progress Tracker (`PROGRESS.md`)](../PROGRESS.md) — Track your readiness across all 30 task statements and 6 scenarios.
 - [Root README (`README.md`)](../README.md) — Repository overview and offline test commands.
 - [Execution Policy (`EXECUTION_POLICY.md`)](../EXECUTION_POLICY.md) — Offline testing and live execution rules.

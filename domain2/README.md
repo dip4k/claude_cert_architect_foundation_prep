@@ -106,10 +106,10 @@ flowchart LR
    Over-provisioning 15+ tools degrades selection reliability and burns thousands of tokens per turn. Give each agent only the tools its role requires. Replace generic `fetch_url` with domain-whitelisted `load_document`.
 7. **Configure `tool_choice` Deliberately (TS 2.3)**:  
    `"auto"` allows text or tools. `"any"` forces at least one tool call. Forced `{"type": "tool", "name": ...}` enforces a specific tool. **Extended Thinking Constraint**: When `thinking` is active, use only `"auto"` or `"none"`; passing `"any"` or a forced tool triggers HTTP 400.
-8. **Secure `.mcp.json` Configuration (TS 2.4)**:  
-   `.mcp.json` is project-scoped and committed to version control. Expand secrets via `${ENV_VAR}`. Never hardcode credentials in JSON files.
-9. **Expose Catalogs via MCP Resources (TS 2.4)**:  
-   Expose database schemas, issue lists, and API specifications as read-only MCP Resources (`catalog://schema/orders`). This eliminates exploratory round-trips.
+8. **Secure `.mcp.json` & `MCPServer` Configuration (TS 2.4)**:  
+   `.mcp.json` is project-scoped and committed to version control. Expand secrets via `${ENV_VAR}`. Never hardcode credentials in JSON files. In the Messages API, configure remote servers via `mcp_servers` (`MCPServer` definitions), and on self-hosted runners use **Self-Hosted Agent Proxy (Beta, Dec 2026)** so runners call internal tools without exposing raw credentials.
+9. **Expose Catalogs via MCP Resources & `strict: true` Tool Schemas (TS 2.1, 2.4)**:  
+   Expose database schemas, issue lists, and API specifications as read-only MCP Resources (`catalog://schema/orders`) to eliminate exploratory round-trips. Set `strict: true` on tool definitions when you need guaranteed schema-conformant `tool_use.input` arguments.
 10. **The 3-Stage Edit Fallback Protocol (TS 2.5)**:  
     `Edit` requires unique anchor text. On collision, expand the unique context lines; if it fails again, fallback to `Read` followed by `Write` of the complete file.
 
@@ -147,5 +147,4 @@ uv run pytest tests/test_domain2_enhancements.py -q
 - 📋 **Exam Blueprint**: [5-Domain Blueprint Matrix](../EXAM_BLUEPRINT.md)
 - ⚡ **Exam Refresher**: [Core Architectural Rules & Cheatsheet](../EXAM_REFRESHER.md)
 - ➡️ **Next Domain**: [Domain 3: Claude Code Configuration & Workflows](../domain3/README.md)
-- ➡️ **Next Domain**: [Domain 3: Claude Code & Developer Workflows](../domain3/README.md)
 - 🎯 **Scenario Practice**: [Master Scenario Practice](../scenarios/MASTER_SCENARIO_PRACTICE.md)

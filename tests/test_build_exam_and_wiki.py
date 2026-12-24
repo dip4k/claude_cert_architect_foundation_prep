@@ -12,8 +12,8 @@ class CcarfBuildTests(unittest.TestCase):
     def test_all_practice_sets_parse(self) -> None:
         data = build_all_exams()
         self.assertEqual(data["passingScore"], 720)
-        self.assertEqual(data["totalQuestions"], 385)
-        self.assertEqual(len(data["exams"]), 12)
+        self.assertEqual(data["totalQuestions"], 400)
+        self.assertEqual(len(data["exams"]), 13)
         for exam in data["exams"]:
             for q in exam["questions"]:
                 self.assertIn(q["domain"], data["domains"], f"{exam['id']}:{q['id']}")

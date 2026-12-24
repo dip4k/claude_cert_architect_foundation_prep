@@ -308,6 +308,30 @@ def extract_with_validation_retry(
     return None
 
 
+def build_output_config_json_schema(schema: Dict[str, Any]) -> Dict[str, Any]:
+    """Return Messages API output_config.format for direct JSON text responses.
+
+    Use output_config.format when you want Claude's text block constrained to JSON,
+    and set strict=True on a tool definition when you want tool_use.input constrained.
+    """
+    return {
+        "format": {
+            "type": "json_schema",
+            "schema": schema,
+        }
+    }
+
+
+def build_strict_tool_definition(tool_def: Dict[str, Any]) -> Dict[str, Any]:
+    """Return a copy of a tool definition with strict=True and additionalProperties=False."""
+    strict_tool = json.loads(json.dumps(tool_def))
+    strict_tool["strict"] = True
+    schema = strict_tool.get("input_schema")
+    if isinstance(schema, dict) and schema.get("type") == "object":
+        schema.setdefault("additionalProperties", False)
+    return strict_tool
+
+
 def main() -> None:
     import anthropic  # imported lazily so the module stays importable offline
     from dotenv import load_dotenv

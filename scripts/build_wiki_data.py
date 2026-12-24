@@ -82,7 +82,7 @@ def _friendly_sidebar_title(rel: str, raw_title: str, path: Path) -> str:
         "EXAM_REFRESHER.md": "Complete Exam Refresher",
         "PRE_EXAM_REFRESHER.md": "Pre-Exam Rapid Refresher",
         "PROGRESS.md": "Study Progress Log",
-        "practice_exam_bank_300/README.md": "Practice Exam Bank (385 Items)",
+        "practice_exam_bank_300/README.md": "Practice Exam Bank (400 Items)",
     }
     if rel in overview_map:
         return overview_map[rel]
