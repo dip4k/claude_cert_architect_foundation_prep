@@ -824,4 +824,4 @@ flowchart LR
 - 📖 [**Official Scenarios Guide (`scenarios/README.md`)**](scenarios/README.md): Detailed scenario walkthroughs and architecture guides.
 - ✅ [**Progress Tracker (`PROGRESS.md`)**](PROGRESS.md): Task statements and 6-scenario checklist.
 - 🏠 [**Root README (`README.md`)**](README.md): Main repository hub, task-statement notebooks, and study guide index.
-- 📝 [**Start Exam Simulator →**](#simulator): Practice all `385` CCAR-F items timed or by domain.
+- 📝 [**Start Exam Simulator →**](#simulator): Practice all `400` CCAR-F items timed or by domain.
