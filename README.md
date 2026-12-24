@@ -62,46 +62,6 @@ Every concept and task statement in this repository follows a structured 5-step 
 
 ---
 
-## ⚠️ Critical Policy: Zero Live Claude API Execution
-
-To guarantee predictable budgets, zero accidental billing, and reproducible testing:
-- ❌ **Automated Execution Prohibited**: Never execute scripts or test harnesses that make automated live Anthropic API calls (`client.messages.create()`, live API keys).
-- ✅ **100% Zero-Token Offline Testing**: All 291 unit tests (`pytest tests/ scenarios/`) run entirely offline using deterministic mocks (`lib.mock_claude`).
-- 👤 **Manual Live Practice Only**: Candidates execute live scripts manually in their WSL Ubuntu terminal when testing with real API credentials:
-  ```bash
-  uv run domain1/ts_1_1_multi_tool_agent_loop/main.py
-  ```
-See [EXECUTION_POLICY.md](EXECUTION_POLICY.md) for complete safety guidelines.
-
----
-
-## ⚡ Quick Start
-
-```bash
-# In WSL Ubuntu Terminal:
-
-# 1. Install dependencies and synchronize workspace
-uv sync
-
-# 2. Run the complete offline unit test suite (247 tests, zero API tokens)
-uv run pytest
-
-# 3. Format and lint checks
-uv run black --check lib/ tests/ scenarios/
-uv run flake8 lib/ tests/ scenarios/
-uv run mypy lib/sdk_parser_py/
-
-# 4. Optional: Manual live practice (requires ANTHROPIC_API_KEY in .env)
-cp .env.example .env
-uv run domain1/ts_1_1_multi_tool_agent_loop/main.py
-
-# 5. FastMCP & Interactive Inspector Practice
-cd anthropic-api-practice/MCP/cli_project
-npx @modelcontextprotocol/inspector ../../../.venv/Scripts/python.exe mcp_server.py
-```
-
----
-
 ## 🏛️ Exam Content Domains (27 Task Statements)
 
 ```mermaid
@@ -125,54 +85,54 @@ flowchart TD
 
 ### [Domain 1: Agentic Architecture & Orchestration (27%)](domain1/README.md) · [Deep Dive Concepts](domain1/KEY_CONCEPTS.md)
 
-| Task Statement | Topic | Architectural Pattern | Code |
+| Task Statement | Topic | Architectural Pattern | Notebook & Code |
 | :--- | :--- | :--- | :--- |
-| **TS 1.1** | Agentic Loops | Deterministic termination via `stop_reason == "end_turn"` | [`main.py`](domain1/ts_1_1_multi_tool_agent_loop/main.py) |
-| **TS 1.2** | Multi-Agent Coordination | Hub-and-spoke topology, strict context isolation, iterative synthesis | [`main.py`](domain1/ts_1_2_coordinator_subagents/main.py) |
-| **TS 1.3** | Subagent Spawning | Single-turn concurrent `Task` tool calls; structured metadata passing | [`main.py`](domain1/ts_1_3_subagent_invocation_spawning/main.py) |
-| **TS 1.4** | Workflows & Handoffs | Programmatic prerequisite gates; structured human escalation manifests | [`main.py`](domain1/ts_1_4_prerequisite_enforcement/main.py) |
-| **TS 1.5** | SDK Hooks | `PreToolUse` security/financial gating; `PostToolUse` data normalization | [`main.py`](domain1/ts_1_5_sdk_hooks/main.py) |
-| **TS 1.6** | Task Decomposition | Two-pass prompt chaining (file-level + integration) to prevent attention dilution | [`main.py`](domain1/ts_1_6_task_decomposition/main.py) |
-| **TS 1.7** | Session Management | `--resume`, `fork_session` branching; injecting summaries over stale sessions | [`main.py`](domain1/ts_1_7_session_management/main.py) |
+| **TS 1.1** | Agentic Loops | Deterministic termination via `stop_reason == "end_turn"` | [Notebook](domain1/ts_1_1_multi_tool_agent_loop/ts_1_1_multi_tool_agent_loop.ipynb) · [`main.py`](domain1/ts_1_1_multi_tool_agent_loop/main.py) |
+| **TS 1.2** | Multi-Agent Coordination | Hub-and-spoke topology, strict context isolation, iterative synthesis | [Notebook](domain1/ts_1_2_coordinator_subagents/ts_1_2_coordinator_subagents.ipynb) · [`main.py`](domain1/ts_1_2_coordinator_subagents/main.py) |
+| **TS 1.3** | Subagent Spawning | Single-turn concurrent `Task` tool calls; structured metadata passing | [Notebook](domain1/ts_1_3_subagent_invocation_spawning/ts_1_3_subagent_invocation_spawning.ipynb) · [`main.py`](domain1/ts_1_3_subagent_invocation_spawning/main.py) |
+| **TS 1.4** | Workflows & Handoffs | Programmatic prerequisite gates; structured human escalation manifests | [Notebook](domain1/ts_1_4_prerequisite_enforcement/ts_1_4_prerequisite_enforcement.ipynb) · [`main.py`](domain1/ts_1_4_prerequisite_enforcement/main.py) |
+| **TS 1.5** | SDK Hooks | `PreToolUse` security/financial gating; `PostToolUse` data normalization | [Notebook](domain1/ts_1_5_sdk_hooks/ts_1_5_sdk_hooks.ipynb) · [`main.py`](domain1/ts_1_5_sdk_hooks/main.py) |
+| **TS 1.6** | Task Decomposition | Two-pass prompt chaining (file-level + integration) to prevent attention dilution | [Notebook](domain1/ts_1_6_task_decomposition/ts_1_6_task_decomposition.ipynb) · [`main.py`](domain1/ts_1_6_task_decomposition/main.py) |
+| **TS 1.7** | Session Management | `--resume`, `fork_session` branching; injecting summaries over stale sessions | [Notebook](domain1/ts_1_7_session_management/ts_1_7_session_management.ipynb) · [`main.py`](domain1/ts_1_7_session_management/main.py) |
 
 ### [Domain 2: Tool Design & MCP Integration (18%)](domain2/README.md) · [Deep Dive Concepts](domain2/KEY_CONCEPTS.md)
-| Task Statement | Topic | Architectural Pattern | Code |
+| Task Statement | Topic | Architectural Pattern | Notebook & Code |
 | :--- | :--- | :--- | :--- |
-| **TS 2.1** | Tool Interfaces | Differentiated descriptions, explicit input formats, and boundary constraints | [`main.py`](domain2/ts_2_1_tool_interface_design/main.py) |
-| **TS 2.2** | MCP Structured Errors | `isError` flag, categorization (`transient`, `validation`, `business`), retryable signals | [`main.py`](domain2/ts_2_2_mcp_structured_errors/main.py) |
-| **TS 2.3** | Tool Distribution & Choice | Least privilege (4–5 tools per agent); `tool_choice` (`auto`, `any`, forced tool) | [`main.py`](domain2/ts_2_3_tool_distribution_and_choice/main.py) |
-| **TS 2.4** | MCP Server Integration | `.mcp.json` scoping with `${ENV_VAR}` expansion; read-only MCP Resources | [`main.py`](domain2/ts_2_4_mcp_server_integration/main.py) |
-| **TS 2.5** | Built-in Tools Selection | Progressive discovery: `Glob` → `Grep` → `Read`; `Edit` collision fallback to `Read + Write` | [`main.py`](domain2/ts_2_5_builtin_tools_usage/main.py) |
+| **TS 2.1** | Tool Interfaces | Differentiated descriptions, explicit input formats, and boundary constraints | [Notebook](domain2/ts_2_1_tool_interface_design/ts_2_1_tool_interface_design.ipynb) · [`main.py`](domain2/ts_2_1_tool_interface_design/main.py) |
+| **TS 2.2** | MCP Structured Errors | `isError` flag, categorization (`transient`, `validation`, `business`), retryable signals | [Notebook](domain2/ts_2_2_mcp_structured_errors/ts_2_2_mcp_structured_errors.ipynb) · [`main.py`](domain2/ts_2_2_mcp_structured_errors/main.py) |
+| **TS 2.3** | Tool Distribution & Choice | Least privilege (4–5 tools per agent); `tool_choice` (`auto`, `any`, forced tool) | [Notebook](domain2/ts_2_3_tool_distribution_and_choice/ts_2_3_tool_distribution_and_choice.ipynb) · [`main.py`](domain2/ts_2_3_tool_distribution_and_choice/main.py) |
+| **TS 2.4** | MCP Server Integration | `.mcp.json` scoping with `${ENV_VAR}` expansion; read-only MCP Resources | [Notebook](domain2/ts_2_4_mcp_server_integration/ts_2_4_mcp_server_integration.ipynb) · [`main.py`](domain2/ts_2_4_mcp_server_integration/main.py) |
+| **TS 2.5** | Built-in Tools Selection | Progressive discovery: `Glob` → `Grep` → `Read`; `Edit` collision fallback to `Read + Write` | [Notebook](domain2/ts_2_5_builtin_tools_usage/ts_2_5_builtin_tools_usage.ipynb) · [`main.py`](domain2/ts_2_5_builtin_tools_usage/main.py) |
 
 ### [Domain 3: Claude Code Configuration & Workflows (20%)](domain3/README.md) · [Deep Dive Concepts](domain3/KEY_CONCEPTS.md)
-| Task Statement | Topic | Architectural Pattern | Code |
+| Task Statement | Topic | Architectural Pattern | Notebook & Code |
 | :--- | :--- | :--- | :--- |
-| **TS 3.1** | CLAUDE.md Hierarchy | User (`~/.claude/`) → Project (`.claude/`) → Directory scoping; `@import` modularity | [`main.py`](domain3/ts_3_1_claude_code_workflows/main.py) |
-| **TS 3.2** | Commands & Skills | Custom `.claude/commands/`, skills with `context: fork` and `allowed-tools` | [`main.py`](domain3/ts_3_2_slash_commands_and_skills/main.py) |
-| **TS 3.3** | Path-Specific Rules | Conditional convention loading via `.claude/rules/*.md` with YAML `paths` glob | [`main.py`](domain3/ts_3_3_path_specific_rules/main.py) |
-| **TS 3.4** | Plan Mode vs Direct | Plan mode for architectural/multi-file refactors; Direct execution for single-file fixes | [`main.py`](domain3/ts_3_4_plan_mode_and_refinement/main.py) |
-| **TS 3.5** | Iterative Refinement | Test-driven iteration, 2–3 I/O examples, and the Interview Pattern for ambiguity | [`main.py`](domain3/ts_3_5_iterative_refinement_interview/main.py) |
-| **TS 3.6** | CI/CD Automation | Non-interactive `-p` / `--print`, `--output-format json`, independent review sessions | [`main.py`](domain3/ts_3_6_cicd_pipeline_automation/main.py) |
+| **TS 3.1** | CLAUDE.md Hierarchy | User (`~/.claude/`) → Project (`.claude/`) → Directory scoping; `@import` modularity | [Notebook](domain3/ts_3_1_claude_code_workflows/ts_3_1_claude_code_workflows.ipynb) · [`main.py`](domain3/ts_3_1_claude_code_workflows/main.py) |
+| **TS 3.2** | Commands & Skills | Custom `.claude/commands/`, skills with `context: fork` and `allowed-tools` | [Notebook](domain3/ts_3_2_slash_commands_and_skills/ts_3_2_slash_commands_and_skills.ipynb) · [`main.py`](domain3/ts_3_2_slash_commands_and_skills/main.py) |
+| **TS 3.3** | Path-Specific Rules | Conditional convention loading via `.claude/rules/*.md` with YAML `paths` glob | [Notebook](domain3/ts_3_3_path_specific_rules/ts_3_3_path_specific_rules.ipynb) · [`main.py`](domain3/ts_3_3_path_specific_rules/main.py) |
+| **TS 3.4** | Plan Mode vs Direct | Plan mode for architectural/multi-file refactors; Direct execution for single-file fixes | [Notebook](domain3/ts_3_4_plan_mode_and_refinement/ts_3_4_plan_mode_and_refinement.ipynb) · [`main.py`](domain3/ts_3_4_plan_mode_and_refinement/main.py) |
+| **TS 3.5** | Iterative Refinement | Test-driven iteration, 2–3 I/O examples, and the Interview Pattern for ambiguity | [Notebook](domain3/ts_3_5_iterative_refinement_interview/ts_3_5_iterative_refinement_interview.ipynb) · [`main.py`](domain3/ts_3_5_iterative_refinement_interview/main.py) |
+| **TS 3.6** | CI/CD Automation | Non-interactive `-p` / `--print`, `--output-format json`, independent review sessions | [Notebook](domain3/ts_3_6_cicd_pipeline_automation/ts_3_6_cicd_pipeline_automation.ipynb) · [`main.py`](domain3/ts_3_6_cicd_pipeline_automation/main.py) |
 
 ### [Domain 4: Prompt Engineering & Structured Output (20%)](domain4/README.md) · [Deep Dive Concepts](domain4/KEY_CONCEPTS.md)
-| Task Statement | Topic | Architectural Pattern | Code |
+| Task Statement | Topic | Architectural Pattern | Notebook & Code |
 | :--- | :--- | :--- | :--- |
-| **TS 4.1** | Explicit Criteria | Concrete categorical rubrics with negative boundaries to minimize false positives | [`main.py`](domain4/ts_4_1_explicit_criteria_classification/main.py) |
-| **TS 4.2** | Few-Shot Prompting | 2–4 targeted input/output pairs demonstrating reasoning and edge cases | [`main.py`](domain4/ts_4_2_few_shot_and_multi_instance/main.py) |
-| **TS 4.3** | Structured Output via Tool Use | Guaranteed JSON schema compliance; nullable fields to prevent hallucinations | [`main.py`](domain4/ts_4_3_structured_output_tool_use/main.py) |
-| **TS 4.4** | Validation & Retry Loops | Targeted feedback on schema/math errors; fast-failing on missing source facts | [`main.py`](domain4/ts_4_4_validation_retry_feedback/main.py) |
-| **TS 4.5** | Message Batches API | 50% discount for 24h non-blocking jobs; `custom_id` tracking; never for blocking CI | [`main.py`](domain4/ts_4_5_message_batches_api/main.py) |
-| **TS 4.6** | Multi-Pass Review | Independent review instances; Pass 1 file-level correctness, Pass 2 cross-file integration | [`main.py`](domain4/ts_4_6_multi_pass_review/main.py) |
+| **TS 4.1** | Explicit Criteria | Concrete categorical rubrics with negative boundaries to minimize false positives | [Notebook](domain4/ts_4_1_explicit_criteria_classification/ts_4_1_explicit_criteria_classification.ipynb) · [`main.py`](domain4/ts_4_1_explicit_criteria_classification/main.py) |
+| **TS 4.2** | Few-Shot Prompting | 2–4 targeted input/output pairs demonstrating reasoning and edge cases | [Notebook](domain4/ts_4_2_few_shot_and_multi_instance/ts_4_2_few_shot_and_multi_instance.ipynb) · [`main.py`](domain4/ts_4_2_few_shot_and_multi_instance/main.py) |
+| **TS 4.3** | Structured Output via Tool Use | Guaranteed JSON schema compliance; nullable fields to prevent hallucinations | [Notebook](domain4/ts_4_3_structured_output_tool_use/ts_4_3_structured_output_tool_use.ipynb) · [`main.py`](domain4/ts_4_3_structured_output_tool_use/main.py) |
+| **TS 4.4** | Validation & Retry Loops | Targeted feedback on schema/math errors; fast-failing on missing source facts | [Notebook](domain4/ts_4_4_validation_retry_feedback/ts_4_4_validation_retry_feedback.ipynb) · [`main.py`](domain4/ts_4_4_validation_retry_feedback/main.py) |
+| **TS 4.5** | Message Batches API | 50% discount for 24h non-blocking jobs; `custom_id` tracking; never for blocking CI | [Notebook](domain4/ts_4_5_message_batches_api/ts_4_5_message_batches_api.ipynb) · [`main.py`](domain4/ts_4_5_message_batches_api/main.py) |
+| **TS 4.6** | Multi-Pass Review | Independent review instances; Pass 1 file-level correctness, Pass 2 cross-file integration | [Notebook](domain4/ts_4_6_multi_pass_review/ts_4_6_multi_pass_review.ipynb) · [`main.py`](domain4/ts_4_6_multi_pass_review/main.py) |
 
 ### [Domain 5: Context Management & Reliability (15%)](domain5/README.md) · [Deep Dive Concepts](domain5/KEY_CONCEPTS.md)
-| Task Statement | Topic | Architectural Pattern | Code |
+| Task Statement | Topic | Architectural Pattern | Notebook & Code |
 | :--- | :--- | :--- | :--- |
-| **TS 5.1** | Context Preservation | Immutable "Case Facts" block outside summarized history; aggressive tool output trimming | [`main.py`](domain5/ts_5_1_context_preservation/main.py) |
-| **TS 5.2** | Escalation Patterns | Immediate escalation on human demand; proactive clarification on multi-match ties | [`main.py`](domain5/ts_5_2_escalation_and_provenance/main.py) |
-| **TS 5.3** | Error Propagation & Coverage | Distinguish valid empty sets from upstream outages; synthesize coverage manifests | [`main.py`](domain5/ts_5_3_error_propagation_coverage/main.py) |
-| **TS 5.4** | Codebase Exploration | Scratchpad pattern, Explore subagent, and structured manifests for session recovery | [`main.py`](domain5/ts_5_4_scratchpads_and_human_review/main.py) |
-| **TS 5.5** | Human Review Calibration | Calibrated routing with 5–10% stratified sampling of high-confidence extractions | [`main.py`](domain5/ts_5_5_human_review_calibration/main.py) |
-| **TS 5.6** | Provenance & Uncertainty | Timestamps and source citations; preserving conflicting data without averaging | [`main.py`](domain5/ts_5_6_provenance_and_uncertainty/main.py) |
+| **TS 5.1** | Context Preservation | Immutable "Case Facts" block outside summarized history; aggressive tool output trimming | [Notebook](domain5/ts_5_1_context_preservation/ts_5_1_context_preservation.ipynb) · [`main.py`](domain5/ts_5_1_context_preservation/main.py) |
+| **TS 5.2** | Escalation Patterns | Immediate escalation on human demand; proactive clarification on multi-match ties | [Notebook](domain5/ts_5_2_escalation_and_provenance/ts_5_2_escalation_and_provenance.ipynb) · [`main.py`](domain5/ts_5_2_escalation_and_provenance/main.py) |
+| **TS 5.3** | Error Propagation & Coverage | Distinguish valid empty sets from upstream outages; synthesize coverage manifests | [Notebook](domain5/ts_5_3_error_propagation_coverage/ts_5_3_error_propagation_coverage.ipynb) · [`main.py`](domain5/ts_5_3_error_propagation_coverage/main.py) |
+| **TS 5.4** | Codebase Exploration | Scratchpad pattern, Explore subagent, and structured manifests for session recovery | [Notebook](domain5/ts_5_4_scratchpads_and_human_review/ts_5_4_scratchpads_and_human_review.ipynb) · [`main.py`](domain5/ts_5_4_scratchpads_and_human_review/main.py) |
+| **TS 5.5** | Human Review Calibration | Calibrated routing with 5–10% stratified sampling of high-confidence extractions | [Notebook](domain5/ts_5_5_human_review_calibration/ts_5_5_human_review_calibration.ipynb) · [`main.py`](domain5/ts_5_5_human_review_calibration/main.py) |
+| **TS 5.6** | Provenance & Uncertainty | Timestamps and source citations; preserving conflicting data without averaging | [Notebook](domain5/ts_5_6_provenance_and_uncertainty/ts_5_6_provenance_and_uncertainty.ipynb) · [`main.py`](domain5/ts_5_6_provenance_and_uncertainty/main.py) |
 
 ---
 
@@ -226,3 +186,43 @@ Dedicated hands-on sandbox for learning Anthropic API features and the **Model C
 - 🎯 [**Master Scenario Practice (`scenarios/MASTER_SCENARIO_PRACTICE.md`)**](scenarios/MASTER_SCENARIO_PRACTICE.md): 6-scenario decision trees, trade-offs, and 60-question diagnostic exam.
 - 📖 [**Official Scenarios Guide (`scenarios/README.md`)**](scenarios/README.md): Deep-dive walkthrough of the 6 production scenarios.
 - 🛡️ [**Execution Policy (`EXECUTION_POLICY.md`)**](EXECUTION_POLICY.md): Detailed API safety and zero-token testing standards.
+
+---
+
+## ⚡ Quick Start & Local Setup
+
+```bash
+# In WSL Ubuntu Terminal:
+
+# 1. Install dependencies and synchronize workspace
+uv sync
+
+# 2. Run the complete offline unit test suite (247 tests, zero API tokens)
+uv run pytest
+
+# 3. Format and lint checks
+uv run black --check lib/ tests/ scenarios/
+uv run flake8 lib/ tests/ scenarios/
+uv run mypy lib/sdk_parser_py/
+
+# 4. Optional: Manual live practice (requires ANTHROPIC_API_KEY in .env)
+cp .env.example .env
+uv run domain1/ts_1_1_multi_tool_agent_loop/main.py
+
+# 5. FastMCP & Interactive Inspector Practice
+cd anthropic-api-practice/MCP/cli_project
+npx @modelcontextprotocol/inspector ../../../.venv/Scripts/python.exe mcp_server.py
+```
+
+---
+
+## ⚠️ Critical Policy: Zero Live Claude API Execution
+
+To guarantee predictable budgets, zero accidental billing, and reproducible testing:
+- ❌ **Automated Execution Prohibited**: Never execute scripts or test harnesses that make automated live Anthropic API calls (`client.messages.create()`, live API keys).
+- ✅ **100% Zero-Token Offline Testing**: All 291 unit tests (`pytest tests/ scenarios/`) run entirely offline using deterministic mocks (`lib.mock_claude`).
+- 👤 **Manual Live Practice Only**: Candidates execute live scripts manually in their WSL Ubuntu terminal when testing with real API credentials:
+  ```bash
+  uv run domain1/ts_1_1_multi_tool_agent_loop/main.py
+  ```
+See [EXECUTION_POLICY.md](EXECUTION_POLICY.md) for complete safety guidelines.
