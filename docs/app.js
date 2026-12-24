@@ -1195,19 +1195,13 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       "</role>",
       "",
       "<intent>",
-      "Analyze the question below in this exact order without diverging from the question:",
-      "1. First, explain the question, its scenario, constraints, and what is being tested.",
-      "2. Next, explain the correct option(s) and why it is correct.",
-      "3. Then, explain each incorrect option and why it is incorrect.",
-      "4. Finally, explain the underlying topics and core concepts behind this question.",
+      "Respond to the question below in this exact order without diverging from the question:",
+      "1. First, present the exact question and list all available options clearly.",
+      "2. Next, explain the question, its scenario, constraints, and what is being tested.",
+      "3. Next, explain the correct option(s) and why it is correct.",
+      "4. Then, explain each incorrect option and why it is incorrect.",
+      "5. Finally, explain the underlying topics and core concepts behind this question.",
       "</intent>",
-      "",
-      "<topic_info>",
-      `  <domain>${q.domain}: ${q.domainName}</domain>`,
-    ];
-    if (q.topic) lines.push(`  <topic>${q.topic}</topic>`);
-    lines.push(
-      "</topic_info>",
       "",
       "<question>",
       q.prompt || "",
@@ -1216,6 +1210,13 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       "<options>",
       optionsXml,
       "</options>",
+      "",
+      "<topic_info>",
+      `  <domain>${q.domain}: ${q.domainName}</domain>`,
+    ];
+    if (q.topic) lines.push(`  <topic>${q.topic}</topic>`);
+    lines.push(
+      "</topic_info>",
       "",
       "<answer_and_rationale>",
       `  <correct_answer>${(q.answer || []).join(", ")}</correct_answer>`
