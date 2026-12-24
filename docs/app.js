@@ -1181,52 +1181,55 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
   }
 
   function formatQuestionPromptForAI(q, userAns) {
-    const examTitle = state.exam?.title || "Claude Certification Practice Exam";
-    const optionsLines = Object.entries(q.options || {})
-      .map(([letter, text]) => `- **${letter}:** ${text}`)
-      .join("\n");
-    const whyIncorrectLines = Object.entries(q.whyIncorrect || {})
-      .map(([letter, text]) => `  - **${letter}:** ${text}`)
-      .join("\n");
-    const selectedText = userAns && userAns.length ? userAns.join(", ") : "Not answered";
     const certLabel = DATA.version || "Claude Certification";
+    const optionsXml = Object.entries(q.options || {})
+      .map(([letter, text]) => `  <option label="${letter}">${text}</option>`)
+      .join("\n");
+    const whyIncorrectXml = Object.entries(q.whyIncorrect || {})
+      .map(([letter, text]) => `    <option label="${letter}">${text}</option>`)
+      .join("\n");
 
     const lines = [
-      "## Role",
+      "<role>",
       `You are an expert Anthropic Claude Certification (${certLabel}) instructor and systems architect.`,
+      "</role>",
       "",
-      "## Intent",
-      `Perform a deep technical analysis of the exam question below so I can master both this specific scenario and the surrounding ${certLabel} exam blueprint concepts. Please:`,
+      "<intent>",
+      "Perform a deep technical analysis of the question below so I can master both this specific scenario and the surrounding topic concepts.",
       "1. Explain the core architectural or API principle behind the correct answer and why it is optimal here.",
-      "2. Break down why each distractor is incorrect or suboptimal (including subtle version, SDK, or policy traps).",
-      "3. Highlight related blueprint concepts, edge cases, and concrete code or workflow patterns I should explore next.",
+      "2. Break down why each incorrect option is wrong or suboptimal (including subtle version, SDK, or policy traps).",
+      "3. Highlight related concepts, edge cases, and concrete code or workflow patterns to explore next.",
+      "</intent>",
       "",
-      "## Question Context",
-      `- **Exam:** ${examTitle}`,
-      `- **Question ID:** ${q.id}`,
-      `- **Domain:** ${q.domain}: ${q.domainName}`,
+      "<topic_info>",
+      `  <domain>${q.domain}: ${q.domainName}</domain>`,
     ];
-    if (q.topic) lines.push(`- **Topic:** ${q.topic}`);
+    if (q.topic) lines.push(`  <topic>${q.topic}</topic>`);
     lines.push(
-      `- **Type:** ${q.multiSelect ? "Multiple-Response (Select TWO)" : "Single-Choice"}`,
+      "</topic_info>",
       "",
-      "## Question",
+      "<question>",
       q.prompt || "",
+      "</question>",
       "",
-      "## Options",
-      optionsLines,
+      "<options>",
+      optionsXml,
+      "</options>",
       "",
-      "## Official Answer & Rationale",
-      `- **My Selected Answer:** ${selectedText}`,
-      `- **Correct Answer:** ${(q.answer || []).join(", ")}`,
-      `- **Why Correct:** ${q.whyCorrect || ""}`
+      "<answer_and_rationale>",
+      `  <correct_answer>${(q.answer || []).join(", ")}</correct_answer>`
     );
-    if (whyIncorrectLines) {
-      lines.push("- **Why Other Options Are Incorrect:**", whyIncorrectLines);
+    if (userAns && userAns.length) {
+      lines.push(`  <selected_answer>${userAns.join(", ")}</selected_answer>`);
+    }
+    lines.push(`  <why_correct>${q.whyCorrect || ""}</why_correct>`);
+    if (whyIncorrectXml) {
+      lines.push("  <why_incorrect>", whyIncorrectXml, "  </why_incorrect>");
     }
     if (q.examHint) {
-      lines.push(`- **Exam Hint:** ${q.examHint}`);
+      lines.push(`  <exam_hint>${q.examHint}</exam_hint>`);
     }
+    lines.push("</answer_and_rationale>");
     return lines.join("\n");
   }
 
