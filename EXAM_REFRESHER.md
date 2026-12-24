@@ -2,7 +2,8 @@
 
 > **⚡ Complete Architectural Playbook & Exam-Day Study Reference**  
 > 🏅 **Credential:** Claude Certified Architect – Foundations (CCAR-F) · 🎯 **Passing Score:** `720 / 1000`  
-> 📝 **Format:** 60 Scenario-Based Questions · ⏱️ **Time:** 120 Minutes (`2.0 min/question`) · 🎬 **Scenarios:** 4 of 6 Selected
+> 📝 **Format:** 60 Scenario-Based Questions · ⏱️ **Time:** 120 Minutes (`2.0 min/question`) · 🎬 **Scenarios:** 4 of 6 Selected  
+> Prepared by **Deepak Chauhan** ([github.com/dip4k](https://github.com/dip4k)) · Printable PDF: [CCAR-F_Printable_Study_Guide.pdf](./CCAR-F_Printable_Study_Guide.pdf)
 
 ---
 
