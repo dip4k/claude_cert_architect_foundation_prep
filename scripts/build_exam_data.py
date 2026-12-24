@@ -21,7 +21,7 @@ DOMAIN_NAMES: dict[str, str] = {
 
 Q_HEADER_RE = re.compile(r"^###\s+(?P<id>Q\d+)\.\s*(?P<topic>.*)$")
 OPT_RE = re.compile(r"^\*\*(?P<letter>[A-E])\)\*\*\s*(?P<text>.*)$")
-INC_RE = re.compile(r"^\s*-\s+\*\*(?P<letter>[A-E])\)\*\*\s*(?P<text>.+)$")
+INC_RE = re.compile(r"^\s*-\s+\*\*(?P<letters>[A-E](?:(?:\s*[,/&]\s*|\s+and\s+)[A-E])*)\)\*\*\s*(?P<text>.+)$")
 
 
 def _infer_domain(filename: str, header_text: str) -> str:
@@ -164,7 +164,9 @@ def parse_set_markdown(md_path: Path, exam_id: str) -> dict[str, Any]:
             elif detail_mode == "incorrect":
                 im = INC_RE.match(line)
                 if im:
-                    cur["whyIncorrect"][im.group("letter")] = im.group("text").strip()
+                    inc_text = im.group("text").strip()
+                    for letter in re.findall(r"[A-E]", im.group("letters")):
+                        cur["whyIncorrect"][letter] = inc_text
                 elif stripped and cur["whyIncorrect"]:
                     last_k = list(cur["whyIncorrect"].keys())[-1]
                     cur["whyIncorrect"][last_k] += " " + stripped

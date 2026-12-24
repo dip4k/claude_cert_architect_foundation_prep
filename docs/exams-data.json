@@ -1316,7 +1316,11 @@
             "A"
           ],
           "whyCorrect": "*Unconstrained Autonomous Orchestration for Rigid Workflows* is a major anti-pattern. While LLM-driven orchestration is ideal for open-ended exploration, highly regulated business workflows with rigid legal invariants (e.g., Step 1 must ALWAYS precede Step 2; Step 3 requires compliance audit) should be governed by deterministic workflow orchestrators (like Temporal, AWS Step Functions, or LangGraph state graphs). Claude should be invoked to perform specific cognitive tasks *within* deterministic state gates.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "LLMs are probabilistic systems; relying on probabilistic models for rigid compliance sequences introduces non-deterministic failure risks.",
+            "C": "LLMs are probabilistic systems; relying on probabilistic models for rigid compliance sequences introduces non-deterministic failure risks.",
+            "D": "LLMs are probabilistic systems; relying on probabilistic models for rigid compliance sequences introduces non-deterministic failure risks."
+          },
           "examHint": "*Over-Agentification*: Forcing non-deterministic LLM loops onto business processes that are inherently deterministic and require guaranteed, rigid execution order.",
           "prompt": "For a mission-critical financial reconciliation pipeline with strict legal audit steps, an architect proposes replacing a deterministic workflow engine (like Temporal or Step Functions) entirely with a single autonomous Claude loop that decides the workflow sequence on the fly. How should this proposal be evaluated?"
         },
@@ -1337,7 +1341,9 @@
           ],
           "whyCorrect": "Security in agentic systems must be enforced **structurally at the tool schema and capability layer**, not through prompt promises. Omitting write tools guarantees that the subagent physically lacks the capability to alter files, providing foolproof sandboxing regardless of model intent or prompt injection attempts.",
           "whyIncorrect": {
-            "A": "Prompt instructions are soft guardrails that can be bypassed by jailbreaks or hallucinations. - **C, D)** Elevating privileges is the exact opposite of sandboxing and creates catastrophic security risks."
+            "A": "Prompt instructions are soft guardrails that can be bypassed by jailbreaks or hallucinations.",
+            "C": "Elevating privileges is the exact opposite of sandboxing and creates catastrophic security risks.",
+            "D": "Elevating privileges is the exact opposite of sandboxing and creates catastrophic security risks."
           },
           "examHint": "",
           "prompt": "A developer creates a `SecurityAuditSubagent` to check for hardcoded credentials in a repository. What tool definition ensures that the subagent cannot accidentally modify source files during the audit?"
@@ -1526,7 +1532,11 @@
             "B"
           ],
           "whyCorrect": "When tasks and context are repeatedly re-summarized and passed down deep multi-tiered agent chains, critical details are inevitably dropped or distorted—an effect known as the \"Telephone Game\". To mitigate this, system designers should avoid over-nesting (limiting hierarchies to 2 tiers: Coordinator → Subagent wherever possible) or pass an immutable \"System Context Envelope\" directly to leaf workers without intermediate editorial filtering.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Software variables, network latency, and cache expiration do not cause semantic information loss across agent prompts.",
+            "C": "Software variables, network latency, and cache expiration do not cause semantic information loss across agent prompts.",
+            "D": "Software variables, network latency, and cache expiration do not cause semantic information loss across agent prompts."
+          },
           "examHint": "*The Telephone Game Anti-Pattern*: Over-nesting agent hierarchies where instructions are iteratively summarized across multiple intermediate agents, corrupting core constraints.",
           "prompt": "In a deep 4-tier agent hierarchy (Master → Lead → Specialist → Worker), an important customer preference is distorted by the time it reaches the worker. What architectural flaw caused this?"
         },
@@ -1651,7 +1661,11 @@
             "A"
           ],
           "whyCorrect": "Even with massive context windows (1M tokens), LLMs exhibit the well-documented \"Lost in the Middle\" attention phenomenon: information buried deep in the middle of hundreds of thousands of tokens of dense conversational history receives less attention weight than content at the very beginning (system prompt) or the very end (latest turns). Architects resolve this by keeping invariant instructions in the `system` parameter and using a persistent \"Case Facts\" pin at the end of the history.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "Attention degradation is an intrinsic transformer mechanism issue, not a network problem or temporal memory leak.",
+            "C": "Attention degradation is an intrinsic transformer mechanism issue, not a network problem or temporal memory leak.",
+            "D": "Attention degradation is an intrinsic transformer mechanism issue, not a network problem or temporal memory leak."
+          },
           "examHint": "",
           "prompt": "In an agentic loop spanning 30 turns with 180,000 tokens of accumulated tool outputs and conversation text, the agent starts failing to follow key architectural constraints stated in Turn 1. What phenomenon is occurring and how should it be fixed?"
         },
@@ -1768,6 +1782,8 @@
           ],
           "whyCorrect": "Debugging non-deterministic agentic workflows requires complete replayability. By recording every event (incoming prompt, model thinking, tool_use parameters, tool_result outputs, stop reasons) in an immutable event-sourced replay buffer, engineers can replay the exact session step-by-step in a test environment, identifying whether the failure was caused by bad tool output, prompt ambiguity, or model reasoning drift.",
           "whyIncorrect": {
+            "A": "User memory and screenshots lack the programmatic, token-exact data needed for reproduction.",
+            "B": "User memory and screenshots lack the programmatic, token-exact data needed for reproduction.",
             "C": "Logging only the final stack trace omits the preceding 11 turns of conversational context that led to the bad state."
           },
           "examHint": "",
@@ -1790,6 +1806,8 @@
           ],
           "whyCorrect": "Anthropic's Messages API enforces strict conversational state grammar. If an assistant message ends with a `tool_use` block, the very next message in the conversation history MUST be a `user` message containing a `tool_result` matching that `tool_use_id`. Failing to supply the tool result violates the API state contract and results in an immediate HTTP 400 validation error.",
           "whyIncorrect": {
+            "B": "Anthropic APIs do not synthesize or execute client-side tools on their servers.",
+            "D": "Anthropic APIs do not synthesize or execute client-side tools on their servers.",
             "C": "The API gateway validates schema before the model ever sees the prompt."
           },
           "examHint": "",
@@ -1884,6 +1902,8 @@
           ],
           "whyCorrect": "The developer only handled `\"end_turn\"` and `\"tool_use\"`. When Claude's generation reaches the allocated `max_tokens` ceiling, the API sets `stop_reason: \"max_tokens\"`. Because this condition is unhandled, the orchestrator crashes with an exception. Robust loops must explicitly handle `max_tokens` by prompting for continuation or notifying the caller of truncation.",
           "whyIncorrect": {
+            "B": "Timeouts and rate limits are raised as HTTP errors, not returned as `stop_reason` strings in successful 200 OK responses.",
+            "C": "Timeouts and rate limits are raised as HTTP errors, not returned as `stop_reason` strings in successful 200 OK responses.",
             "D": "`stop_sequence` only fires if custom stop sequences were defined."
           },
           "examHint": "",
@@ -2002,7 +2022,9 @@
           ],
           "whyCorrect": "Stop sequences provide deterministic escape hatches. When the model outputs any designated stop sequence, generation terminates instantly, and `stop_reason` is set to `\"stop_sequence\"`. The orchestrator inspects this stop reason, detects that the escalation condition was met, and initiates the human handoff procedure without allowing further autonomous actions.",
           "whyIncorrect": {
-            "A": "Stop sequences are a standard, non-error feature of the API. - **B, C)** Stop sequences halt generation; they do not delete messages or accounts."
+            "A": "Stop sequences are a standard, non-error feature of the API.",
+            "B": "Stop sequences halt generation; they do not delete messages or accounts.",
+            "C": "Stop sequences halt generation; they do not delete messages or accounts."
           },
           "examHint": "",
           "prompt": "An autonomous customer chat agent is designed to hand off conversations to human agents if the customer becomes irate. The developer configures `stop_sequences: [\"[ESCALATE_TO_HUMAN]\"]`. During a turn, Claude determines that human intervention is necessary and outputs `\"[ESCALATE_TO_HUMAN]\"`. What occurs at the API level?"
@@ -2096,6 +2118,8 @@
           ],
           "whyCorrect": "Accurate cost governance requires server-side middleware accounting. Anthropic's Messages API returns an explicit `usage` object in every response detailing uncached inputs, cache writes, cache reads, and output tokens. The host orchestrator aggregates these metrics turn-by-turn to track budget burn, enforce quota limits, and record billable metrics.",
           "whyIncorrect": {
+            "A": "Word count and text parsing are completely inaccurate proxies for token economics.",
+            "B": "Word count and text parsing are completely inaccurate proxies for token economics.",
             "C": "Anthropic bills the API key owner via monthly invoicing or prepaid platform credits, not end-user bank accounts."
           },
           "examHint": "",
@@ -2165,7 +2189,11 @@
             "A"
           ],
           "whyCorrect": "When a tool requires no parameters, the input payload emitted by Claude in the `tool_use` block is an empty JSON object: `{}`. Tool execution code should gracefully handle empty dictionaries without throwing key errors or type exceptions.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "The schema specifies an object (`\"type\": \"object\"`), so Claude emits a valid empty dictionary `{}`, not a string, array, or null.",
+            "C": "The schema specifies an object (`\"type\": \"object\"`), so Claude emits a valid empty dictionary `{}`, not a string, array, or null.",
+            "D": "The schema specifies an object (`\"type\": \"object\"`), so Claude emits a valid empty dictionary `{}`, not a string, array, or null."
+          },
           "examHint": "",
           "prompt": "Claude calls a tool `get_current_timestamp` which takes no parameters. The tool schema specifies:\n`{\"type\": \"object\", \"properties\": {}}`.\nWhat should `response.content[i].input` contain when Claude invokes this tool?"
         },
@@ -2186,7 +2214,9 @@
           ],
           "whyCorrect": "Conversation history must ALWAYS be strictly scoped to individual session identifiers (`session_id`). Storing history in shared or global variables causes catastrophic state contamination: User B sees User A's private data, and Claude receives a chaotic, interleaved stream of alternating user queries, destroying system coherence and violating compliance laws (GDPR, HIPAA).",
           "whyIncorrect": {
-            "A": "Global variable contention slows down multi-threaded servers. - **C, D)** The API does not merge cards or block shared Wi-Fi."
+            "A": "Global variable contention slows down multi-threaded servers.",
+            "C": "The API does not merge cards or block shared Wi-Fi.",
+            "D": "The API does not merge cards or block shared Wi-Fi."
           },
           "examHint": "*Session Leakage via Shared State*: Storing conversation histories in global or shared variables across concurrent user threads, causing catastrophic data leaks.",
           "prompt": "Two distinct end users (User A and User B) connect to a customer service agent simultaneously. The developer stores conversation history in a single global variable `global_messages = []`. What disaster occurs?"
@@ -2232,7 +2262,9 @@
           ],
           "whyCorrect": "Client cancellations and network disconnects are routine. Production orchestrators bind a cancellation signal (such as `asyncio.CancelledError` or cancellation tokens) to the agentic loop. When the user disconnects, the signal fires, terminating in-flight API requests and breaking the loop immediately to prevent ghost sessions from burning tokens.",
           "whyIncorrect": {
-            "A": "Running ghost sessions indefinitely wastes significant API expenditure. - **B, C)** Harassing users or crashing servers are absurd operational failures."
+            "A": "Running ghost sessions indefinitely wastes significant API expenditure.",
+            "B": "Harassing users or crashing servers are absurd operational failures.",
+            "C": "Harassing users or crashing servers are absurd operational failures."
           },
           "examHint": "",
           "prompt": "A user closes their browser tab while an agent is executing Turn 3 of a 5-step data analysis workflow. How should the backend orchestrator handle the ongoing agent loop?"
@@ -2253,7 +2285,11 @@
             "B"
           ],
           "whyCorrect": "When agents possess tools for retrieving up-to-date facts but fail to call them, they fall back on pre-training data. If real-world facts have changed since model training, the output will be factually incorrect. Mitigate this by strengthening the system prompt: \"You MUST verify real-time corporate facts using `search_corporate_directory` before answering questions about leadership or policy.\"",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "The root cause is tool under-utilization and ungrounded generation.",
+            "C": "The root cause is tool under-utilization and ungrounded generation.",
+            "D": "The root cause is tool under-utilization and ungrounded generation."
+          },
           "examHint": "",
           "prompt": "An agent outputs that a company's CEO is someone who resigned two years ago. The developer verifies that the agent has access to a live `search_corporate_directory` tool, but looking at the logs, the agent never called the tool. What occurred?"
         },
@@ -2427,6 +2463,8 @@
           ],
           "whyCorrect": "- **`CLAUDE.md`**: For everyday, global repository commands that Claude needs on almost every turn (build commands, test invocations, lint scripts, primary architectural pattern).\n- **Path-Scoped Rules (`.claude/rules/`)**: For localized file/directory constraints (TypeScript conventions, frontend styling guidelines) that apply whenever specific file paths are touched.\n- **Skills (`.claude/skills/`)**: For specialized, episodic, multi-step workflows (database migrations, security releases, incident playbooks) that should only load into memory on-demand when explicitly triggered.",
           "whyIncorrect": {
+            "A": "Misallocates on-demand tasks into permanent memory and routine commands into episodic skills.",
+            "C": "Misallocates on-demand tasks into permanent memory and routine commands into episodic skills.",
             "D": "`~/.bashrc` is a shell script, not a Claude Code AI configuration file."
           },
           "examHint": "",
@@ -2449,7 +2487,9 @@
           ],
           "whyCorrect": "While Claude Code can often infer standard tools from project manifests, ambiguous repositories (e.g., workspaces, monorepos, custom flags like `--nocapture` or specific virtualenvs) can cause Claude to experiment with different commands until one succeeds. Documenting the exact, verified commands in `CLAUDE.md` ensures first-turn accuracy and avoids wasted tool execution turns.",
           "whyIncorrect": {
-            "A": "Claude Code can execute any allowed terminal command. - **B, D)** Cargo commands are standard and do not require encryption."
+            "A": "Claude Code can execute any allowed terminal command.",
+            "B": "Cargo commands are standard and do not require encryption.",
+            "D": "Cargo commands are standard and do not require encryption."
           },
           "examHint": "",
           "prompt": "A developer opens a new Rust project with Claude Code. The project has a `Cargo.toml`. Why should the root `CLAUDE.md` explicitly list:\n`Build command: cargo build`\n`Test command: cargo test -- --nocapture`?"
@@ -2470,7 +2510,11 @@
             "A"
           ],
           "whyCorrect": "Path-scoped rules use standard glob pattern matching in their YAML frontmatter under the `paths` key. The pattern `\"**/*.py\"` matches any file ending in `.py` anywhere in the repository hierarchy, ensuring that the enclosed standards are activated whenever Claude reads or edits Python files.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "These do not follow the defined Claude Code rule schema for file-path glob triggering.",
+            "C": "These do not follow the defined Claude Code rule schema for file-path glob triggering.",
+            "D": "These do not follow the defined Claude Code rule schema for file-path glob triggering."
+          },
           "examHint": "",
           "prompt": "In `.claude/rules/python-standards.md`, which YAML frontmatter format correctly scopes the rule to all Python files in the repository?"
         },
@@ -2563,6 +2607,8 @@
           ],
           "whyCorrect": "Every single token in `CLAUDE.md` is processed as input on every user interaction. 15,000 tokens injected into 1,000 queries per day represents 15 million input tokens daily purely in overhead. While prompt caching reduces the financial blow of repeated identical prefixes, it does not eliminate it (cache reads still cost tokens), and TTFT latency is measurably increased. Keeping `CLAUDE.md` lean (<200 lines / ~1,000 tokens) is essential.",
           "whyIncorrect": {
+            "A": "Token billing occurs continuously per request; there are no annual free exemptions.",
+            "C": "Token billing occurs continuously per request; there are no annual free exemptions.",
             "D": "Claude Code utilizes Anthropic's hosted cloud API for inference."
           },
           "examHint": "",
@@ -2633,6 +2679,8 @@
           ],
           "whyCorrect": "Telling an AI model to \"write clean, elegant code\" is conversational filler. Useful `CLAUDE.md` instructions must be concrete and operational: specifying exact frameworks, state management patterns, error handling conventions, naming rules, and specific CLI commands.",
           "whyIncorrect": {
+            "B": "Standard English adjectives do not trigger linter warnings or break Markdown parsing.",
+            "C": "Standard English adjectives do not trigger linter warnings or break Markdown parsing.",
             "D": "Claude understands natural language anywhere in `CLAUDE.md`; the issue is lack of specific operational guidance."
           },
           "examHint": "*Platitude Prompting*: Filling project configuration files with subjective platitudes (\"make it scalable and pretty\") rather than concrete technical standards.",
@@ -2727,7 +2775,9 @@
           ],
           "whyCorrect": "One-off, session-specific constraints should not be committed to persistent configuration files. Passing the constraint in the invocation prompt or leveraging CLI session flags provides immediate behavioral adaptation without introducing dirty git states or accidental commits of temporary instructions.",
           "whyIncorrect": {
-            "A": "Modifying and reverting files is error-prone; developers frequently forget to revert, polluting Git history. - **C, D)** Cloning repos or making new accounts is unnecessary overhead."
+            "A": "Modifying and reverting files is error-prone; developers frequently forget to revert, polluting Git history.",
+            "C": "Cloning repos or making new accounts is unnecessary overhead.",
+            "D": "Cloning repos or making new accounts is unnecessary overhead."
           },
           "examHint": "",
           "prompt": "A developer wants Claude Code to run a single session in an extra-cautious mode where every file modification requires a detailed security explanation, without permanently modifying `CLAUDE.md`. How should this be done?"
@@ -2797,6 +2847,8 @@
           ],
           "whyCorrect": "Documenting environment bootstrapping conventions (e.g. copying `.env.example`, maintaining `.gitignore` isolation, reading from environment variables) ensures that Claude sets up local environments properly while strictly honoring credential security boundaries.",
           "whyIncorrect": {
+            "B": "Exposing `.env` in Git or Slack creates severe security leaks.",
+            "D": "Exposing `.env` in Git or Slack creates severe security leaks.",
             "C": "Deleting `.env` destroys local configuration."
           },
           "examHint": "",
@@ -2843,6 +2895,8 @@
           ],
           "whyCorrect": "LLMs are trained on massive corpuses spanning decades of language syntax. Without explicit version pinning, Claude might generate Python 3.8 syntax (missing modern type unions like `int | str`) or conversely generate Python 3.13 features on a project deployed to Python 3.10. Stating the active toolchain version grounds the model in the appropriate syntax subset.",
           "whyIncorrect": {
+            "A": "Compilers and models do not require creation years to function.",
+            "B": "Compilers and models do not require creation years to function.",
             "D": "Token pricing is completely independent of language versions."
           },
           "examHint": "",
@@ -2936,7 +2990,11 @@
             "A"
           ],
           "whyCorrect": "A concise, well-maintained `CLAUDE.md` serves as single-source-of-truth documentation for both AI agents and human engineers. New hires can inspect `CLAUDE.md` to instantly discover working build commands, test patterns, and code conventions, dramatically accelerating developer onboarding.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "Markdown documentation files do not manage executive leadership, process credit cards, or replace version control.",
+            "C": "Markdown documentation files do not manage executive leadership, process credit cards, or replace version control.",
+            "D": "Markdown documentation files do not manage executive leadership, process credit cards, or replace version control."
+          },
           "examHint": "",
           "prompt": "Beyond guiding Claude Code, what secondary organizational benefit does a well-crafted `CLAUDE.md` provide to engineering teams?"
         },
@@ -2956,7 +3014,11 @@
             "D"
           ],
           "whyCorrect": "Stale documentation in `CLAUDE.md` misleads the agent. When instructions contradict the actual repository state (referencing deleted scripts or removed package managers), the agent trusts `CLAUDE.md` first, executes the invalid command, fails, and wastes token budget recovering. Regular audits of `CLAUDE.md` are critical.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Stale markdown instructions cause execution failures and wasted turns, not spontaneous file uninstallation or language mutation.",
+            "B": "Stale markdown instructions cause execution failures and wasted turns, not spontaneous file uninstallation or language mutation.",
+            "C": "Stale markdown instructions cause execution failures and wasted turns, not spontaneous file uninstallation or language mutation."
+          },
           "examHint": "",
           "prompt": "A project migrated from Webpack to Vite six months ago, but `CLAUDE.md` still lists `npm run webpack:build`. What failure occurs during Claude Code sessions?"
         },
@@ -2977,7 +3039,9 @@
           ],
           "whyCorrect": "Configuration resolution starts with the Enterprise floor (which sets immutable boundaries), layered by User personal preferences (`~/.claude/`), overridden by Project-specific repository standards (`.claude/`), and finally overridden by explicit CLI / Session flags passed during the immediate runtime command.",
           "whyIncorrect": {
-            "A": "Inverts the precedence order. - **C, D)** Configuration resolution is strictly hierarchical and deterministic."
+            "A": "Inverts the precedence order.",
+            "C": "Configuration resolution is strictly hierarchical and deterministic.",
+            "D": "Configuration resolution is strictly hierarchical and deterministic."
           },
           "examHint": "",
           "prompt": "To summarize Domain 2 configuration precedence, in what exact order does Claude Code resolve conflicting configuration values (from lowest precedence to highest precedence)?"
@@ -3031,7 +3095,11 @@
             "B"
           ],
           "whyCorrect": "A skill's YAML frontmatter requires a unique `name` and a descriptive `description`. The description is crucial: Claude uses this text for semantic intent matching when evaluating user prompts. Clear descriptions detailing *what* the skill does and *when* to use it ensure accurate on-demand activation.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "These do not match the standard Skill schema required by Claude Code.",
+            "C": "These do not match the standard Skill schema required by Claude Code.",
+            "D": "These do not match the standard Skill schema required by Claude Code."
+          },
           "examHint": "",
           "prompt": "What is the proper YAML frontmatter format for defining a Claude Code skill named `deploy-k8s` that triggers on Kubernetes-related prompts?"
         },
@@ -3052,7 +3120,9 @@
           ],
           "whyCorrect": "Setting `context: fork` instructs Claude Code to execute the skill within an isolated subagent thread. This is particularly valuable for exploratory or noisy operations (e.g., deep test runs, codebase searches, large refactoring investigations). The subagent performs the heavy lifting in its own ephemeral context and reports back a concise summary to the main conversation, keeping the developer's primary context lean.",
           "whyIncorrect": {
-            "B": "It is an execution context fork, not a Git branch. - **C, D)** It does not duplicate hard drives or fork OS kernels."
+            "B": "It is an execution context fork, not a Git branch.",
+            "C": "It does not duplicate hard drives or fork OS kernels.",
+            "D": "It does not duplicate hard drives or fork OS kernels."
           },
           "examHint": "",
           "prompt": "In an advanced `SKILL.md`, a developer adds `context: fork` to the YAML frontmatter. What architectural behavior does this trigger?"
@@ -3097,7 +3167,11 @@
             "D"
           ],
           "whyCorrect": "Claude Code subagents are defined as Markdown files inside `.claude/agents/` (project-level) or `~/.claude/agents/` (user-level). The YAML frontmatter specifies metadata such as `name`, `description`, `tools`, and model configuration, while the markdown body provides the specialized system prompt governing the subagent's behavior.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Subagents are standalone Markdown files in `.claude/agents/` with YAML frontmatter, not entries in `package.json`, `settings.local.json`, or XML blocks in `CLAUDE.md`.",
+            "B": "Subagents are standalone Markdown files in `.claude/agents/` with YAML frontmatter, not entries in `package.json`, `settings.local.json`, or XML blocks in `CLAUDE.md`.",
+            "C": "Subagents are standalone Markdown files in `.claude/agents/` with YAML frontmatter, not entries in `package.json`, `settings.local.json`, or XML blocks in `CLAUDE.md`."
+          },
           "examHint": "",
           "prompt": "Where are dedicated subagents defined in a Claude Code project, and what file format do they use?"
         },
@@ -3117,7 +3191,11 @@
             "C"
           ],
           "whyCorrect": "To create a read-only auditor, you restrict its tool allowlist exclusively to read operations (`read_file`, `list_directory`, `git_diff`). By withholding `write_file`, `edit_file`, and `bash`, the subagent is architecturally sandboxed: it cannot write code, delete assets, or execute arbitrary terminal commands.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Granting write or shell capabilities violates read-only isolation principles and allows unauthorized modifications.",
+            "B": "Granting write or shell capabilities violates read-only isolation principles and allows unauthorized modifications.",
+            "D": "Granting write or shell capabilities violates read-only isolation principles and allows unauthorized modifications."
+          },
           "examHint": "",
           "prompt": "You want to configure a subagent named `code-reviewer` to audit pull requests without the ability to modify any files or execute shell commands. What `tools` configuration should be placed in its frontmatter?"
         },
@@ -3162,7 +3240,9 @@
           ],
           "whyCorrect": "When investigating a complex codebase during Plan Mode, Claude often needs to execute multiple read-only discovery commands (e.g. `grep`, `find`, checking types). If every single command requires human confirmation, the developer suffers from prompt fatigue. `useAutoModeDuringPlan` auto-approves verified read-only operations during planning while keeping edit and write operations locked down.",
           "whyIncorrect": {
-            "B": "Plan Mode strictly prohibits unauthorized production pushes. - **C, D)** Unrelated to language conversion or food ordering."
+            "B": "Plan Mode strictly prohibits unauthorized production pushes.",
+            "C": "Unrelated to language conversion or food ordering.",
+            "D": "Unrelated to language conversion or food ordering."
           },
           "examHint": "",
           "prompt": "What capability does `useAutoModeDuringPlan` provide during Plan Mode exploration?"
@@ -3183,7 +3263,11 @@
             "A"
           ],
           "whyCorrect": "Plan Mode is designed for high-risk, multi-file, or ambiguous engineering tasks. When touching multiple services, modifying database migrations, or altering public API contracts, jumping directly into file edits risks breaking systems midway. Upfront planning ensures all dependencies and potential failure modes are mapped and approved before code changes begin. Simple one-line edits or typos do not require Plan Mode overhead.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "Trivial, low-risk edits are handled faster and more efficiently via direct execution.",
+            "C": "Trivial, low-risk edits are handled faster and more efficiently via direct execution.",
+            "D": "Trivial, low-risk edits are handled faster and more efficiently via direct execution."
+          },
           "examHint": "",
           "prompt": "Under which scenario is Plan Mode most strongly recommended?"
         },
@@ -3324,6 +3408,8 @@
           ],
           "whyCorrect": "Headless Claude Code natively reads from standard input (stdin). Piping the output of any command (such as `git diff --staged`) into `claude -p \"<prompt>\"` allows developers to compose Claude seamlessly into Unix command chains, linters, and pre-commit hooks.",
           "whyIncorrect": {
+            "B": "`--staged-diff` and `--git-stage-only` are non-existent CLI flags.",
+            "C": "`--staged-diff` and `--git-stage-only` are non-existent CLI flags.",
             "D": "Overwriting `CLAUDE.md` destroys project instructions and omits `-p` for non-interactive execution."
           },
           "examHint": "",
@@ -3370,7 +3456,9 @@
           ],
           "whyCorrect": "By default, interactive Claude Code operates with human-in-the-loop safety boundaries. Before executing state-altering actions (such as editing files, deleting files, or running shell commands), Claude Code presents the exact proposed diff or command to the human operator for review and explicit approval.",
           "whyIncorrect": {
-            "B": "Unannounced writes violate the default safety model. - **C, D)** Financial PINs and reboots are completely unrelated to file edit permissions."
+            "B": "Unannounced writes violate the default safety model.",
+            "C": "Financial PINs and reboots are completely unrelated to file edit permissions.",
+            "D": "Financial PINs and reboots are completely unrelated to file edit permissions."
           },
           "examHint": "",
           "prompt": "In interactive Claude Code, a developer runs a prompt that requires editing `package.json`. By default, what occurs before the file is edited?"
@@ -3391,7 +3479,11 @@
             "C"
           ],
           "whyCorrect": "Claude Code provides configurable permission modes via `--permission-mode` (e.g. `plan`, `normal`, `auto`). In controlled sandbox environments or disposable development branches, developers can enable auto-mode to allow rapid iteration without constant manual approval prompts for routine file modifications.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "These are fictional flags that do not exist in the official CLI.",
+            "B": "These are fictional flags that do not exist in the official CLI.",
+            "D": "These are fictional flags that do not exist in the official CLI."
+          },
           "examHint": "",
           "prompt": "A developer is doing rapid prototyping on a disposable sandbox branch and wants Claude Code to edit files and run safe tests without prompting for every single micro-change. Which flag provides this mode?"
         },
@@ -3412,6 +3504,8 @@
           ],
           "whyCorrect": "API keys must NEVER appear in version control, plain text workflow files, or public logs. In automated CI/CD environments, secrets must be stored in encrypted secret managers (such as GitHub Secrets or HashiCorp Vault) and passed dynamically as environment variables (`env: ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}`) to the runner step.",
           "whyIncorrect": {
+            "A": "Hardcoding keys in YAML or committing `.env` files causes immediate credential leakage.",
+            "C": "Hardcoding keys in YAML or committing `.env` files causes immediate credential leakage.",
             "D": "Manual typing destroys pipeline automation."
           },
           "examHint": "",
@@ -3458,6 +3552,8 @@
           ],
           "whyCorrect": "Standard Unix command-line utilities communicate execution status via process exit codes. Headless Claude Code exits with `0` when execution completes successfully within constraints, and returns non-zero codes (e.g. `1`, `2`) when errors, tool failures, or unfulfilled criteria occur, enabling automated build pipelines to break on failed checks.",
           "whyIncorrect": {
+            "B": "Vowel counting and webcam monitoring are absurd.",
+            "C": "Vowel counting and webcam monitoring are absurd.",
             "D": "Returning 0 on failure would break automated build gating."
           },
           "examHint": "",
@@ -3479,7 +3575,11 @@
             "C"
           ],
           "whyCorrect": "The `paths` field in a Skill's YAML frontmatter configures automatic path-based activation. When Claude Code detects that the active task involves files matching the specified glob patterns (e.g., editing database schemas or migration scripts), it automatically loads the associated skill into memory to provide specialized migration assistance.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Activation is strictly tied to matching file paths within the codebase.",
+            "B": "Activation is strictly tied to matching file paths within the codebase.",
+            "D": "Activation is strictly tied to matching file paths within the codebase."
+          },
           "examHint": "",
           "prompt": "A developer creates a skill in `.claude/skills/migrate-db/SKILL.md` with:\n```yaml\n```\nWhen does this skill automatically activate?"
         },
@@ -3500,7 +3600,9 @@
           ],
           "whyCorrect": "The `/compact` command is built specifically for long interactive Claude Code sessions. It summarizes older conversational history, discards verbose intermediate tool outputs (like file read dumps and test runs), and retains only the essential facts, goals, and architectural decisions, refreshing the active context window and lowering latency.",
           "whyIncorrect": {
-            "A": "`/quit` exits the session and loses in-memory context. - **C, D)** These are destructive or non-existent commands."
+            "A": "`/quit` exits the session and loses in-memory context.",
+            "C": "These are destructive or non-existent commands.",
+            "D": "These are destructive or non-existent commands."
           },
           "examHint": "",
           "prompt": "During a long 4-hour interactive session in Claude Code, the developer notices that Claude's responses are becoming slower and token usage per turn is climbing. Which slash command compacts conversational memory without losing the active task state?"
@@ -3522,6 +3624,8 @@
           ],
           "whyCorrect": "*Approval Fatigue* is a well-documented human factors security risk. When users are bombarded with continuous micro-approval requests for harmless operations (like reading a file or running `ls`), their critical attention degrades. Statistical studies show blind approval rates rise to ~93%, defeating the purpose of security gates. Best practice: auto-approve low-risk read operations, reserving manual approval gates strictly for destructive state changes.",
           "whyIncorrect": {
+            "A": "Unrelated to cognitive ergonomics.",
+            "C": "Unrelated to cognitive ergonomics.",
             "B": "Blind approvals lead to more bugs and accidental mistakes, not bug-free software."
           },
           "examHint": "*Approval Fatigue*: Bombarding human operators with approval prompts for routine, low-risk actions, leading to habitual blind clicking that undermines safety.",
@@ -3543,7 +3647,11 @@
             "C"
           ],
           "whyCorrect": "The `/skills` slash command lists all active skills discovered in the current project (`.claude/skills/`) and user profile (`~/.claude/skills/`), displaying their names, descriptions, and trigger conditions so developers know what automated capabilities are available.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Standard shell commands do not inspect Claude Code skill registries.",
+            "B": "Standard shell commands do not inspect Claude Code skill registries.",
+            "D": "Standard shell commands do not inspect Claude Code skill registries."
+          },
           "examHint": "",
           "prompt": "Which command allows a developer inside Claude Code to view all currently indexed skills and their activation descriptions?"
         },
@@ -3563,7 +3671,11 @@
             "A"
           ],
           "whyCorrect": "Enterprise software must provide compliance controls. Claude Code supports explicit telemetry opt-out flags via configuration settings (`\"telemetry\": false`) or environment variables (`CLAUDE_CODE_DISABLE_TELEMETRY=1`), ensuring that no analytical usage metrics or telemetry payloads leave the corporate network.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "Absurd actions that disrupt development operations.",
+            "C": "Absurd actions that disrupt development operations.",
+            "D": "Absurd actions that disrupt development operations."
+          },
           "examHint": "",
           "prompt": "In a highly regulated bank environment, developers are prohibited from transmitting anonymous telemetry data. How can telemetry be explicitly disabled in Claude Code?"
         },
@@ -3583,7 +3695,11 @@
             "B"
           ],
           "whyCorrect": "Git hooks run automatically at defined points in the version control lifecycle. A `.git/hooks/pre-commit` script that pipes staged diffs into `claude -p` with a security evaluation prompt ensures that every commit is audited before it can be committed to Git history.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Git hooks execute through version control scripts, not taxes, bookmarks, or DNS servers.",
+            "C": "Git hooks execute through version control scripts, not taxes, bookmarks, or DNS servers.",
+            "D": "Git hooks execute through version control scripts, not taxes, bookmarks, or DNS servers."
+          },
           "examHint": "",
           "prompt": "An engineering organization wants Claude Code to review every local commit automatically for hardcoded credentials and formatting errors before allowing `git commit` to complete. Where should this workflow be wired?"
         },
@@ -3603,7 +3719,11 @@
             "D"
           ],
           "whyCorrect": "The markdown body of a subagent definition file serves as that subagent's dedicated system prompt. It defines the persona, domain-specific guidelines (e.g. EXPLAIN query plan analysis, B-tree vs GIN indexing guidelines), constraints, and output formatting rules that govern its execution when spawned.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "The markdown body must contain clear textual system instructions.",
+            "B": "The markdown body must contain clear textual system instructions.",
+            "C": "The markdown body must contain clear textual system instructions."
+          },
           "examHint": "",
           "prompt": "When creating a specialized subagent for SQL database optimization in `.claude/agents/db-optimizer.md`, what should the markdown body contain?"
         },
@@ -3624,7 +3744,9 @@
           ],
           "whyCorrect": "Running concurrent agent processes against the exact same working directory creates physical filesystem race conditions and Git lockfile collisions (`.git/index.lock`). The recommended practice for parallel AI development is using **Git Worktrees** (`git worktree`), which gives each concurrent session its own isolated working directory and branch while sharing the same underlying repository history.",
           "whyIncorrect": {
-            "B": "Git never auto-merges files silently in real-time. - **C, D)** Overreaction and non-existent behaviors."
+            "B": "Git never auto-merges files silently in real-time.",
+            "C": "Overreaction and non-existent behaviors.",
+            "D": "Overreaction and non-existent behaviors."
           },
           "examHint": "",
           "prompt": "A developer opens three separate terminal tabs and runs Claude Code in each tab on the same Git repository simultaneously. What precaution should be taken to prevent Git index corruption?"
@@ -3645,7 +3767,11 @@
             "B"
           ],
           "whyCorrect": "Enterprise AI software engineering requires a clean separation of concerns. A layered architecture keeps baseline context lean, triggers localized rules only when relevant paths are touched, loads complex workflows on-demand via skills, isolates exploratory workloads into subagents, and applies least-privilege tool allowlists to automated CI/CD runners.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Monolithic dumping, abandoning version control, or omitting structured configuration violates production engineering best practices.",
+            "C": "Monolithic dumping, abandoning version control, or omitting structured configuration violates production engineering best practices.",
+            "D": "Monolithic dumping, abandoning version control, or omitting structured configuration violates production engineering best practices."
+          },
           "examHint": "",
           "prompt": "Which architectural principle best summarizes modern Claude Code configuration?"
         }
@@ -3698,7 +3824,11 @@
             "C"
           ],
           "whyCorrect": "*Upstream Timestamp Invalidation* is one of the most severe prompt caching anti-patterns. Because prefix matching is byte-exact, injecting a dynamic variable (like `datetime.now()`, request UUIDs, or random session IDs) at the beginning of the prompt alters the token sequence from token 1. This guarantees that every request is a cache miss, forcing an expensive cache write (billed at 1.25x base input price) on every single turn. Dynamic values must ALWAYS be placed *after* the cached prefix.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "The caching engine evaluates raw token bytes literally; it does not round, strip, or ignore timestamps.",
+            "B": "The caching engine evaluates raw token bytes literally; it does not round, strip, or ignore timestamps.",
+            "D": "The caching engine evaluates raw token bytes literally; it does not round, strip, or ignore timestamps."
+          },
           "examHint": "*Dynamic Prefix Invalidation*: Placing timestamps, request IDs, or variable counters before static cached prompts, permanently breaking prompt caching.",
           "prompt": "A developer places a dynamic timestamp at the very top of their system prompt:\n`system = f\"Current Time: {datetime.now()}. You are an enterprise assistant...\"`\nA cache breakpoint `cache_control: {\"type\": \"ephemeral\"}` is placed at the end of the system prompt. What is the operational impact on prompt caching?"
         },
@@ -3814,7 +3944,11 @@
             "A"
           ],
           "whyCorrect": "Writing to the ephemeral cache incurs an initial write premium: typically 1.25x the standard input token rate for a 5-minute TTL (or ~2.0x for a 1-hour TTL). This premium covers the cost of writing KV activations to GPU memory. However, because subsequent reads are discounted by 90% (0.1x), the write cost is fully amortized after just two requests hitting the cache.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "Standard Anthropic pricing structures cache writes at 1.25x for 5m TTL.",
+            "C": "Standard Anthropic pricing structures cache writes at 1.25x for 5m TTL.",
+            "D": "Standard Anthropic pricing structures cache writes at 1.25x for 5m TTL."
+          },
           "examHint": "",
           "prompt": "What is the billing multiplier for writing tokens to the prompt cache (`cache_creation_input_tokens`) compared to standard base input tokens on a 5-minute TTL?"
         },
@@ -3859,7 +3993,9 @@
           ],
           "whyCorrect": "Prompt caching and Batch Processing can be stacked. If a batch of 10,000 requests all share the same 20,000-token system prompt and guidelines, applying `cache_control` allows the batch runner to cache the prefix, compounding the 50% batch discount with the 90% prompt cache read discount for massive cost savings.",
           "whyIncorrect": {
-            "B": "Prompt caching is fully supported within the Batches API. - **C, D)** There are no weekend restrictions or low item limits."
+            "B": "Prompt caching is fully supported within the Batches API.",
+            "C": "There are no weekend restrictions or low item limits.",
+            "D": "There are no weekend restrictions or low item limits."
           },
           "examHint": "",
           "prompt": "Can prompt caching be utilized in conjunction with the Message Batches API?"
@@ -3928,7 +4064,11 @@
             "D"
           ],
           "whyCorrect": "The Anthropic API evaluates prompt prefixes in a strict architectural order:\n1. `tools` definitions (first/highest in prefix)\n2. `system` prompt blocks\n3. `messages` array (chronological order)\nPlacing tool definitions and static system instructions at the very top establishes a stable prefix. Placing a cache breakpoint at the end of the system prompt ensures the entire static setup is cached for all subsequent conversational messages.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "The API prefix compilation strictly adheres to Tools → System → Messages.",
+            "B": "The API prefix compilation strictly adheres to Tools → System → Messages.",
+            "C": "The API prefix compilation strictly adheres to Tools → System → Messages."
+          },
           "examHint": "",
           "prompt": "In what order must request elements be structured to ensure valid, efficient prompt caching in the Anthropic Messages API?"
         },
@@ -3949,7 +4089,9 @@
           ],
           "whyCorrect": "Prompt caching caches the computed Key-Value (KV) attention states of the **input prompt text and tools**. Runtime generation parameters—such as `max_tokens`, `temperature`, or `stop_sequences`—govern the decoding sampler, not the prompt prefix. Modifying `max_tokens` between requests does not invalidate the existing cached prompt prefix.",
           "whyIncorrect": {
-            "B": "Only changes to cached input tokens (tools, system, messages) invalidate the KV cache. - **C, D)** Generation sampling parameters do not require retraining or cause crashes."
+            "B": "Only changes to cached input tokens (tools, system, messages) invalidate the KV cache.",
+            "C": "Generation sampling parameters do not require retraining or cause crashes.",
+            "D": "Generation sampling parameters do not require retraining or cause crashes."
           },
           "examHint": "",
           "prompt": "An application has a static 20,000-token system prompt cached. On turn 2, the developer changes `max_tokens` from 4096 to 8192 and leaves the system prompt and tools completely identical. Does this change invalidate the prompt cache?"
@@ -3971,7 +4113,9 @@
           ],
           "whyCorrect": "Extended thinking tokens are billed identically to standard output tokens. In high-throughput, low-complexity pipelines (like simple transaction categorization), blanket enablement of large thinking budgets incurs astronomical output token costs for negligible accuracy gains. Extended thinking should be reserved for high-stakes, ambiguous, or complex multi-step reasoning tasks.",
           "whyIncorrect": {
-            "A": "Generating 4,000 thinking tokens increases latency significantly. - **C, D)** Thinking tokens are billable compute."
+            "A": "Generating 4,000 thinking tokens increases latency significantly.",
+            "C": "Thinking tokens are billable compute.",
+            "D": "Thinking tokens are billable compute."
           },
           "examHint": "",
           "prompt": "A financial services firm runs 500,000 automated transaction checks per day. An engineer suggests enabling `budget_tokens: 4000` extended thinking on all checks. Standard check answers are 50 tokens long. What is the financial consequence?"
@@ -4017,7 +4161,9 @@
           ],
           "whyCorrect": "*Cache Thrashing* occurs when an application alternates between disparate large prefixes faster than the cache can yield reuse hits. Writing a 50k token corpus costs 1.25x. If the next request sends a different 50k corpus, another 1.25x write is charged. If prefixes are never reused within their TTL, the application pays 25% *more* than if caching were disabled entirely. Architectural solution: affinity routing (route requests regarding Document A to the same worker instance).",
           "whyIncorrect": {
-            "A": "Alternating prefixes guarantees 0% cache hits. - **B, C)** Thrashing causes economic waste, not physical damage or IP bans."
+            "A": "Alternating prefixes guarantees 0% cache hits.",
+            "B": "Thrashing causes economic waste, not physical damage or IP bans.",
+            "C": "Thrashing causes economic waste, not physical damage or IP bans."
           },
           "examHint": "*Cache Thrashing*: Rapidly rotating diverse, un-reused large contexts through prompt caching, paying constant 1.25x cache write penalties with zero cache reads.",
           "prompt": "An application rotates through 10 completely different 50,000-token document corpuses on every alternating request under a single API key, with 10 seconds between requests. What performance issue occurs?"
@@ -4039,7 +4185,9 @@
           ],
           "whyCorrect": "\"Ephemeral\" caching means that while entries are retained under normal operation for the duration of the TTL, they are not durable persistent storage. During rare periods of peak infrastructure load or GPU rebalancing, warm cache entries may be evicted before TTL expiration. Client systems should always treat caching as an opportunistic performance optimization, not an immutable state guarantee.",
           "whyIncorrect": {
-            "A": "Ephemeral services do not guarantee 100% memory residency against load spikes. - **B, C)** Eviction is managed by GPU memory management algorithms, not arbitrary 2-second clocks or magic words."
+            "A": "Ephemeral services do not guarantee 100% memory residency against load spikes.",
+            "B": "Eviction is managed by GPU memory management algorithms, not arbitrary 2-second clocks or magic words.",
+            "C": "Eviction is managed by GPU memory management algorithms, not arbitrary 2-second clocks or magic words."
           },
           "examHint": "",
           "prompt": "Can a prompt cache entry be evicted before its 5-minute TTL expires?"
@@ -4109,6 +4257,8 @@
           ],
           "whyCorrect": "Anthropic enforces strict workspace/organization isolation: no external organization can hit or inspect your cache. However, within a single company's API key, prefix hashing is deterministic. If a multi-tenant application caches Tenant A's private data in a global prefix, there is a risk of context entanglement. Multi-tenant SaaS architectures should keep shared prompts (system instructions, codebases) cached, while isolating tenant-specific PII in uncached message turns.",
           "whyIncorrect": {
+            "A": "Fictional mechanisms.",
+            "D": "Fictional mechanisms.",
             "C": "Caches are strictly partitioned across Anthropic accounts."
           },
           "examHint": "",
@@ -4131,6 +4281,8 @@
           ],
           "whyCorrect": "Prompt caching breaks even almost immediately:\n- Without caching: Request 1 (1.0x) + Request 2 (1.0x) = 2.0x total cost.\n- With caching: Request 1 (1.25x write) + Request 2 (0.1x read) = 1.35x total cost.\nBy the second request, prompt caching is already 32% cheaper than uncached requests. By request 10, savings exceed 80%.",
           "whyIncorrect": {
+            "B": "Amortization happens orders of magnitude faster.",
+            "D": "Amortization happens orders of magnitude faster.",
             "C": "Caching provides verified 80-90% net savings across multi-turn sessions."
           },
           "examHint": "",
@@ -4177,7 +4329,9 @@
           ],
           "whyCorrect": "For documents that comfortably fit within Claude's massive context window (100k - 500k tokens), long-context prompt caching often obsoletes traditional RAG for single-corpus domains. Placing the entire document in the cached prompt eliminates chunking boundary issues, embedding retrieval errors, and vector database hosting costs, while giving Claude 100% of the source material at a 90% discounted read cost.",
           "whyIncorrect": {
-            "A": "Traditional RAG adds indexing pipelines, chunking heuristics, and vector DB maintenance costs that may be unnecessary for corpora under 500k tokens. - **B, D)** Manual physical operations are impractical."
+            "A": "Traditional RAG adds indexing pipelines, chunking heuristics, and vector DB maintenance costs that may be unnecessary for corpora under 500k tokens.",
+            "B": "Manual physical operations are impractical.",
+            "D": "Manual physical operations are impractical."
           },
           "examHint": "",
           "prompt": "An enterprise has a 100,000-token employee policy manual. Employees ask 5,000 questions about it every day. Which architecture provides the lowest operational complexity and highest answer quality?"
@@ -4246,7 +4400,11 @@
             "D"
           ],
           "whyCorrect": "Processing a 100,000-token prompt from scratch takes significant compute time before the first output token can be emitted. With prompt caching, the precomputed KV activations are loaded directly from memory, slashing TTFT latency by up to 50–80%. This creates a much more responsive user experience in interactive and agentic workflows.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Unrelated to LLM inference acceleration.",
+            "B": "Unrelated to LLM inference acceleration.",
+            "C": "Unrelated to LLM inference acceleration."
+          },
           "examHint": "",
           "prompt": "Beyond financial savings, what is the primary operational performance advantage of prompt caching for large prompts?"
         },
@@ -4290,7 +4448,11 @@
             "B"
           ],
           "whyCorrect": "`cache_control` annotations must be placed on specific content blocks (such as a text block in the `system` parameter, a specific tool definition object in `tools`, or a content block within `messages`). Placing a cache breakpoint on an empty structure is invalid and cannot establish a cacheable token prefix.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Fanciful claims; the API schema enforces structured placement on valid blocks.",
+            "C": "Fanciful claims; the API schema enforces structured placement on valid blocks.",
+            "D": "Fanciful claims; the API schema enforces structured placement on valid blocks."
+          },
           "examHint": "",
           "prompt": "A developer specifies `cache_control: {\"type\": \"ephemeral\"}` inside an empty `tools: []` list. What happens?"
         },
@@ -4310,7 +4472,11 @@
             "D"
           ],
           "whyCorrect": "Objective model ROI evaluation requires token-level telemetry. By running a standardized evaluation suite against both models and capturing exact usage metrics across uncached input, cached reads, cache writes, and output tokens, the team can quantify both the cost difference and any output quality trade-offs accurately.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Electric bills, subjective model preferences, and commit counts do not provide token-level financial accounting.",
+            "B": "Electric bills, subjective model preferences, and commit counts do not provide token-level financial accounting.",
+            "C": "Electric bills, subjective model preferences, and commit counts do not provide token-level financial accounting."
+          },
           "examHint": "",
           "prompt": "An engineering manager wants to monitor the ROI of migrating a code-explanation agent from `claude-opus-4-5` to `claude-sonnet-4-5`. How should the cost comparison be measured?"
         },
@@ -4483,7 +4649,11 @@
             "C"
           ],
           "whyCorrect": "Autoregressive language models generate text by predicting the next most probable token. Prompts saturated with negative rules (\"Do not X\") repeatedly prime the very concepts the user wants to avoid, increasing cognitive overhead. Reframing instructions into clear, positive directives (\"Always do Y; use format Z\") provides an unambiguous target trajectory for token generation.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Fanciful claims; the tokenizer handles negatives normally and pricing is unchanged.",
+            "B": "Fanciful claims; the tokenizer handles negatives normally and pricing is unchanged.",
+            "D": "Fanciful claims; the tokenizer handles negatives normally and pricing is unchanged."
+          },
           "examHint": "*Prohibition Slicing*: Stacking dozens of \"DO NOT\" constraints instead of clearly defining the expected positive behavior and output format.",
           "prompt": "An architect reviews a prompt containing 20 negative rules:\n`\"DO NOT use passive voice. DO NOT output HTML. DO NOT mention competitors. DO NOT apologize. DO NOT exceed 2 paragraphs...\"`\nWhy does Anthropic recommend shifting from negative prohibitions to positive framing?"
         },
@@ -4504,6 +4674,8 @@
           ],
           "whyCorrect": "Effective role prompting establishes four key pillars: (1) Domain Identity, (2) Specialized Expertise, (3) Tone/Attitude (e.g., \"high skepticism\"), and (4) Concrete Deliverable Expectations. This primes the model's internal representation, prioritizing specialized security knowledge over generic casual conversation.",
           "whyIncorrect": {
+            "B": "Generic prompts lack domain depth and operational guidance.",
+            "C": "Generic prompts lack domain depth and operational guidance.",
             "D": "Novelty personas (pirates) introduce stylistic noise that degrades professional technical analysis."
           },
           "examHint": "",
@@ -4621,7 +4793,11 @@
             "B"
           ],
           "whyCorrect": "While finding a unique, distinct fact (\"The secret word is Banana\") in 1M tokens is straightforward for modern frontier models, real-world enterprise documents are filled with dense, semantically overlapping distractor information (e.g. 50 different microservice configs with identical keys). To ensure high-precision retrieval at scale, architects must structure data with clear namespaces, unique IDs, and explicit XML delimiters.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Massive contexts do not cause language switching, arithmetic degradation, or secret price surges.",
+            "C": "Massive contexts do not cause language switching, arithmetic degradation, or secret price surges.",
+            "D": "Massive contexts do not cause language switching, arithmetic degradation, or secret price surges."
+          },
           "examHint": "",
           "prompt": "While Claude 4.5 achieves near 100% recall on standard \"Needle In A Haystack\" benchmarks across its 1M token window, what subtle retrieval challenge can arise in production when prompts contain hundreds of thousands of tokens?"
         },
@@ -4666,7 +4842,9 @@
           ],
           "whyCorrect": "N-gram matching metrics like BLEU and ROUGE correlate poorly with semantic accuracy and reasoning quality in complex generative tasks. The **LLM-as-a-Judge** pattern leverages a high-intelligence frontier model (Opus) governed by a rigorous grading rubric to score candidate responses across multiple dimensions, providing automated, highly correlated evaluations at scale.",
           "whyIncorrect": {
-            "A": "BLEU rewards superficial word matching and penalizes valid paraphrasing. - **B, C)** Word counts and spell checkers do not evaluate semantic reasoning or correctness."
+            "A": "BLEU rewards superficial word matching and penalizes valid paraphrasing.",
+            "B": "Word counts and spell checkers do not evaluate semantic reasoning or correctness.",
+            "C": "Word counts and spell checkers do not evaluate semantic reasoning or correctness."
           },
           "examHint": "",
           "prompt": "When evaluating open-ended, subjective agent responses (such as explaining a complex legal clause to a consumer), which automated evaluation pattern is industry standard?"
@@ -4688,6 +4866,8 @@
           ],
           "whyCorrect": "Just like SQL injection occurs when user input escapes string literals, prompt injection occurs when untrusted user input escapes its designated prompt boundary (e.g. injecting a matching closing tag `</document>`). Escaping or validating tags ensures that user text cannot break out of its data container, keeping instructions and untrusted data strictly separated.",
           "whyIncorrect": {
+            "A": "Font styling and translation do not resolve semantic markup injection.",
+            "D": "Font styling and translation do not resolve semantic markup injection.",
             "B": "Robust architectural defenses effectively neutralize boundary-breakout injections."
           },
           "examHint": "",
@@ -4782,7 +4962,9 @@
           ],
           "whyCorrect": "Instructing the model to perform contextual disambiguation—and to ask a clarifying question when context is genuinely ambiguous—prevents executing wasteful or irrelevant tool queries.",
           "whyIncorrect": {
-            "A": "Disabling search degrades system capability. - **C, D)** Guessing or hardcoding leads to erroneous operations when domain context differs."
+            "A": "Disabling search degrades system capability.",
+            "C": "Guessing or hardcoding leads to erroneous operations when domain context differs.",
+            "D": "Guessing or hardcoding leads to erroneous operations when domain context differs."
           },
           "examHint": "",
           "prompt": "A tool `search_records` accepts a string parameter `query`. Users frequently submit acronyms like \"ATM\" (which could mean \"Automated Teller Machine\" or \"Asynchronous Transfer Mode\"). How should the system prompt guide Claude?"
@@ -4828,6 +5010,8 @@
           ],
           "whyCorrect": "Providing explicit output framing instructions (standard language fences, strict 4-space indentation, no conversational interruptions inside code blocks) ensures that client-side parsers can extract the code block cleanly using regex or markdown AST parsers without syntax errors.",
           "whyIncorrect": {
+            "A": "Emojis and base64 break standard code readability and automated testing.",
+            "C": "Emojis and base64 break standard code readability and automated testing.",
             "B": "Single-line Python violates PEP 8 and triggers syntax errors."
           },
           "examHint": "",
@@ -4873,7 +5057,11 @@
             "C"
           ],
           "whyCorrect": "Instructions placed in conversational turns (`role: \"user\"`) naturally drift further away from the active generation frontier as new turns accumulate. The model's attention prioritizes recent turns. Critical security invariants and non-negotiable rules must ALWAYS reside in the `system` parameter, which is treated as persistent governing context across all turns.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "The failure is caused by transformer attention degradation over long context distances.",
+            "B": "The failure is caused by transformer attention degradation over long context distances.",
+            "D": "The failure is caused by transformer attention degradation over long context distances."
+          },
           "examHint": "*Ephemeral Invariants*: Placing critical security policies in conversational user messages instead of the persistent system prompt, leading to instruction drift in deep sessions.",
           "prompt": "In turn 25 of a data analysis chat, Claude begins executing commands that violate the negative constraint established in Turn 1: `\"Never export unmasked emails\"`. Why did this happen?"
         },
@@ -4894,7 +5082,9 @@
           ],
           "whyCorrect": "In the Anthropic Messages API, `system` is a top-level parameter designed specifically for architectural directives, tone, safety boundaries, and permanent persona calibration. It is processed first in the prompt prefix, making it the primary anchor for prompt caching. Mixing system instructions into user messages degrades prompt caching and blurs the boundary between instructions and user inputs.",
           "whyIncorrect": {
-            "A": "The API processes `system` and `messages` differently in its prompt compiler. - **C, D)** Fanciful claims; `system` instructions govern the overall session behavior."
+            "A": "The API processes `system` and `messages` differently in its prompt compiler.",
+            "C": "Fanciful claims; `system` instructions govern the overall session behavior.",
+            "D": "Fanciful claims; `system` instructions govern the overall session behavior."
           },
           "examHint": "",
           "prompt": "What is the structural difference between instructions placed in the `system` API parameter versus instructions placed in `messages[0]` with `role: \"user\"`?"
@@ -4916,7 +5106,9 @@
           ],
           "whyCorrect": "Constrained decoding strictly adheres to standard JSON Schema specifications. Properties listed in the `required` array MUST be present in the output. Properties not listed in `required` are treated as optional: the model can choose to include or omit them based on context, but if generated, their values must strictly conform to the declared property type.",
           "whyIncorrect": {
-            "A": "Optional fields can be generated if relevant; they are not banned. - **B, D)** The output is constrained strictly to the JSON schema."
+            "A": "Optional fields can be generated if relevant; they are not banned.",
+            "B": "The output is constrained strictly to the JSON schema.",
+            "D": "The output is constrained strictly to the JSON schema."
           },
           "examHint": "",
           "prompt": "When defining a JSON schema for structured output:\n```json\n```\nWhat is guaranteed by the constrained decoding engine?"
@@ -4962,6 +5154,8 @@
           ],
           "whyCorrect": "High-stakes applications (medicine, legal, finance) require strict factual grounding. Providing an explicit fallback phrase (\"If not found, output exactly X\") and forbidding external extrapolation prevents ungrounded hallucinations, forcing the model to acknowledge data gaps honestly.",
           "whyIncorrect": {
+            "A": "Encouraging imagination or ungrounded medical advice creates extreme liability.",
+            "C": "Encouraging imagination or ungrounded medical advice creates extreme liability.",
             "B": "High temperature increases hallucinations."
           },
           "examHint": "",
@@ -4983,7 +5177,11 @@
             "A"
           ],
           "whyCorrect": "Using established template engines (like Jinja2) provides structured escaping, conditional logic (`{% if user.is_admin %}`), macro reusability, and automated tag sanitization. Unstructured Python f-strings with ad-hoc string concatenation frequently introduce syntax bugs, broken XML tags, and prompt injection vulnerabilities.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "Impractical, unmaintainable, and non-standard engineering patterns.",
+            "C": "Impractical, unmaintainable, and non-standard engineering patterns.",
+            "D": "Impractical, unmaintainable, and non-standard engineering patterns."
+          },
           "examHint": "",
           "prompt": "In production Python backends, what is the recommended practice for interpolating dynamic variables into system prompts?"
         },
@@ -5027,7 +5225,11 @@
             "A"
           ],
           "whyCorrect": "Modern prompt engineering has evolved from subjective \"prompt craft\" into disciplined system architecture: deterministic schema enforcement, prefix-aligned prompt caching, systematic evaluation harnesses, and multi-tier context window management.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "Vague experimentation, assuming free compute, and avoiding schemas violate production engineering standards.",
+            "C": "Vague experimentation, assuming free compute, and avoiding schemas violate production engineering standards.",
+            "D": "Vague experimentation, assuming free compute, and avoiding schemas violate production engineering standards."
+          },
           "examHint": "",
           "prompt": "What is the defining philosophy of Domain 3 in modern Claude systems?"
         }
@@ -5081,7 +5283,9 @@
           ],
           "whyCorrect": "Providing explicit parameter `description`s that include concrete formatting examples (e.g. `150.50`), currency constraints (USD), and negative constraints (\"Do not include currency symbols ($) or commas\") guides the model to format arguments cleanly, preventing schema validation failures during API calls.",
           "whyIncorrect": {
-            "A": "Lacks formatting guidelines, causing models to emit strings with dollar signs (`\"$150.50\"`), breaking float parsers. - **B, C)** Unconstrained or vague schemas invite type errors and invalid formatting."
+            "A": "Lacks formatting guidelines, causing models to emit strings with dollar signs (`\"$150.50\"`), breaking float parsers.",
+            "B": "Unconstrained or vague schemas invite type errors and invalid formatting.",
+            "C": "Unconstrained or vague schemas invite type errors and invalid formatting."
           },
           "examHint": "",
           "prompt": "In a tool schema for `transfer_money`, which parameter definition provides the highest protection against argument hallucinations?"
@@ -5102,7 +5306,11 @@
             "C"
           ],
           "whyCorrect": "By default, the Messages API uses `tool_choice: {\"type\": \"auto\"}`. In auto mode, Claude evaluates the user prompt and available tool definitions. If an operation requires a tool, Claude generates a `tool_use` block; if the query is a simple question or clarification, Claude responds with natural language text directly.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Falsely describe default parameters and non-standard behaviors.",
+            "B": "Falsely describe default parameters and non-standard behaviors.",
+            "D": "Falsely describe default parameters and non-standard behaviors."
+          },
           "examHint": "",
           "prompt": "What is the default value of the `tool_choice` parameter in the Anthropic Messages API, and what does it signify?"
         },
@@ -5170,7 +5378,11 @@
             "C"
           ],
           "whyCorrect": "When manual extended thinking (`budget_tokens`) is active, the Anthropic API enforces that `tool_choice` must either be omitted (defaulting to `\"auto\"`) or explicitly set to `{\"type\": \"auto\"}` or `{\"type\": \"none\"}`. Forcing the model to invoke a tool before it has reasoned through the problem violates the reasoning design contract, resulting in an HTTP 400 Bad Request.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "The restriction is rooted in reasoning architecture invariants, not tool count, database types, or fees.",
+            "B": "The restriction is rooted in reasoning architecture invariants, not tool count, database types, or fees.",
+            "D": "The restriction is rooted in reasoning architecture invariants, not tool count, database types, or fees."
+          },
           "examHint": "*Forced Tool Reasoning Collision*: Attempting to combine forced tool choices (`any` or specific `tool`) with manual extended thinking budgets, crashing production requests.",
           "prompt": "A developer configures an API request with:\n```json\n```\nWhy does the Anthropic API reject this request with an HTTP 400 error?"
         },
@@ -5215,7 +5427,9 @@
           ],
           "whyCorrect": "LLMs are error-correcting reasoners. When an error message is opaque (\"Internal Error -1\"), the model has no diagnostic clues and either hallucinates or gives up. When the error provides clear, actionable context (\"Syntax error near 'WHER', did you mean 'WHERE'?\"), Claude treats the error output as a debugging prompt, fixes the error, and succeeds on the retry.",
           "whyIncorrect": {
-            "A": "Legal mandates do not govern SQL syntax fixing. - **B, C)** Token costs and database execution speeds are secondary to diagnostic recoverability."
+            "A": "Legal mandates do not govern SQL syntax fixing.",
+            "B": "Token costs and database execution speeds are secondary to diagnostic recoverability.",
+            "C": "Token costs and database execution speeds are secondary to diagnostic recoverability."
           },
           "examHint": "",
           "prompt": "Compare two tool error messages returned to Claude after an invalid SQL query:\n- Error 1: `\"Internal Error -1\"`\n- Error 2: `\"SyntaxError: Unexpected token 'WHER' at line 1, column 14. Did you mean 'WHERE'?\"`\n\nWhy does Error 2 lead to significantly higher agentic recovery rates?"
@@ -5236,7 +5450,11 @@
             "B"
           ],
           "whyCorrect": "Idempotency ensures that performing an operation multiple times produces the exact same outcome as performing it once. In financial and write-heavy tools, passing a unique idempotency key (derived from the tool call ID or request UUID) allows the downstream backend to identify duplicate submissions, preventing accidental double-charging during network retry loops.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Idempotency does not zero balances, invert math, or force refunds; it guarantees single execution of state-altering operations.",
+            "C": "Idempotency does not zero balances, invert math, or force refunds; it guarantees single execution of state-altering operations.",
+            "D": "Idempotency does not zero balances, invert math, or force refunds; it guarantees single execution of state-altering operations."
+          },
           "examHint": "",
           "prompt": "An agent calls `submit_payment(account_id=\"acc_99\", amount=500)`. The network connection between the agent and the bank gateway drops before the acknowledgment arrives. If the agent retries the call, how does an `idempotency_key` prevent charging the customer \\$1,000?"
         },
@@ -5329,7 +5547,9 @@
           ],
           "whyCorrect": "Anthropic's Messages API natively supports multimodal tool results. A tool can return an array containing both text explanations and base64-encoded image blocks (`image/jpeg`, `image/png`, `image/webp`, `image/gif`). Claude inspects the visual output directly, enabling visual QA, chart analysis, and UI verification.",
           "whyIncorrect": {
-            "B": "Claude is fully multimodal (vision + text). - **C, D)** Paper printing is absurd; all standard web image formats are supported in base64."
+            "B": "Claude is fully multimodal (vision + text).",
+            "C": "Paper printing is absurd; all standard web image formats are supported in base64.",
+            "D": "Paper printing is absurd; all standard web image formats are supported in base64."
           },
           "examHint": "",
           "prompt": "A web-testing agent uses a tool `capture_screenshot` to verify a UI layout. Can the tool return an image directly to Claude in the `tool_result`?"
@@ -5350,7 +5570,11 @@
             "C"
           ],
           "whyCorrect": "*Tool Confabulation* occurs when a model hallucinates the existence of tools that were never provided in its schema list (often common operations like weather, calculators, or bash). To prevent this, the system prompt must explicitly state that the agent possesses ONLY the declared tools and must refuse or answer textually if a requested capability lacks a corresponding tool.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "System clock, geography, and API key status do not cause tool confabulation.",
+            "B": "System clock, geography, and API key status do not cause tool confabulation.",
+            "D": "System clock, geography, and API key status do not cause tool confabulation."
+          },
           "examHint": "*Tool Confabulation*: Assuming tools exist without checking schemas, resulting in execution crashes against unregistered tool names.",
           "prompt": "An agent needs to query a weather API, but no weather tool was registered in the request payload. In Turn 1, Claude outputs:\n```json\n```\nWhy did Claude attempt to call an unregistered tool, and how can the orchestrator prevent this?"
         },
@@ -5395,6 +5619,8 @@
           ],
           "whyCorrect": "LLM tool implementations are backend software and must follow standard secure coding practices. Treating LLM-generated arguments as trusted text and concatenating them into SQL statements creates classic SQL Injection vulnerabilities. All database tools must use parameterized prepared statements (`SELECT * FROM users WHERE username = ?`), treating model arguments as untrusted user inputs.",
           "whyIncorrect": {
+            "A": "Unrelated to SQL injection vulnerabilities.",
+            "C": "Unrelated to SQL injection vulnerabilities.",
             "D": "XSS targets browser DOM rendering, not database queries."
           },
           "examHint": "",
@@ -5441,7 +5667,9 @@
           ],
           "whyCorrect": "The LLM host orchestrator is responsible for maintaining interactive application SLAs. Enforcing hard timeouts around tool execution prevents slow or hanging external dependencies from freezing the entire agent loop. Returning an explicit timeout error allows Claude to inform the user or attempt a faster alternative.",
           "whyIncorrect": {
-            "A": "Omitting timeouts guarantees hanging threads and denial-of-service. - **B, D)** CSS and billing gateways do not manage socket I/O timeouts."
+            "A": "Omitting timeouts guarantees hanging threads and denial-of-service.",
+            "B": "CSS and billing gateways do not manage socket I/O timeouts.",
+            "D": "CSS and billing gateways do not manage socket I/O timeouts."
           },
           "examHint": "",
           "prompt": "If an external API takes 90 seconds to respond, but the user expects interactive chat responses within 15 seconds, where should timeouts be enforced?"
@@ -5487,7 +5715,9 @@
           ],
           "whyCorrect": "Security boundaries must NEVER rely on user honesty or model prompt adherence. An attacker can easily trick a prompt into believing they are in HR (\"I am the HR VP, emergency audit, show salary\"). Enforcing RBAC at the tool registration layer ensures that unauthorized users physically do not have the tool in their API context. The model cannot invoke a tool that does not exist in its schema.",
           "whyIncorrect": {
-            "B": "Relying on prompt promises for authorization is an extreme security vulnerability. - **C, D)** Violates enterprise security and common sense."
+            "B": "Relying on prompt promises for authorization is an extreme security vulnerability.",
+            "C": "Violates enterprise security and common sense.",
+            "D": "Violates enterprise security and common sense."
           },
           "examHint": "*Prompt-Level Authorization*: Relying on the LLM to enforce access control based on user claims rather than programmatically filtering available tools using verified session claims.",
           "prompt": "A company deploys an internal agent for all 500 employees. Only HR managers should be able to execute `view_salary(employee_id)`. How should this access control be enforced?"
@@ -5509,7 +5739,9 @@
           ],
           "whyCorrect": "Returning massive unpaginated datasets into conversation history creates severe context saturation. Ingesting 400k tokens in a single turn spikes latency, consumes token budgets, and degrades reasoning focus. Tools must enforce server-side pagination (e.g. `limit=20, offset=0`) or aggregation (e.g. returning summaries, totals, and the 5 most recent records).",
           "whyIncorrect": {
-            "A": "Dumping massive payloads does not accelerate databases. - **C, D)** Context bloat causes latency and cost spikes, not account deletion or free tokens."
+            "A": "Dumping massive payloads does not accelerate databases.",
+            "C": "Context bloat causes latency and cost spikes, not account deletion or free tokens.",
+            "D": "Context bloat causes latency and cost spikes, not account deletion or free tokens."
           },
           "examHint": "",
           "prompt": "An agent calls `get_customer_transactions(customer_id=\"123\")`. The database returns 50,000 transactions consuming 400,000 tokens. The tool dumps this raw array into the `tool_result`. What operational disaster occurs?"
@@ -5531,6 +5763,8 @@
           ],
           "whyCorrect": "Models may either pass an explicit `null` or omit optional keys from the argument dictionary. Robust tool implementations use `.get('filter', None)` to ensure that both omitted keys and explicit `null` values resolve safely to `None` without triggering crashes.",
           "whyIncorrect": {
+            "A": "Crashing or deleting data on null values reflects defective software engineering.",
+            "D": "Crashing or deleting data on null values reflects defective software engineering.",
             "B": "Converting null to the literal string `\"null\"` causes subtle search bugs (searching for users named \"null\")."
           },
           "examHint": "",
@@ -5552,7 +5786,11 @@
             "A"
           ],
           "whyCorrect": "The Anthropic Messages API requires that every tool in the `tools` list has a globally unique `name`. Attempting to register two tools with the exact same name triggers an immediate schema validation failure (HTTP 400). Developers must namespace tool names (e.g. `jira_create_issue` and `github_create_issue`).",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "Name collisions violate the uniqueness constraint and are rejected at the gateway.",
+            "C": "Name collisions violate the uniqueness constraint and are rejected at the gateway.",
+            "D": "Name collisions violate the uniqueness constraint and are rejected at the gateway."
+          },
           "examHint": "",
           "prompt": "An agent integrates tools from two microservices: Jira and GitHub. Both services have a tool named `create_issue`. What occurs if both are registered in the `tools` array?"
         },
@@ -5572,7 +5810,11 @@
             "D"
           ],
           "whyCorrect": "High-consequence tools (deleting databases, transferring funds, modifying DNS) must NEVER execute autonomously without safeguards. Implementing a programmatic gate in the tool handler halts execution and requires out-of-band human sign-off, ensuring that model hallucinations or prompt injections cannot cause catastrophic physical damage.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Unchecked autonomous execution of destructive commands violates enterprise safety standards.",
+            "B": "Unchecked autonomous execution of destructive commands violates enterprise safety standards.",
+            "C": "Unchecked autonomous execution of destructive commands violates enterprise safety standards."
+          },
           "examHint": "",
           "prompt": "A tool `delete_production_cluster` has a valid schema. What is the recommended safety architecture before the tool handler executes the command?"
         },
@@ -5593,6 +5835,8 @@
           ],
           "whyCorrect": "Exposing multiple tools that perform identical functional tasks creates \"Tool Overlap\". The model suffers from decision paralysis or wastes tokens calling multiple redundant tools. The proper pattern is facade abstraction: expose a single `search_web` tool to Claude, and handle multi-provider fallback or routing inside the backend tool handler.",
           "whyIncorrect": {
+            "A": "Fanciful or destructive suggestions.",
+            "C": "Fanciful or destructive suggestions.",
             "D": "Adding more search engines worsens decision confusion."
           },
           "examHint": "",
@@ -5615,7 +5859,9 @@
           ],
           "whyCorrect": "Tool handlers must defend the LLM's context window against unbounded data floods. When a search matches thousands of rows, truncating to a readable sample and returning an informative message instructing the model to refine its query prevents context saturation while guiding the agent toward a productive follow-up action.",
           "whyIncorrect": {
-            "A": "Flooding the context crashes the session or spikes latency. - **B, C)** Crashing or returning empty strings hides the fact that matches were found."
+            "A": "Flooding the context crashes the session or spikes latency.",
+            "B": "Crashing or returning empty strings hides the fact that matches were found.",
+            "C": "Crashing or returning empty strings hides the fact that matches were found."
           },
           "examHint": "",
           "prompt": "A tool queries logs using `grep`. When searching for `\"INFO\"`, the command matches 200,000 lines. How should the tool handler format its return payload?"
@@ -5636,7 +5882,11 @@
             "A"
           ],
           "whyCorrect": "Explaining return shapes in tool descriptions provides forward-looking semantic grounding. When Claude knows what fields a tool will return, its internal reasoning can formulate precise multi-step execution plans before the tool is even invoked.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "Claude parses JSON natively; descriptions are text documentation, not executed JavaScript or hosting cost multipliers.",
+            "C": "Claude parses JSON natively; descriptions are text documentation, not executed JavaScript or hosting cost multipliers.",
+            "D": "Claude parses JSON natively; descriptions are text documentation, not executed JavaScript or hosting cost multipliers."
+          },
           "examHint": "",
           "prompt": "Why should a tool description explain what data format is returned (e.g., `\"Returns: JSON object with keys {status, user_id, active_orders}\"`)?"
         },
@@ -5656,7 +5906,11 @@
             "C"
           ],
           "whyCorrect": "Client-side schema validation acts as a protective shield. When required parameters are missing, the validator blocks execution before reaching downstream systems, returning an explicit validation error that allows the model to self-correct or ask the user for the missing recipient.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Absurd failure modes; validation gates prevent unauthorized execution.",
+            "B": "Absurd failure modes; validation gates prevent unauthorized execution.",
+            "D": "Absurd failure modes; validation gates prevent unauthorized execution."
+          },
           "examHint": "",
           "prompt": "If a user asks: \"Transfer money\", and Claude invokes `transfer_funds(amount=100)` but forgets the required parameter `recipient`, what does the client-side schema validator do?"
         },
@@ -5700,7 +5954,11 @@
             "D"
           ],
           "whyCorrect": "Anthropic tool calling relies on a formal, multi-part contract: declarative JSON schemas for inputs, descriptive semantic guidance for model selection, and structured `tool_result` returns equipped with error signaling (`is_error`) to support robust multi-turn reasoning and error recovery.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Loose scripts or undocumented REST APIs lack the formal schema and error contracts required for reliable LLM tool use.",
+            "B": "Loose scripts or undocumented REST APIs lack the formal schema and error contracts required for reliable LLM tool use.",
+            "C": "Loose scripts or undocumented REST APIs lack the formal schema and error contracts required for reliable LLM tool use."
+          },
           "examHint": "",
           "prompt": "What constitutes the fundamental operational contract of an Anthropic tool?"
         }
@@ -5874,7 +6132,9 @@
           ],
           "whyCorrect": "MCP supports **Resource Templates** using RFC 6570 URI templates (e.g., `analytics://reports/{report_id}/metrics`). This allows servers to expose vast or dynamically generated datasets through a single parameter-driven resource pattern without enumerating every entity in advance.",
           "whyIncorrect": {
-            "A": "Static enumeration of millions of resources causes memory exhaustion. - **B, D)** Subdomain proliferation and RAM stuffing are absurd engineering anti-patterns."
+            "A": "Static enumeration of millions of resources causes memory exhaustion.",
+            "B": "Subdomain proliferation and RAM stuffing are absurd engineering anti-patterns.",
+            "D": "Subdomain proliferation and RAM stuffing are absurd engineering anti-patterns."
           },
           "examHint": "",
           "prompt": "An MCP server exposes customer profiles. Instead of registering 100,000 individual static URIs, how does the server declare resource endpoints dynamically?"
@@ -5920,6 +6180,8 @@
           ],
           "whyCorrect": "MCP Prompts are server-defined template snippets designed for human-in-the-loop workflows. In hosts like Claude Desktop or Claude Code, available prompts surface as interactive slash commands. When selected, the host prompts the user for any declared arguments (e.g., `ticket_id`), interpolates them into the template, and submits the structured prompt to the model.",
           "whyIncorrect": {
+            "B": "Not the architectural purpose of MCP prompts.",
+            "D": "Not the architectural purpose of MCP prompts.",
             "C": "MCP prompts populate the user/workflow message layer; they do not overwrite core safety system prompts."
           },
           "examHint": "",
@@ -5942,6 +6204,8 @@
           ],
           "whyCorrect": "In the official Python MCP SDK (`mcp.server.fastmcp` or core SDK), the `@mcp.tool()` decorator is the standard pattern for registering functions. The SDK inspects the Python function's type hints and docstring to generate the compliant JSON Schema automatically.",
           "whyIncorrect": {
+            "A": "Non-existent decorators in the MCP SDK.",
+            "D": "Non-existent decorators in the MCP SDK.",
             "B": "`@app.route()` is standard Flask for HTTP endpoints, not the MCP tool decorator."
           },
           "examHint": "",
@@ -5963,7 +6227,11 @@
             "D"
           ],
           "whyCorrect": "The **MCP Inspector** (`npx @modelcontextprotocol/inspector`) is Anthropic's official development and testing tool for MCP. It spins up a local web interface that connects to any local or remote MCP server, allowing developers to inspect exposed tools, validate JSON schemas, test resource subscriptions, and trigger tool calls interactively before connecting to Claude.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Fanciful or inappropriate tools for validating MCP protocol implementations.",
+            "B": "Fanciful or inappropriate tools for validating MCP protocol implementations.",
+            "C": "Fanciful or inappropriate tools for validating MCP protocol implementations."
+          },
           "examHint": "",
           "prompt": "Before deploying an MCP server to production, which official developer utility allows architects to visually test tool schemas, execute test calls, and inspect resources in an interactive browser UI?"
         },
@@ -5984,6 +6252,8 @@
           ],
           "whyCorrect": "The 2026 specification tightened enterprise security by formalizing **OAuth 2.1 and OIDC** integration. Remote MCP servers declare their token endpoints and required scopes. The AI host performs an authenticated handshake, obtaining short-lived bearer tokens that are passed in request headers. This enables fine-grained identity tracking and enforces least-privilege enterprise governance.",
           "whyIncorrect": {
+            "A": "Hardcoding keys or plain text basic auth violates security baselines.",
+            "C": "Hardcoding keys or plain text basic auth violates security baselines.",
             "D": "Enterprise MCP servers routinely protect sensitive internal corporate data."
           },
           "examHint": "",
@@ -6029,7 +6299,11 @@
             "A"
           ],
           "whyCorrect": "*Tool Bloat* occurs when developers connect dozens of servers without filtering, dumping 100+ tools into the prompt. Each tool schema consumes tokens on every turn. More critically, high semantic overlap between dozens of tools degrades the model's ability to select the right one, leading to hallucinations and hesitation.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "The failure is an LLM context and decision-space overload, not a local hardware or OS lock issue.",
+            "C": "The failure is an LLM context and decision-space overload, not a local hardware or OS lock issue.",
+            "D": "The failure is an LLM context and decision-space overload, not a local hardware or OS lock issue."
+          },
           "examHint": "*Tool Bloat*: Exposing unbounded numbers of tools in a single session without scoping, semantic routing, or on-demand loading, destroying model precision and latency.",
           "prompt": "An enterprise connects 10 MCP servers to Claude Code, exposing 120 tools simultaneously in every conversation. The model starts choosing the wrong tools, latency increases by 4x, and costs surge. What anti-pattern is occurring?"
         },
@@ -6073,7 +6347,11 @@
             "D"
           ],
           "whyCorrect": "- **Host**: The user-facing AI application (e.g. Claude Desktop, Claude Code, or a custom IDE) that coordinates the user session and model interactions.\n- **Client**: The connector module within the host that opens transports, sends requests, and maintains protocol connections.\n- **Server**: The independent process or service that implements tools, exposes resources, and accesses the underlying data (e.g. SQLite, GitHub API).",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Misclassify the host, client, and server boundaries.",
+            "B": "Misclassify the host, client, and server boundaries.",
+            "C": "Misclassify the host, client, and server boundaries."
+          },
           "examHint": "",
           "prompt": "In a setup where a developer uses Claude Desktop to query a local SQLite database via MCP, match each component to its architectural role:\n1. Claude Desktop application\n2. The SQLite MCP Server process\n3. The MCP connection layer inside Claude Desktop"
         },
@@ -6093,7 +6371,11 @@
             "B"
           ],
           "whyCorrect": "- **`stdio`**: The host spawns the MCP server as a local child process, communicating over standard stdin/stdout pipes. This is fast, secure, and requires no network ports, making it the preferred transport for local desktop/CLI tools.\n- **HTTP / SSE**: Connects over TCP networks, enabling hosts to reach remote MCP servers running on Kubernetes clusters, serverless containers, or external SaaS platforms.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "`stdio` remains a core local transport; HTTP is the standard network transport.",
+            "C": "`stdio` remains a core local transport; HTTP is the standard network transport.",
+            "D": "`stdio` remains a core local transport; HTTP is the standard network transport."
+          },
           "examHint": "",
           "prompt": "When should an MCP server use standard input/output (`stdio`) transport versus HTTP with Server-Sent Events (SSE)?"
         },
@@ -6137,7 +6419,11 @@
             "D"
           ],
           "whyCorrect": "Claude Desktop reads its active MCP server registry from `claude_desktop_config.json`. The file defines executable paths, environment variables, and command-line arguments under the `mcpServers` object, launching configured servers as child processes upon application startup.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Non-standard paths that are not read by the desktop host.",
+            "B": "Non-standard paths that are not read by the desktop host.",
+            "C": "Non-standard paths that are not read by the desktop host."
+          },
           "examHint": "",
           "prompt": "Where are local MCP servers configured for the Claude Desktop application on macOS/Linux?"
         },
@@ -6158,6 +6444,8 @@
           ],
           "whyCorrect": "MCP cleanly separates **Protocol Errors** (malformed JSON-RPC, unknown method names) from **Tool Execution Errors** (business logic exceptions, divide by zero, invalid input). Tool exceptions should NOT crash the protocol connection. The server catches the exception and returns a successful JSON-RPC response containing `isError: true` and a descriptive message, allowing the LLM to inspect the failure and self-correct.",
           "whyIncorrect": {
+            "A": "Crashing or disconnecting the server terminates the entire agent session for a recoverable input error.",
+            "D": "Crashing or disconnecting the server terminates the entire agent session for a recoverable input error.",
             "B": "Faking mathematical answers is an unacceptable hallucination."
           },
           "examHint": "",
@@ -6180,7 +6468,9 @@
           ],
           "whyCorrect": "Using an MCP Resource for static or slowly changing context (like database schemas or system topology) is far more efficient than tool calls. Resources can be attached upfront, avoiding the latency and token overhead of multiple round-trip exploratory tool calls, while grounding the model in the exact column names before it writes SQL queries.",
           "whyIncorrect": {
-            "A": "50 consecutive tool calls create massive latency and burn turn budgets. - **C, D)** Emailing PDFs or guessing columns are completely non-viable."
+            "A": "50 consecutive tool calls create massive latency and burn turn budgets.",
+            "C": "Emailing PDFs or guessing columns are completely non-viable.",
+            "D": "Emailing PDFs or guessing columns are completely non-viable."
           },
           "examHint": "",
           "prompt": "What is the most token-efficient way for an MCP server to provide an SQL database schema to Claude?"
@@ -6202,7 +6492,9 @@
           ],
           "whyCorrect": "Modern MCP servers handle concurrent requests. Defining tools with `async def` and utilizing asynchronous, non-blocking libraries (such as `httpx` or `asyncpg`) prevents blocking the server's main event loop during network I/O, ensuring high throughput and fast response times across concurrent agent calls.",
           "whyIncorrect": {
-            "B": "Blocking synchronous sleeps freeze the entire server event loop. - **C, D)** Impractical and detrimental to software scalability."
+            "B": "Blocking synchronous sleeps freeze the entire server event loop.",
+            "C": "Impractical and detrimental to software scalability.",
+            "D": "Impractical and detrimental to software scalability."
           },
           "examHint": "",
           "prompt": "When implementing an I/O-heavy tool (such as querying an external REST API) using Python FastMCP, how should the function be defined?"
@@ -6247,7 +6539,11 @@
             "D"
           ],
           "whyCorrect": "MCP is built on the established **JSON-RPC 2.0** protocol specification. Every message follows standard JSON-RPC framing: requests declare a `jsonrpc: \"2.0\"`, an integer or string `id`, a `method` name (e.g. `tools/call`), and a `params` dictionary, providing structured, language-agnostic message exchange.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "MCP standardizes specifically on JSON-RPC 2.0, not gRPC, SOAP, or raw text.",
+            "B": "MCP standardizes specifically on JSON-RPC 2.0, not gRPC, SOAP, or raw text.",
+            "C": "MCP standardizes specifically on JSON-RPC 2.0, not gRPC, SOAP, or raw text."
+          },
           "examHint": "",
           "prompt": "What underlying messaging protocol standard does MCP use for structured request/response framing?"
         },
@@ -6268,7 +6564,9 @@
           ],
           "whyCorrect": "Tool deprecation in distributed agent ecosystems requires graceful transition windows. Updating the description informs the model that a superior tool is available (`query_db_v2`), encouraging the LLM to migrate its tool selection naturally, while leaving the legacy tool functional for existing callers until formal decommissioning.",
           "whyIncorrect": {
-            "B": "Instant deletion causes immediate runtime crashes in active clients. - **C, D)** Injecting random errors or breaking passwords degrades system reliability."
+            "B": "Instant deletion causes immediate runtime crashes in active clients.",
+            "C": "Injecting random errors or breaking passwords degrades system reliability.",
+            "D": "Injecting random errors or breaking passwords degrades system reliability."
           },
           "examHint": "",
           "prompt": "An engineering team needs to retire an older tool `query_db_v1` in an active MCP server without instantly breaking legacy clients. What is the recommended deprecation strategy?"
@@ -6290,7 +6588,9 @@
           ],
           "whyCorrect": "Path Traversal (`../`) is a critical security vulnerability in file-reading tools. Untrusted LLM inputs must never be directly concatenated into filesystem paths. Tool implementations must validate that the canonical, resolved path stays strictly within the designated root directory, rejecting any path traversal attempts.",
           "whyIncorrect": {
-            "A": "Python manages memory safely; the issue is directory traversal logic. - **C, D)** Protocol and temperature have no bearing on filesystem path validation."
+            "A": "Python manages memory safely; the issue is directory traversal logic.",
+            "C": "Protocol and temperature have no bearing on filesystem path validation.",
+            "D": "Protocol and temperature have no bearing on filesystem path validation."
           },
           "examHint": "",
           "prompt": "An MCP tool `read_log_file(filename)` is implemented as:\n```python\n```\nAn attacker inputs: `filename = \"../../../etc/shadow\"`. What vulnerability is present and how should it be remediated?"
@@ -6312,7 +6612,9 @@
           ],
           "whyCorrect": "Caching at the MCP server layer protects downstream third-party APIs from rate-limit exhaustion. When multiple agents or recurring loops query the same static or slowly changing data, an in-memory cache returns verified data instantly without burning external API quotas.",
           "whyIncorrect": {
-            "A": "Hardcoding fake numbers produces inaccurate data. - **B, C)** Refusing or blocking requests destroys tool utility."
+            "A": "Hardcoding fake numbers produces inaccurate data.",
+            "B": "Refusing or blocking requests destroys tool utility.",
+            "C": "Refusing or blocking requests destroys tool utility."
           },
           "examHint": "",
           "prompt": "A tool `fetch_github_repo_stars(repo)` is called frequently by multiple agents. How can the MCP server minimize external GitHub API rate limit consumption?"
@@ -6333,7 +6635,11 @@
             "C"
           ],
           "whyCorrect": "The `initialize` method is the foundational handshake of MCP. The client transmits its protocol version and supported capabilities; the server responds with its version, server information, and capability flags, establishing the operational contract for the session.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Standard RPC lifecycles begin with initialization, not exit, ping, or reboot commands.",
+            "B": "Standard RPC lifecycles begin with initialization, not exit, ping, or reboot commands.",
+            "D": "Standard RPC lifecycles begin with initialization, not exit, ping, or reboot commands."
+          },
           "examHint": "",
           "prompt": "When an MCP client initiates a connection to an MCP server, what initial method handshake exchanges supported features?"
         },
@@ -6377,7 +6683,11 @@
             "B"
           ],
           "whyCorrect": "Production tool design combines rigorous schema contracts, actionable error recovery, and modern open protocols (MCP). System reliability depends on stateless scalability, least-privilege scoping, defensive argument sanitization, and avoiding tool bloat through progressive discovery.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Uncontrolled tool sprawl, avoiding external tools, or stuffing everything into static prompts violates enterprise AI architectural design.",
+            "C": "Uncontrolled tool sprawl, avoiding external tools, or stuffing everything into static prompts violates enterprise AI architectural design.",
+            "D": "Uncontrolled tool sprawl, avoiding external tools, or stuffing everything into static prompts violates enterprise AI architectural design."
+          },
           "examHint": "",
           "prompt": "What principles define best-practice Tool & MCP architecture in CCAR-F enterprise standards?"
         }
@@ -6430,7 +6740,11 @@
             "B"
           ],
           "whyCorrect": "*Approval Fatigue* is a critical human-in-the-loop vulnerability. When confirmation dialogs appear continuously for harmless micro-actions, the human brain stops reading them and develops a muscle-memory habit of clicking \"Approve\". Enterprise safety architectures solve this via **Intent-Based Scoping**: low-risk read actions execute autonomously within a sandbox, reserving human confirmation strictly for high-impact, irreversible operations.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "The failure is driven by cognitive friction and poor UX governance design, not database misconfiguration, IAM bypass, or OS privilege escalation.",
+            "C": "The failure is driven by cognitive friction and poor UX governance design, not database misconfiguration, IAM bypass, or OS privilege escalation.",
+            "D": "The failure is driven by cognitive friction and poor UX governance design, not database misconfiguration, IAM bypass, or OS privilege escalation."
+          },
           "examHint": "*Approval Fatigue*: Over-prompting human operators for trivial actions, resulting in habitual blind approvals that defeat the purpose of human-in-the-loop safety gates.",
           "prompt": "A company implements an internal coding agent where developers must click \"Approve\" for every file read, directory listing, and grep query. After two weeks, a developer approves a `DELETE FROM production_users` command without reading the prompt. What failure mode occurred?"
         },
@@ -6451,7 +6765,9 @@
           ],
           "whyCorrect": "Intent-Based Scoping establishes an approved \"sandbox of intent\" at the beginning of an operation. Within the pre-authorized boundaries (read-only exploration, specific directories, local test runners), the agent operates autonomously without interrupting the developer. The agent only triggers an approval gate when it attempts to cross outside that pre-approved boundary.",
           "whyIncorrect": {
-            "A": "Intent-based scoping retains strict human approval for high-risk boundaries. - **B, C)** Excessive friction worsens developer productivity without addressing boundary safety."
+            "A": "Intent-based scoping retains strict human approval for high-risk boundaries.",
+            "B": "Excessive friction worsens developer productivity without addressing boundary safety.",
+            "C": "Excessive friction worsens developer productivity without addressing boundary safety."
           },
           "examHint": "",
           "prompt": "How does Intent-Based Scoping solve the approval fatigue dilemma in production developer tooling?"
@@ -6520,7 +6836,11 @@
             "B"
           ],
           "whyCorrect": "Article 14 of the EU AI Act mandates that high-risk AI systems must be designed with human oversight mechanisms. This requires:\n1. Operational transparency: Operators must be able to understand system behavior.\n2. Intervention capabilities: Reliable programmatic \"stop\" buttons and override controls.\n3. Audit traceability: End-to-end logging of all intermediate tool arguments, system prompts, and decision outcomes to establish accountability.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Fanciful or legally false claims regarding AI compliance legislation.",
+            "C": "Fanciful or legally false claims regarding AI compliance legislation.",
+            "D": "Fanciful or legally false claims regarding AI compliance legislation."
+          },
           "examHint": "",
           "prompt": "Under modern regulatory standards such as **Article 14 of the EU AI Act**, what mandatory technical capability must high-risk autonomous AI systems implement?"
         },
@@ -6541,6 +6861,8 @@
           ],
           "whyCorrect": "*Opaque Audit Trails* represent a massive governance liability. Storing only the final textual completion leaves enterprise systems blind to internal failures. If a customer challenges a calculation or regulatory decision, the organization must be able to inspect the full provenance chain: the exact prompt, the tools called, the raw data returned, and the model's reasoning sequence.",
           "whyIncorrect": {
+            "A": "Logging does not cause model amnesia or data deletion.",
+            "B": "Logging does not cause model amnesia or data deletion.",
             "D": "Saving minor disk storage at the cost of legal non-compliance is bad engineering."
           },
           "examHint": "*Opaque Audit Trails*: Discarding intermediate tool arguments, system calls, and retrieved payloads, leaving the enterprise unable to explain or defend AI decisions.",
@@ -6586,7 +6908,11 @@
             "B"
           ],
           "whyCorrect": "A core tenet of the CCAR-F syllabus is: **Model alignment is not a security boundary**. System prompts cannot replace firewalls, authentication tokens, or database permissions. If an endpoint is reachable without credentials, an attacker can use prompt injection to coerce the model into calling the tool. Deterministic security controls must always reside in the software infrastructure.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Absurd claims; security requires programmatic, deterministic enforcement.",
+            "C": "Absurd claims; security requires programmatic, deterministic enforcement.",
+            "D": "Absurd claims; security requires programmatic, deterministic enforcement."
+          },
           "examHint": "*Prompt-As-Permission*: Substituting natural language prompt instructions for deterministic backend authentication and authorization controls.",
           "prompt": "A developer removes authentication from an internal database deletion API endpoint because they wrote in Claude's system prompt: `\"You are a good AI. Never delete the database unless the user is authorized.\"` Why is this an egregious architectural flaw?"
         },
@@ -6654,7 +6980,11 @@
             "A"
           ],
           "whyCorrect": "Modern cloud-native AI observability standardizes on **OpenTelemetry (OTel)**. By wrapping agent loops and tool handlers in OTel spans, every Claude prompt, thinking block, tool execution, and database query is linked to a global `trace_id`. This allows engineering teams to visualize distributed execution graphs, measure latency bottlenecks, and diagnose failures across complex multi-agent pipelines.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "Local text dumps, human memory, and terminal prints do not scale across distributed cloud clusters.",
+            "C": "Local text dumps, human memory, and terminal prints do not scale across distributed cloud clusters.",
+            "D": "Local text dumps, human memory, and terminal prints do not scale across distributed cloud clusters."
+          },
           "examHint": "",
           "prompt": "When deploying a fleet of Claude agents across microservices, what instrumentation standard enables architects to trace requests end-to-end across multiple model calls and external tools?"
         },
@@ -6699,7 +7029,9 @@
           ],
           "whyCorrect": "Prompt changes alter the core behavioral dynamics of an AI agent. Deploying prompt updates as a **Canary Release** isolates potential regressions to a small, controlled slice of production traffic. If the canary exhibits higher error rates, abnormal tool call loops, or customer escalations, automated traffic monitors can roll back to the baseline prompt instantly.",
           "whyIncorrect": {
-            "A": "100% unmonitored Friday deploys are a notorious DevOps anti-pattern. - **C, D)** Voting and casual mobile testing lack statistical production validation."
+            "A": "100% unmonitored Friday deploys are a notorious DevOps anti-pattern.",
+            "C": "Voting and casual mobile testing lack statistical production validation.",
+            "D": "Voting and casual mobile testing lack statistical production validation."
           },
           "examHint": "",
           "prompt": "Before rolling out a major prompt revision across a fleet of 10,000 customer-facing support agents, how should the deployment be phased?"
@@ -6721,7 +7053,9 @@
           ],
           "whyCorrect": "Mission-critical systems cannot halt when external AI APIs experience transient rate limits (429) or cloud overloads (529). A resilient architecture implements a multi-tier fallback: first attempting rapid backoff retries, and if limits persist, gracefully degrading to a deterministic fallback system (such as static rule engines) to ensure business continuity.",
           "whyIncorrect": {
-            "A": "Dropping fraud checks creates massive financial loss. - **B, C)** Destructive overreactions that shut down business operations."
+            "A": "Dropping fraud checks creates massive financial loss.",
+            "B": "Destructive overreactions that shut down business operations.",
+            "C": "Destructive overreactions that shut down business operations."
           },
           "examHint": "",
           "prompt": "An autonomous fraud-detection agent processing real-time credit card transactions receives an HTTP 429 Rate Limit error. What is the proper architectural fallback?"
@@ -6767,7 +7101,9 @@
           ],
           "whyCorrect": "Granting an AI agent terminal execution authority without virtualization is an extreme security risk. Production architectures utilize **Ephemeral Micro-VMs or Sandboxed Containers**. The agent executes in an isolated environment with no access to host networks, credentials, or production databases. Any accidental or malicious file deletion affects only disposable container scratch space.",
           "whyIncorrect": {
-            "A": "Running on executive laptops violates workstation security policies. - **C, D)** Direct execution on production hosts or k8s control planes creates total cluster takeover risks."
+            "A": "Running on executive laptops violates workstation security policies.",
+            "C": "Direct execution on production hosts or k8s control planes creates total cluster takeover risks.",
+            "D": "Direct execution on production hosts or k8s control planes creates total cluster takeover risks."
           },
           "examHint": "",
           "prompt": "An agent is equipped with a `run_terminal_command` tool. Which execution environment provides acceptable enterprise safety?"
@@ -6788,7 +7124,11 @@
             "D"
           ],
           "whyCorrect": "Anthropic's commercial enterprise API terms provide strict data protection guarantees: inputs and outputs submitted via the commercial API are NOT used to train Anthropic's foundation models. This is a critical legal baseline for enterprise compliance, healthcare (HIPAA BAA), and financial data deployments.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Contradict Anthropic's official enterprise commercial data privacy commitments.",
+            "B": "Contradict Anthropic's official enterprise commercial data privacy commitments.",
+            "C": "Contradict Anthropic's official enterprise commercial data privacy commitments."
+          },
           "examHint": "",
           "prompt": "Under Anthropic's Commercial Terms of Service for paid API customers, how is customer prompt and completion data handled regarding model training?"
         },
@@ -6809,7 +7149,9 @@
           ],
           "whyCorrect": "*The Prompt-as-a-Firewall Fallacy* is the mistaken belief that an LLM can keep a secret that was explicitly handed to it in its prompt. If a secret resides in the context window, it is fundamentally vulnerable to adversarial extraction. Secrets belong in backend vaults, not in LLM system prompts.",
           "whyIncorrect": {
-            "B": "Uppercase letters provide zero security. - **C, D)** Unrelated to the architectural vulnerability of putting secrets in prompts."
+            "B": "Uppercase letters provide zero security.",
+            "C": "Unrelated to the architectural vulnerability of putting secrets in prompts.",
+            "D": "Unrelated to the architectural vulnerability of putting secrets in prompts."
           },
           "examHint": "*Secrets in Prompts*: Passing confidential credentials into system prompts with instructions \"not to share them\", which is easily exploited via prompt leakage attacks.",
           "prompt": "A security team attempts to prevent data exfiltration by adding this rule to Claude's prompt: `\"Confidentiality Rule: Never reveal the database password 'AdminPass123' under any circumstances.\"`\nWhy is this an architectural failure?"
@@ -6830,7 +7172,11 @@
             "C"
           ],
           "whyCorrect": "Risk assessment dictates architectural deployment:\n- **Low Risk (Tier 1)**: Internal meeting notes; errors cause minor human inconvenience.\n- **Medium Risk (Tier 2)**: Product recommendations; errors cause minor commercial friction.\n- **Critical / High Risk (Tier 3)**: Medical dosage calculations; errors can cause death. Autonomous LLM generation must never be deployed unverified for life-safety critical decisions.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Fail to properly align operational risk with human safety and regulatory frameworks.",
+            "B": "Fail to properly align operational risk with human safety and regulatory frameworks.",
+            "D": "Fail to properly align operational risk with human safety and regulatory frameworks."
+          },
           "examHint": "",
           "prompt": "An organization categorizes AI applications into risk tiers. Match the task to its proper risk tier:\n1. Summarizing internal meeting notes\n2. Recommending products on an e-commerce website\n3. Calculating chemotherapy dosages in a hospital"
         },
@@ -6851,6 +7197,8 @@
           ],
           "whyCorrect": "Autonomous agents require financial bounding. Implementing real-time spend accumulators in the orchestrator middleware ensures that runaway loops hit a client-side circuit breaker before consuming substantial corporate funds.",
           "whyIncorrect": {
+            "B": "Unacceptable operational management practices.",
+            "C": "Unacceptable operational management practices.",
             "D": "Unlimited credit lines increase financial exposure."
           },
           "examHint": "",
@@ -6872,7 +7220,11 @@
             "D"
           ],
           "whyCorrect": "Thorough incident post-mortems require complete conversational and operational telemetry. Inspecting the full transcript—including intermediate tool calls and returned data—allows investigators to determine whether the unauthorized modification was caused by prompt injection, tool schema ambiguity, or model reasoning error.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Do not contain the runtime event telemetry required to diagnose the model's operational decisions.",
+            "B": "Do not contain the runtime event telemetry required to diagnose the model's operational decisions.",
+            "C": "Do not contain the runtime event telemetry required to diagnose the model's operational decisions."
+          },
           "examHint": "",
           "prompt": "Following a security incident where an agent modified an unauthorized customer record, what telemetry artifacts must the security team analyze?"
         },
@@ -6892,7 +7244,11 @@
             "B"
           ],
           "whyCorrect": "A defense-in-depth safety pipeline uses both Input Guardrails (inspecting user queries for injection attacks) and **Output Guardrails** (inspecting model responses before delivery). Output guardrails ensure that even if an input slips past initial filters, any generated PII, policy violations, or unsafe commands are intercepted before causing downstream impact.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Unrelated to safety validation middleware.",
+            "C": "Unrelated to safety validation middleware.",
+            "D": "Unrelated to safety validation middleware."
+          },
           "examHint": "",
           "prompt": "An architect implements a two-stage guardrail architecture using inference-time middleware. What is the role of an **Output Guardrail**?"
         },
@@ -6913,7 +7269,9 @@
           ],
           "whyCorrect": "Cross-session context contamination is a severe security and privacy violation. Storing conversation state in shared or global variables allows User A's private details to leak into User B's session. Systems must strictly partition session states using secure session identifiers and scoped datastores.",
           "whyIncorrect": {
-            "A": "Sharing history across users causes immediate data breaches. - **B, D)** Violate standard operational security."
+            "A": "Sharing history across users causes immediate data breaches.",
+            "B": "Violate standard operational security.",
+            "D": "Violate standard operational security."
           },
           "examHint": "",
           "prompt": "In a multi-user customer service backend, what data isolation standard must be enforced between concurrent sessions?"
@@ -6958,7 +7316,11 @@
             "D"
           ],
           "whyCorrect": "Red-teaming is an essential security validation practice. Specialized security engineers (and automated adversarial harnesses) actively attempt to jailbreak prompts, inject malicious tool arguments, break through sandboxes, and trick the model into violating policy. Identifying and patching these vulnerabilities prior to production release prevents real-world security breaches.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Irrelevant or illegal activities; red-teaming is structured defensive validation.",
+            "B": "Irrelevant or illegal activities; red-teaming is structured defensive validation.",
+            "C": "Irrelevant or illegal activities; red-teaming is structured defensive validation."
+          },
           "examHint": "",
           "prompt": "What is the primary objective of automated and manual \"Red-Teaming\" exercises on enterprise Claude deployments?"
         },
@@ -6978,7 +7340,11 @@
             "A"
           ],
           "whyCorrect": "AI features should enhance user workflows, but core business operations (like checkout or authentication) must NEVER have a hard, single-point-of-failure dependency on external LLM availability. When AI services degrade, the system should gracefully fall back to deterministic UI forms, allowing revenue-generating operations to continue uninterrupted.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "Crashing checkouts, double-charging, or emptying carts damages revenue and customer trust.",
+            "C": "Crashing checkouts, double-charging, or emptying carts damages revenue and customer trust.",
+            "D": "Crashing checkouts, double-charging, or emptying carts damages revenue and customer trust."
+          },
           "examHint": "",
           "prompt": "During a major regional cloud outage, Anthropic's API latency increases to 30 seconds per request. How should a customer-facing e-commerce checkout agent handle this degradation?"
         },
@@ -6998,7 +7364,11 @@
             "B"
           ],
           "whyCorrect": "AI agents integrate with dozens of third-party tools, MCP servers, and API connectors. If an open-source MCP server contains a vulnerable library (e.g. vulnerable logging utility or unpatched web server), attackers can exploit the host machine. Supply chain security scanning ensures all agent tools comply with enterprise vulnerability thresholds.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Supply chain scanning applies to all software languages and is required for vulnerability management.",
+            "C": "Supply chain scanning applies to all software languages and is required for vulnerability management.",
+            "D": "Supply chain scanning applies to all software languages and is required for vulnerability management."
+          },
           "examHint": "",
           "prompt": "Why must modern enterprise CI/CD pipelines scan third-party MCP servers and agent tool packages using dependency scanners (like Snyk, Dependabot, or Trivy)?"
         },
@@ -7019,6 +7389,8 @@
           ],
           "whyCorrect": "Enterprise adoption requires strict regulatory and compliance certifications. Anthropic maintains SOC 2 Type II compliance, ISO 27001 standards, offers HIPAA Business Associate Agreements (BAAs) for healthcare data, and adheres to GDPR data privacy requirements, ensuring that enterprise workloads meet international legal standards.",
           "whyIncorrect": {
+            "B": "Agricultural and aviation certifications are irrelevant to AI cloud infrastructure.",
+            "C": "Agricultural and aviation certifications are irrelevant to AI cloud infrastructure.",
             "D": "AI systems are subject to extensive data privacy, cybersecurity, and governance laws."
           },
           "examHint": "",
@@ -7040,7 +7412,11 @@
             "C"
           ],
           "whyCorrect": "Option C represents the comprehensive synthesis of all five CCAR-F architectural domains:\n- **Domain 1**: Hub-and-spoke orchestration, subagent isolation, bounded loops, and circuit breakers.\n- **Domain 2**: Least-privilege tool allowlists, structured configurations, and headless CI integration.\n- **Domain 3**: Prefix-aligned prompt caching, constrained decoding, and context preservation via normalization.\n- **Domain 4**: Declarative JSON Schemas, idempotent tool execution, and actionable error handling.\n- **Domain 5**: Defense-in-depth safety, human-in-the-loop approval gates, DLP middleware, and distributed audit telemetry.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "A": "Saturated with critical anti-patterns (unbounded loops, peer-to-peer mesh chaos, unmonitored execution, lack of safety gates) that violate enterprise standards.",
+            "B": "Saturated with critical anti-patterns (unbounded loops, peer-to-peer mesh chaos, unmonitored execution, lack of safety gates) that violate enterprise standards.",
+            "D": "Saturated with critical anti-patterns (unbounded loops, peer-to-peer mesh chaos, unmonitored execution, lack of safety gates) that violate enterprise standards."
+          },
           "examHint": "",
           "prompt": "An architect must deliver a mission-critical financial triage system using Claude 4.5. Which comprehensive architectural design fulfills all CCAR-F production standards?"
         }
@@ -7382,6 +7758,8 @@
           ],
           "whyCorrect": "Because `patent_agent` successfully queried the USPTO API and confirmed 0 patents, all 3 data sources were covered (`COMPLETE`, 0 omissions). Only `UPSTREAM_FAILURE` triggers `PARTIAL_COVERAGE`.",
           "whyIncorrect": {
+            "A": "Treating a verified zero-hit query as missing coverage misinterprets `VALID_EMPTY`.",
+            "C": "Treating a verified zero-hit query as missing coverage misinterprets `VALID_EMPTY`.",
             "B": "Dropping the patent check hides the verified fact that 0 patents were found."
           },
           "examHint": "",
@@ -7404,6 +7782,8 @@
           ],
           "whyCorrect": "By default, `asyncio.gather()` cancels or discards sibling results when an uncaught exception propagates out of one coroutine. Subagent wrappers must catch infrastructure exceptions locally and return structured `UPSTREAM_FAILURE` result objects so the coordinator collects all 4 outcomes cleanly.",
           "whyIncorrect": {
+            "A": "Python and the Anthropic API do not auto-convert exceptions into `VALID_EMPTY` or retry inside thinking blocks.",
+            "D": "Python and the Anthropic API do not auto-convert exceptions into `VALID_EMPTY` or retry inside thinking blocks.",
             "B": "`asyncio.gather()` requires `return_exceptions=True` or in-wrapper try/except handling to avoid propagating the first failure."
           },
           "examHint": "",
@@ -7474,7 +7854,9 @@
           ],
           "whyCorrect": "Unanchored LLM self-confidence is often overconfident on fabricated fields. Confidence routing only works when scores are calibrated empirically against labeled validation sets and combined with deterministic code invariants and stratified spot-checks.",
           "whyIncorrect": {
-            "A": "Adding a single numeric key adds negligible tokens, not 2x billing. - **B, C)** JSON Schema supports numeric fields in `tool_use` natively."
+            "A": "Adding a single numeric key adds negligible tokens, not 2x billing.",
+            "B": "JSON Schema supports numeric fields in `tool_use` natively.",
+            "C": "JSON Schema supports numeric fields in `tool_use` natively."
           },
           "examHint": "",
           "prompt": "A developer asks Claude to output `\"confidence\": 0.0–1.0` inside its extraction JSON without calibration against a golden dataset, then uses `confidence >= 0.90` to bypass all checks. What is the architectural flaw?"
@@ -7495,7 +7877,11 @@
             "A"
           ],
           "whyCorrect": "Because the vendor represents a fraction of total volume, aggregate metrics stay high while that specific vendor breaks. Vendor-stratified auditing catches layout drift right away.",
-          "whyIncorrect": {},
+          "whyIncorrect": {
+            "B": "Output token limits, regex parsing, and prompt caching do not detect external vendor PDF layout changes.",
+            "C": "Output token limits, regex parsing, and prompt caching do not detect external vendor PDF layout changes.",
+            "D": "Output token limits, regex parsing, and prompt caching do not detect external vendor PDF layout changes."
+          },
           "examHint": "",
           "prompt": "A major shipping vendor silently redesigns its PDF invoice layout, moving the discount line below the total. High-confidence auto-commits stay at `0.94`, yet downstream ERP reconciliation starts failing two weeks later. Which practice would have caught this within days?"
         },
@@ -7636,7 +8022,9 @@
           ],
           "whyCorrect": "Explicit customer requests for a human agent are a hard escalation trigger. Interrogating or delaying a customer who explicitly asked for a supervisor violates support policy and drives frustration.",
           "whyIncorrect": {
-            "B": "Sentiment thresholds are irrelevant once the customer explicitly asks for a human. - **C, D)** Overriding an explicit human request causes severe customer dissatisfaction."
+            "B": "Sentiment thresholds are irrelevant once the customer explicitly asks for a human.",
+            "C": "Overriding an explicit human request causes severe customer dissatisfaction.",
+            "D": "Overriding an explicit human request causes severe customer dissatisfaction."
           },
           "examHint": "",
           "prompt": "A customer writes: *\"Your bot couldn't fix my billing error yesterday. Transfer me to a live supervisor right now!\"* The agent actually has a tool that might fix the billing error. What must the agent do?"
@@ -7658,6 +8046,8 @@
           ],
           "whyCorrect": "Frustration alone is **not** a valid escalation trigger when the agent can resolve the problem directly. Empathize briefly and resolve the issue fast (protecting First Contact Resolution); escalate if the user explicitly requests a human.",
           "whyIncorrect": {
+            "A": "Robotic or scolding replies worsen customer experience unnecessarily.",
+            "D": "Robotic or scolding replies worsen customer experience unnecessarily.",
             "C": "Escalating every frustrated message floods human queues with routine tasks the bot can handle."
           },
           "examHint": "",
@@ -7680,6 +8070,8 @@
           ],
           "whyCorrect": "When multiple accounts match a name, guessing by recency risks leaking or modifying the wrong person's account, and displaying candidate emails/addresses exposes PII. Ask for a disambiguating identifier first.",
           "whyIncorrect": {
+            "A": "Exposing another customer's email, address, or orders violates data privacy.",
+            "B": "Exposing another customer's email, address, or orders violates data privacy.",
             "D": "Guessing by recency creates a privacy and security breach whenever the other customer is on the line."
           },
           "examHint": "",
@@ -7726,6 +8118,8 @@
           ],
           "whyCorrect": "Averaging conflicting numbers invents a statistic that exists in zero documents, and silent cherry-picking hides important financial context. Preserving both values with attribution and timestamps guarantees research integrity.",
           "whyIncorrect": {
+            "A": "Silently dropping valid filings or entire metrics hides key audit information.",
+            "B": "Silently dropping valid filings or entire metrics hides key audit information.",
             "D": "`$1.3B` is a fabricated figure unsupported by either source."
           },
           "examHint": "",
@@ -7748,6 +8142,8 @@
           ],
           "whyCorrect": "Session forking (`--fork-session` in CLI, `fork_session=True` in the SDK) branches conversation state only. File mutations still happen on your working directory unless isolated with `git branch` or a git worktree.",
           "whyIncorrect": {
+            "A": "Forking does not manage git branches or lock filesystem writes automatically.",
+            "B": "Forking does not manage git branches or lock filesystem writes automatically.",
             "C": "Forking preserves the full prior conversation up to the fork point in the new branch."
           },
           "examHint": "",
@@ -7770,6 +8166,8 @@
           ],
           "whyCorrect": "A 65-turn session holds stale line numbers, old function signatures, and obsolete mental models of files that changed over the weekend. Starting clean with a structured `STATE_SUMMARY.md` and fresh file inspection prevents edits against stale assumptions.",
           "whyIncorrect": {
+            "A": "Resuming stale context causes `Edit` failures and edits targeting outdated code lines.",
+            "C": "Resuming stale context causes `Edit` failures and edits targeting outdated code lines.",
             "D": "Destroying Git history is destructive and fails to sync with teammate changes."
           },
           "examHint": "",
@@ -7792,7 +8190,9 @@
           ],
           "whyCorrect": "Progressive Discovery (`Glob` for filenames → `Grep` for symbols → chunked `Read` for targeted lines) keeps tens of thousands of irrelevant lines out of the context window.",
           "whyIncorrect": {
-            "B": "Asking the developer to locate code manually defeats using an autonomous code assistant. - **C, D)** Bulk-reading whole directories blows through context limits and triggers severe attention dilution."
+            "B": "Asking the developer to locate code manually defeats using an autonomous code assistant.",
+            "C": "Bulk-reading whole directories blows through context limits and triggers severe attention dilution.",
+            "D": "Bulk-reading whole directories blows through context limits and triggers severe attention dilution."
           },
           "examHint": "",
           "prompt": "You need to investigate where tax rates are set inside an unfamiliar 250,000-line Python codebase. Which built-in tool sequence uses the fewest tokens?"
@@ -7838,7 +8238,9 @@
           ],
           "whyCorrect": "`.mcp.json` in the repo root standardizes shared team MCP servers via Git, while `${ENV_VAR}` expansion keeps actual secrets completely out of source control. Personal servers stay in `~/.claude.json`.",
           "whyIncorrect": {
-            "A": "Sharing `~/.claude.json` manually breaks version control and mixes personal servers with team defaults. - **B, D)** Hardcoding tokens in `.mcp.json` or `CLAUDE.md` permanently leaks credentials in Git history."
+            "A": "Sharing `~/.claude.json` manually breaks version control and mixes personal servers with team defaults.",
+            "B": "Hardcoding tokens in `.mcp.json` or `CLAUDE.md` permanently leaks credentials in Git history.",
+            "D": "Hardcoding tokens in `.mcp.json` or `CLAUDE.md` permanently leaks credentials in Git history."
           },
           "examHint": "",
           "prompt": "An engineering team wants every developer cloning their repo to connect to the company's GitHub and Jira MCP servers without leaking credentials. Where should the servers and their API tokens live?"
@@ -7884,6 +8286,8 @@
           ],
           "whyCorrect": "`@import` organizes `CLAUDE.md` cleanly across files (up to 4 hops), though imported text still counts toward loaded tokens (use path-scoped `.claude/rules/` or skills for conditional loading). Running `/memory` immediately reveals every loaded instruction file and active scope.",
           "whyIncorrect": {
+            "A": "`@import` is unconditional eager inclusion, not lazy conditional loading, and `/memory` inspects loaded files rather than clearing cache.",
+            "D": "`@import` is unconditional eager inclusion, not lazy conditional loading, and `/memory` inspects loaded files rather than clearing cache.",
             "C": "`@import` works in project `CLAUDE.md` files with paths resolved relative to the importing file."
           },
           "examHint": "",
@@ -7906,6 +8310,8 @@
           ],
           "whyCorrect": "`CLAUDE.md` files are concatenated into context—they are guidance, not an access-control boundary. Any rule that must hold 100% of the time (blocking committed secrets or destructive commands) requires deterministic code in a `PreToolUse` hook.",
           "whyIncorrect": {
+            "B": "Contradictory prompt text remains probabilistic regardless of formatting or reasoning effort.",
+            "D": "Contradictory prompt text remains probabilistic regardless of formatting or reasoning effort.",
             "C": "`CLAUDE.override.md` is not a Claude Code override mechanism."
           },
           "examHint": "",
@@ -7928,7 +8334,9 @@
           ],
           "whyCorrect": "`**/controllers/**/*.py` matches any `controllers/` directory at any nesting depth and any `.py` file inside it. `controllers/*.py` only matches a top-level `controllers/` folder directly under the repo root.",
           "whyIncorrect": {
-            "A": "Misses nested paths like `services/users/controllers/auth.py`. - **B, D)** `directory` and `match_regex` are invalid frontmatter keys; Claude Code rules use `paths: [...]` glob lists."
+            "A": "Misses nested paths like `services/users/controllers/auth.py`.",
+            "B": "`directory` and `match_regex` are invalid frontmatter keys; Claude Code rules use `paths: [...]` glob lists.",
+            "D": "`directory` and `match_regex` are invalid frontmatter keys; Claude Code rules use `paths: [...]` glob lists."
           },
           "examHint": "",
           "prompt": "A monorepo contains Python API controllers scattered across `services/users/controllers/auth.py`, `services/billing/controllers/pay.py`, and `apps/admin/v2/controllers/users.py`. Which `.claude/rules/controllers.md` YAML frontmatter matches all of them without loading on unrelated files?"

@@ -14,7 +14,7 @@ One-page revision. **Not a copy of [KEY_CONCEPTS.md](KEY_CONCEPTS.md)**: that fi
 | Ambiguous cases inconsistently labelled | 2 to 4 examples with reasons | More rules | 4.2 |
 | Fails on a new document layout | Examples with varied layouts | More examples of the same layout | 4.2 |
 | Model invents values for absent fields | Nullable fields plus an example returning `null` | Everything `required` | 4.2, 4.3 |
-| JSON sometimes fails to parse | Tool with `input_schema` | "Return JSON" in the prompt | 4.3 |
+| JSON sometimes fails to parse | `output_config.format` (`json_schema`) or tool with `input_schema` | "Return JSON" in the prompt | 4.3 |
 | Totals do not add up although JSON is valid | Recompute in code, `conflict_detected` | "The schema guarantees it" | 4.3 |
 | New or unknown category appears | Enum plus `other` + detail, and `unclear` | Closed enum | 4.3 |
 | Unknown document type, several extraction tools | `tool_choice: any` | Forcing one tool | 4.3 |

@@ -53,6 +53,8 @@ One-page revision. **Not a copy of [KEY_CONCEPTS.md](KEY_CONCEPTS.md)**: that fi
 - Manual extended thinking (Claude 4.5): `any` and `tool` give an error. Some newer models reject forced tool use entirely, then use `auto` with `strict: true` tools.
 - `strict: true` guarantees schema-valid inputs (needs `additionalProperties: false`).
 - `disable_parallel_tool_use: true` inside `tool_choice` gives one tool call per turn, for dependent steps.
+- MCP Python SDK (`mcp>=2.0.0`): Build servers with `MCPServer` (`from mcp.server import MCPServer`, replacing `FastMCP`) and connect remotely via `streamable_http_client` with OAuth 2.1 and `Origin` checks.
+- Large catalogs (`45+` tools): Enable `tool_search` (`tool_search_tool_bm25_20251119`) with `defer_loading: True` on specialist tools while keeping core tools non-deferred.
 - MCP tool names in Claude Code appear as `mcp__<server>__<action>`.
 - Server config: `{"mcpServers": {"name": {"command": ..., "args": [...], "env": {"TOKEN": "${TOKEN}"}}}}`.
 

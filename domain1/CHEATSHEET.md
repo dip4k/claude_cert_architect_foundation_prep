@@ -43,12 +43,12 @@ One-page revision. **Not a copy of [KEY_CONCEPTS.md](KEY_CONCEPTS.md)**: that fi
 
 ## 3. Exact values and names
 
-- Thinking: `budget_tokens` at least 1024 and below `max_tokens`. Thinking tokens count against `max_tokens`. No `temperature`. `tool_choice` only `auto` or `none` with manual thinking.
+- Thinking (`4.5` vs. `4.7+`/`5.x`): On `Claude 4.5`, `budget_tokens` must be at least 1024 and below `max_tokens` (no `temperature`; `tool_choice` only `auto` or `none`). On `Claude 4.7+` and `5.x`, use `thinking={"type": "adaptive"}` with `output_config={"effort": ...}` instead of `budget_tokens` (which returns `HTTP 400`). Thinking tokens count against `max_tokens`.
 - Echo `thinking` blocks with their `signature` unchanged, or HTTP 400.
 - Hooks (Agent SDK docs): events are case-sensitive (`PreToolUse`). Matchers match tool names only, not file paths (check `tool_input` inside the hook). Matching hooks run in parallel. Decision priority when they disagree: `deny` over `defer` over `ask` over `allow`. A `PreToolUse` hook that times out blocks the call (fail closed).
 - `PreToolUse` output: `permissionDecision` (`allow`, `deny`, `ask`, `defer`), `permissionDecisionReason`, `updatedInput`. `PostToolUse` output: `additionalContext`, `updatedToolOutput`.
 - Sessions: `claude --resume <id or name>`, `-n` to name, `--fork-session` to branch. SDK: `resume=` and `fork_session=True`.
-- Models in this repo: `claude-sonnet-4-5` (coordinator, reasoning), `claude-haiku-4-5` (workers).
+- Models in this repo: `claude-sonnet-4-5` (coordinator, reasoning) and `claude-haiku-4-5` (workers). Note that `claude-sonnet-4-5-20250929` retired `2026-11-30` and `claude-opus-4-5-20251101` retires `2027-01-22`; current tiers include `claude-sonnet-5-5`, `claude-haiku-5-5`, and `claude-opus-5-5`.
 - Subagent topology: flat. Leaf subagents do not spawn further subagents.
 
 ---
