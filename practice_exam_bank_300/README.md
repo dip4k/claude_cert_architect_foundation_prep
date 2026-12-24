@@ -1,6 +1,6 @@
 # CCAR-F Exam Practice Question Bank (385 Questions)
 ### Claude Certified Architect – Foundations (CCAR-F)
-**Aligned with the Official CCAR-F 27 Task Statements, Claude 4.5 Family, and Production Agentic Architectures**
+**Aligned with the Official CCAR-F Task Statements, Claude 4.5 / 4.7+ / 5.x Models, and Production Agentic Architectures**
 
 **[📝 Start Exam Simulator →](#simulator)** — Drill all `385` items in Timed Exam Mode, Study / Practice Mode, or by Domain.
 

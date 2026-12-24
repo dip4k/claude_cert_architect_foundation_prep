@@ -20,9 +20,10 @@ When you see a production symptom in a question stem, map it immediately:
 | :--- | :--- | :--- |
 | Agent stops early or loops forever | Parsing text instead of `stop_reason` | Loop while `stop_reason == "tool_use"`, and exit on `"end_turn"`. |
 | Agent skips auth or exceeds refund cap | Relying on prompt text (`CRITICAL: ...`) | Programmatic gate / `PreToolUse` hook in code |
-| Subagents miss context or chat directly | Shared noisy history / peer chatter | Hub-and-spoke coordinator + explicit metadata + concurrent `Task` calls |
+| Subagents miss context or chat directly | Shared noisy history / peer chatter | Hub-and-spoke coordinator + explicit metadata + concurrent `Agent` (`Task`) calls |
 | Model picks the wrong tool | Ambiguous/overlapping tool descriptions | Rewrite tool descriptions with input formats, examples, and boundaries |
-| Extended `thinking` + `tool_choice: "any"` crashes | Invalid API combination | HTTP 400 — use `tool_choice: "auto"` (or `"none"`) with `thinking` |
+| `HTTP 400` on `thinking` + `tool_choice` or `5.x` upgrade | Invalid API parameter combination | Use `tool_choice: "auto"` (or `"none"`) with `thinking`, and on `4.7+`/`5.x` use `thinking={"type": "adaptive"}` + `output_config.effort` (no `budget_tokens`, `temperature`, or prefill) |
+| `HTTP 400` on pruning + threshold compaction | Incompatible context edits | Pair `clear_tool_uses_20250919` with `compact-2026-09-04` (never `compact-2026-01-12`) |
 | Upstream API timeout looks like "0 results" | Returning `[]` on error | Return MCP `isError: true` + category + `retryable` flag + coverage warning |
 | CI pipeline hangs waiting for input | Interactive `claude` without print flag | `claude -p "..." --output-format json` |
 | Code review misses cross-file bugs or defends own code | Same-session review / attention dilution | Use a fresh independent instance with Two-Pass Review (file-level → integration). |
@@ -36,8 +37,8 @@ When you see a production symptom in a question stem, map it immediately:
 ## 3. Next 5 Minutes — Red-Flag Distractors to Eliminate Immediately
 
 Cross out any option that suggests:
-1. **Adding a second LLM call just to convert prose into JSON** → Use `tool_use` + `tool_choice` on the first call.
-2. **Setting `temperature: 0` to guarantee JSON schema compliance** → `temperature: 0` does not enforce JSON structure.
+1. **Adding a second LLM call just to convert prose into JSON** → Use `output_config.format` or `tool_use` + `tool_choice` on the first call.
+2. **Setting `temperature: 0` to guarantee JSON schema compliance** → `temperature: 0` does not enforce JSON structure and returns `HTTP 400` with thinking or on `4.7+`/`5.x` models.
 3. **Increasing `max_tokens` to fix missed bugs across 20+ files** → Split into 2 passes or isolated subagents.
 4. **Asking the same Claude session to review its own output** → Use a fresh, separate Claude instance.
 5. **Filtering extractions using self-reported confidence `< 85%` alone** → Calibrate with explicit rubrics and **5–10% stratified random sampling**.
