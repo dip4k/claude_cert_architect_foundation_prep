@@ -934,8 +934,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     });
   }
 
+  let mermaidRenderSeq = 0;
+
   async function renderMermaidDiagrams() {
     if (!window.mermaid || !els.wikiBody) return;
+    const seq = ++mermaidRenderSeq;
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     try {
       window.mermaid.initialize({
@@ -965,17 +968,24 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
               fontSize: "14px",
             },
       });
-      const nodes = els.wikiBody.querySelectorAll(".mermaid");
-      nodes.forEach((node) => {
+      const nodes = Array.from(els.wikiBody.querySelectorAll(".mermaid"));
+      for (const node of nodes) {
+        if (seq !== mermaidRenderSeq || !node.isConnected) return;
         const src = node.getAttribute("data-mermaid-src");
         if (src) {
           node.removeAttribute("data-processed");
           node.textContent = enhanceMermaidSource(src);
         }
-      });
-      if (nodes.length) {
-        await window.mermaid.run({ nodes });
-        colorizeMermaidSvgs(nodes, isDark);
+        try {
+          await window.mermaid.run({ nodes: [node] });
+          if (seq !== mermaidRenderSeq || !node.isConnected) return;
+          colorizeMermaidSvgs([node], isDark);
+        } catch {
+          if (src) {
+            node.removeAttribute("data-processed");
+            node.textContent = src;
+          }
+        }
       }
     } catch {
       // Fallback leaves raw mermaid text visible
@@ -1436,6 +1446,17 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
   }
 
   function wireEvents() {
+    const goHome = (e) => {
+      if (e) e.preventDefault();
+      els.wikiShell.classList.remove("sidebar-collapsed");
+      localStorage.setItem(STORAGE_SIDEBAR_KEY, "0");
+      openWikiPage("README.md");
+    };
+    const brandHomeLink = document.getElementById("brandHomeLink");
+    const navHomeBtn = document.getElementById("navHomeBtn");
+    if (brandHomeLink) brandHomeLink.addEventListener("click", goHome);
+    if (navHomeBtn) navHomeBtn.addEventListener("click", goHome);
+
     els.navWikiBtn.addEventListener("click", () => {
       if (state.workspace !== "wiki") {
         els.wikiShell.classList.remove("sidebar-collapsed");
@@ -1466,19 +1487,28 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     els.backToTopBtn.addEventListener("click", () => {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
+    function updateActiveTocSection() {
+      if (state.workspace !== "wiki") return;
+      const headings = els.wikiBody.querySelectorAll("h2[id], h3[id]");
+      if (!headings.length) return;
+      let activeId = headings[0].id;
+      headings.forEach((h) => {
+        if (h.getBoundingClientRect().top <= 120) activeId = h.id;
+      });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        activeId = headings[headings.length - 1].id;
+      }
+      els.wikiTocList.querySelectorAll("a[data-toc-id]").forEach((a) => {
+        const isActive = a.dataset.tocId === activeId;
+        a.classList.toggle("toc-active", isActive);
+        if (isActive) a.scrollIntoView({ block: "nearest" });
+      });
+    }
     window.addEventListener("scroll", () => {
       els.backToTopBtn.classList.toggle("hidden", window.scrollY < 320);
-      if (state.workspace === "wiki") {
-        const headings = els.wikiBody.querySelectorAll("h2[id], h3[id]");
-        let activeId = null;
-        headings.forEach((h) => {
-          if (h.getBoundingClientRect().top <= 110) activeId = h.id;
-        });
-        els.wikiTocList.querySelectorAll("a[data-toc-id]").forEach((a) => {
-          a.classList.toggle("toc-active", a.dataset.tocId === activeId);
-        });
-      }
+      updateActiveTocSection();
     });
+    updateActiveTocSection();
     if (els.wikiCompleteBtn) {
       els.wikiCompleteBtn.addEventListener("click", () => {
         if (!state.currentWikiPath) return;
@@ -1607,7 +1637,12 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       if (!a) return;
       e.preventDefault();
       const target = document.getElementById(a.dataset.tocId);
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        els.wikiTocList.querySelectorAll("a[data-toc-id]").forEach((link) => {
+          link.classList.toggle("toc-active", link === a);
+        });
+      }
     });
 
     els.themeToggleBtn.addEventListener("click", toggleTheme);

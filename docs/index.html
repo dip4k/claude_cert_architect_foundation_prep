@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -8,16 +8,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261223f" />
+  <link rel="stylesheet" href="./styles.css?v=20261224a" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
+      <a id="brandHomeLink" class="brand" href="#wiki/README.md" title="Go to Home">
         <span class="brand-badge">CCAR-F</span>
         <h1>Claude Certified Architect – Foundations — Study Wiki &amp; Simulator</h1>
-      </div>
+      </a>
       <nav class="topbar-nav" aria-label="Primary sections">
+        <button id="navHomeBtn" class="btn btn-sm btn-ghost" type="button" title="Go to Home page">🏠 Home</button>
         <button id="navWikiBtn" class="btn btn-sm btn-primary" type="button">📚 Study Wiki</button>
         <button id="navSimBtn" class="btn btn-sm btn-ghost" type="button">📝 Exam Simulator</button>
         <a class="btn btn-sm btn-ghost" href="https://github.com/dip4k/claude_cert_architect_foundation_prep" target="_blank" rel="noopener">↗ GitHub</a>
@@ -268,9 +269,9 @@
     ↑ Top
   </button>
 
-  <script src="./wiki-data.js?v=20261223f"></script>
-  <script src="./exams-data.js?v=20261223f"></script>
+  <script src="./wiki-data.js?v=20261224a"></script>
+  <script src="./exams-data.js?v=20261224a"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
-  <script src="./app.js?v=20261223f"></script>
+  <script src="./app.js?v=20261224a" defer></script>
 </body>
 </html>

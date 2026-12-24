@@ -147,6 +147,12 @@ strong, b {
   display: flex;
   align-items: center;
   gap: 0.65rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.brand:hover h1 {
+  color: var(--primary);
 }
 
 .brand h1 {
@@ -450,8 +456,8 @@ strong, b {
 
 .wiki-content-wrap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 195px;
-  gap: 0.6rem;
+  grid-template-columns: minmax(0, 1fr) 265px;
+  gap: 0.9rem;
   align-items: start;
 }
 
@@ -464,6 +470,7 @@ strong, b {
 }
 
 .wiki-article {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -688,8 +695,16 @@ strong, b {
 
 .wiki-body th, .wiki-body td {
   border: 1px solid var(--border);
-  padding: 0.5rem 0.75rem;
+  padding: 0.55rem 0.75rem;
   text-align: left;
+  vertical-align: top;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.wiki-body th:first-child,
+.wiki-body td:first-child {
+  min-width: 140px;
 }
 
 .wiki-body th {
@@ -937,19 +952,21 @@ strong, b {
 }
 
 .wiki-toc-card {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 0.7rem 0.8rem;
+  padding: 0.75rem 0.9rem;
   position: sticky;
   top: 70px;
   max-height: calc(100vh - 140px);
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .wiki-toc-card h4 { margin: 0 0 0.55rem; font-size: 0.82rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-.wiki-toc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.32rem; }
-.wiki-toc-list a { font-size: 0.86rem; color: var(--muted); text-decoration: none; display: block; line-height: 1.45; padding-left: 0.5rem; border-left: 2px solid transparent; }
+.wiki-toc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.36rem; }
+.wiki-toc-list a { font-size: 0.85rem; color: var(--muted); text-decoration: none; display: block; line-height: 1.42; padding-left: 0.55rem; border-left: 2px solid transparent; overflow-wrap: break-word; word-break: normal; }
 .wiki-toc-list a:hover { color: var(--primary); }
 .wiki-toc-list a.toc-active {
   color: var(--primary);
@@ -957,6 +974,13 @@ strong, b {
   font-weight: 550;
 }
 .wiki-toc-list li.toc-h3 { padding-left: 0.7rem; }
+
+.wiki-body h1[id],
+.wiki-body h2[id],
+.wiki-body h3[id],
+.wiki-body h4[id] {
+  scroll-margin-top: 76px;
+}
 
 .wiki-pager {
   margin-top: 2.25rem;
