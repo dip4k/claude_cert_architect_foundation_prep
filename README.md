@@ -10,6 +10,7 @@ Comprehensive hands-on curriculum and practice repository for the **Claude Certi
 Features end-to-end production implementations for **100% of the 5 Exam Domains (all 27 Task Statements)**, interactive simulations for the **6 Official Production Scenarios**, and a **247-test zero-token offline test suite**.
 
 > 🌐 **Interactive Study Wiki & Exam Simulator (Live):** [https://dip4k.github.io/claude_cert_architect_foundation_prep/](https://dip4k.github.io/claude_cert_architect_foundation_prep/)  
+> ⚡ **Quick Refresher & Cheat Sheets:** [Quick-Reference Cheat Sheet](QUICK_REFERENCE.md) · [Pre-Exam Rapid Refresher (15–30 min)](PRE_EXAM_REFRESHER.md) · [Complete Exam Refresher](EXAM_REFRESHER.md) · [Exam Distractors Playbook](EXAM_DISTRACTORS_PLAYBOOK.md)  
 > **Run Locally:** `python -m http.server 8002 --directory docs` (then open `http://localhost:8002`; see [docs/README.md](./docs/README.md))  
 > **All Certification Wikis:** [CCDV-F](https://dip4k.github.io/claude_cert_developer_foundation_prep/) · [CCDV-P](https://dip4k.github.io/claude_cert_developer_professional_prep/) · **CCAR-F** (`claude_cert_architect_foundation_prep`) · [CCAR-P](https://dip4k.github.io/claude_cert_architect_professional_prep/)
 
@@ -226,7 +227,10 @@ Dedicated hands-on sandbox for learning Anthropic API features and the **Model C
 ## 📚 Master Study & Exam Preparation References
 
 - 📋 [**Exam Blueprint (`EXAM_BLUEPRINT.md`)**](EXAM_BLUEPRINT.md): 5-domain syllabus, exam weighting, and 27 task statements matrix.
-- ⚡ [**Exam Refresher (`EXAM_REFRESHER.md`)**](EXAM_REFRESHER.md): The 15 Golden Architectural Rules and domain decision matrices.
+- ⚡ [**Quick-Reference Cheat Sheet (`QUICK_REFERENCE.md`)**](QUICK_REFERENCE.md): One-page high-yield reference for D1–D5 patterns, `tool_choice` rules, MCP errors, and scenario SLAs.
+- ⏱️ [**Pre-Exam Rapid Refresher (`PRE_EXAM_REFRESHER.md`)**](PRE_EXAM_REFRESHER.md): Focused 15–30 minute exam-day warm-up, symptom-to-architecture table, and 3-pass pacing strategy.
+- 🎓 [**Complete Exam Refresher (`EXAM_REFRESHER.md`)**](EXAM_REFRESHER.md): The 27 Golden Architectural Rules, deep-dive specs, and domain decision matrices.
+- 🚫 [**Exam Distractors Playbook (`EXAM_DISTRACTORS_PLAYBOOK.md`)**](EXAM_DISTRACTORS_PLAYBOOK.md): Red-flag phrases and fast distractor elimination patterns.
 - 🎯 [**Master Scenario Practice (`scenarios/MASTER_SCENARIO_PRACTICE.md`)**](scenarios/MASTER_SCENARIO_PRACTICE.md): 6-scenario decision trees, trade-offs, and 60-question diagnostic exam.
 - 📖 [**Official Scenarios Guide (`scenarios/README.md`)**](scenarios/README.md): Deep-dive walkthrough of the 6 production scenarios.
 - 🛡️ [**Execution Policy (`EXECUTION_POLICY.md`)**](EXECUTION_POLICY.md): Detailed API safety and zero-token testing standards.

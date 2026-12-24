@@ -49,10 +49,18 @@ SECTIONS: list[tuple[str, str, list[str]]] = [
         [
             "README.md",
             "EXAM_BLUEPRINT.md",
-            "EXAM_DISTRACTORS_PLAYBOOK.md",
-            "EXAM_REFRESHER.md",
             "PROGRESS.md",
             "practice_exam_bank_300/README.md",
+        ],
+    ),
+    (
+        "refreshers",
+        "Cheat Sheets & Refreshers",
+        [
+            "QUICK_REFERENCE.md",
+            "EXAM_DISTRACTORS_PLAYBOOK.md",
+            "EXAM_REFRESHER.md",
+            "PRE_EXAM_REFRESHER.md",
         ],
     ),
     ("domain1", "D1: Agentic Architecture", _collect_domain_items("domain1")),
@@ -69,8 +77,10 @@ def _friendly_sidebar_title(rel: str, raw_title: str, path: Path) -> str:
     overview_map = {
         "README.md": "Suite Home & Overview",
         "EXAM_BLUEPRINT.md": "Exam Blueprint",
+        "QUICK_REFERENCE.md": "Quick-Reference Cheat Sheet",
         "EXAM_DISTRACTORS_PLAYBOOK.md": "Exam Distractors Playbook",
-        "EXAM_REFRESHER.md": "Exam Refresher",
+        "EXAM_REFRESHER.md": "Complete Exam Refresher",
+        "PRE_EXAM_REFRESHER.md": "Pre-Exam Rapid Refresher",
         "PROGRESS.md": "Study Progress Log",
         "practice_exam_bank_300/README.md": "Practice Exam Bank (385 Items)",
     }
