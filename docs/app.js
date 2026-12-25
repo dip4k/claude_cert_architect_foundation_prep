@@ -106,7 +106,7 @@
       .toLowerCase()
       .replace(/[^\w\s-]/g, "")
       .trim()
-      .replace(/\s+/g, "-");
+      .replace(/\s/g, "-");
   }
 
   function resolveRepoPath(basePath, target) {
@@ -134,19 +134,29 @@
       if (href.startsWith("http://") || href.startsWith("https://")) {
         return `<a href="${href}" target="_blank" rel="noopener">${labelHtml}</a>`;
       }
-      if (href.startsWith("#")) {
-        return `<a href="${href}">${labelHtml}</a>`;
+      if (href === "#simulator") {
+        return `<a href="#simulator">${labelHtml}</a>`;
       }
+      if (href.startsWith("#")) {
+        const anchor = href.slice(1);
+        const wikiHref = `#wiki/${encodeURIComponent(basePath)}#${encodeURIComponent(anchor)}`;
+        return `<a href="${wikiHref}" data-wiki-path="${escapeHtml(basePath)}" data-wiki-anchor="${escapeHtml(anchor)}">${labelHtml}</a>`;
+      }
+      const hashIdx = href.indexOf("#");
+      const anchor = hashIdx >= 0 ? href.slice(hashIdx + 1) : "";
       const resolved = resolveRepoPath(basePath, href);
       if (WIKI && WIKI.pages[resolved]) {
-        return `<a href="#wiki/${encodeURIComponent(resolved)}" data-wiki-path="${escapeHtml(resolved)}">${labelHtml}</a>`;
+        const hashSuffix = anchor ? `#${encodeURIComponent(anchor)}` : "";
+        const anchorAttr = anchor ? ` data-wiki-anchor="${escapeHtml(anchor)}"` : "";
+        return `<a href="#wiki/${encodeURIComponent(resolved)}${hashSuffix}" data-wiki-path="${escapeHtml(resolved)}"${anchorAttr}>${labelHtml}</a>`;
       }
       if (resolved.startsWith("Mock-Exams/") || resolved === "Question-Bank/Questions.md") {
         return `<a href="#simulator" data-sim-source="${escapeHtml(resolved)}">${labelHtml}</a>`;
       }
       if (resolved) {
         const kind = resolved.endsWith("/") ? "tree" : "blob";
-        return `<a href="https://github.com/dip4k/claude_cert_architect_foundation_prep/${kind}/main/${encodeURI(resolved)}" target="_blank" rel="noopener">${labelHtml}</a>`;
+        const hashSuffix = anchor ? `#${encodeURI(anchor)}` : "";
+        return `<a href="https://github.com/dip4k/claude_cert_architect_foundation_prep/${kind}/main/${encodeURI(resolved)}${hashSuffix}" target="_blank" rel="noopener">${labelHtml}</a>`;
       }
       return `<span class="muted" title="${escapeHtml(resolved)}">${labelHtml}</span>`;
     };
@@ -473,6 +483,15 @@
     return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
   }
 
+  function setMobileSidebarOpen(isOpen) {
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    if (!els.wikiSidebar || !els.wikiShell || !els.sidebarToggleBtn) return;
+    els.wikiSidebar.classList.toggle("open", isOpen);
+    els.wikiShell.classList.toggle("mobile-sidebar-open", isOpen);
+    if (sidebarBackdrop) sidebarBackdrop.classList.toggle("hidden", !isOpen);
+    els.sidebarToggleBtn.textContent = isOpen ? "‹" : "›";
+  }
+
   function switchWorkspace(ws) {
     state.workspace = ws;
     els.wikiShell.classList.toggle("hidden", ws !== "wiki");
@@ -480,8 +499,8 @@
     if (els.sidebarToggleBtn) {
       els.sidebarToggleBtn.classList.toggle("hidden", ws !== "wiki");
     }
-    if (ws !== "wiki" && els.wikiSidebar) {
-      els.wikiSidebar.classList.remove("open");
+    if (ws !== "wiki") {
+      setMobileSidebarOpen(false);
     }
     els.navWikiBtn.className = `btn btn-sm ${ws === "wiki" ? "btn-primary" : "btn-ghost"}`;
     els.navSimBtn.className = `btn btn-sm ${ws === "sim" ? "btn-primary" : "btn-ghost"}`;
@@ -636,6 +655,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       details.open = isActiveGroup;
 
       const summary = document.createElement("summary");
+      summary.title = sec.title;
       summary.innerHTML = `<span class="tree-chevron" aria-hidden="true">▸</span><span>${escapeHtml(sec.title)}</span>`;
       summary.addEventListener("click", () => {
         if (!details.open) {
@@ -652,6 +672,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `wiki-nav-link${item.path === state.currentWikiPath ? " active" : ""}`;
+        btn.title = item.title;
         const doneMark = completed[item.path] ? '<span class="nav-done-mark" title="Completed">✓</span>' : "";
         const pill =
           item.kind === "notebook"
@@ -662,7 +683,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         btn.innerHTML = `<span class="tree-label">${doneMark}${escapeHtml(item.title)}</span>${pill}`;
         btn.addEventListener("click", () => {
           openWikiPage(item.path);
-          els.wikiSidebar.classList.remove("open");
+          setMobileSidebarOpen(false);
         });
         list.appendChild(btn);
       });
@@ -671,12 +692,56 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     });
   }
 
-  function openWikiPage(path, pushHash = true) {
+  function findWikiAnchorTarget(anchor) {
+    if (!anchor || !els.wikiBody) return null;
+    let decoded = anchor;
+    try {
+      decoded = decodeURIComponent(anchor);
+    } catch (_) {}
+    const direct = document.getElementById(decoded) || document.getElementById(anchor);
+    if (direct && els.wikiBody.contains(direct)) return direct;
+    const norm = decoded.toLowerCase().replace(/-+/g, "-");
+    const headings = els.wikiBody.querySelectorAll("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]");
+    for (const h of headings) {
+      if (h.id.toLowerCase().replace(/-+/g, "-") === norm) {
+        return h;
+      }
+    }
+    return null;
+  }
+
+  function scrollToWikiAnchor(anchor) {
+    const target = findWikiAnchorTarget(anchor);
+    if (!target) return false;
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (els.wikiTocList) {
+      els.wikiTocList.querySelectorAll("a[data-toc-id]").forEach((link) => {
+        link.classList.toggle("toc-active", link.dataset.tocId === target.id);
+      });
+    }
+    return true;
+  }
+
+  function openWikiPage(path, pushHash = true, anchor = "") {
     if (!WIKI || !WIKI.pages[path]) return;
+    const isSameLoadedPage =
+      state.workspace === "wiki" &&
+      state.currentWikiPath === path &&
+      els.wikiBody &&
+      els.wikiBody.children.length > 0;
+    if (isSameLoadedPage && anchor) {
+      if (pushHash) {
+        window.location.hash = `#wiki/${encodeURIComponent(path)}#${encodeURIComponent(anchor)}`;
+      }
+      scrollToWikiAnchor(anchor);
+      return;
+    }
+
     state.currentWikiPath = path;
     switchWorkspace("wiki");
     if (pushHash) {
-      window.location.hash = `#wiki/${encodeURIComponent(path)}`;
+      const hashSuffix = anchor ? `#${encodeURIComponent(anchor)}` : "";
+      window.location.hash = `#wiki/${encodeURIComponent(path)}${hashSuffix}`;
     }
 
     const page = WIKI.pages[path];
@@ -806,7 +871,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     els.wikiTocList.innerHTML = toc
       .map(
         (t) =>
-          `<li class="toc-h${t.level}"><a href="#${escapeHtml(t.id)}" data-toc-id="${escapeHtml(t.id)}">${escapeHtml(t.text)}</a></li>`
+          `<li class="toc-h${t.level}"><a href="#${escapeHtml(t.id)}" data-toc-id="${escapeHtml(t.id)}" title="${escapeHtml(t.text)}">${escapeHtml(t.text)}</a></li>`
       )
       .join("");
 
@@ -853,7 +918,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     }
 
     renderWikiSidebar();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (anchor) {
+      requestAnimationFrame(() => scrollToWikiAnchor(anchor));
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   function runWikiSearch(query) {
@@ -1587,10 +1656,18 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     if (h === "#simulator") {
       renderSimHome();
     } else if (h.startsWith("#wiki/")) {
-      const path = decodeURIComponent(h.slice(6));
-      if (WIKI && WIKI.pages[path]) openWikiPage(path, false);
+      const raw = h.slice(6);
+      const hashIdx = raw.indexOf("#");
+      const encodedPath = hashIdx >= 0 ? raw.slice(0, hashIdx) : raw;
+      const anchor = hashIdx >= 0 ? decodeURIComponent(raw.slice(hashIdx + 1)) : "";
+      const path = decodeURIComponent(encodedPath);
+      if (WIKI && WIKI.pages[path]) openWikiPage(path, false, anchor);
       else openWikiPage("README.md", false);
     } else if (WIKI) {
+      if (state.workspace === "wiki" && h.startsWith("#") && h.length > 1) {
+        const anchor = decodeURIComponent(h.slice(1));
+        if (scrollToWikiAnchor(anchor)) return;
+      }
       openWikiPage("README.md", false);
     } else {
       renderSimHome();
@@ -1620,10 +1697,28 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       window.location.hash = "#simulator";
       renderSimHome();
     });
+    const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+    if (window.innerWidth <= 860 && els.sidebarToggleBtn) {
+      els.sidebarToggleBtn.textContent = "›";
+    }
+    if (sidebarBackdrop) {
+      sidebarBackdrop.addEventListener("click", () => setMobileSidebarOpen(false));
+    }
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 860) {
+        setMobileSidebarOpen(false);
+        const collapsed = els.wikiShell.classList.contains("sidebar-collapsed");
+        els.sidebarToggleBtn.textContent = collapsed ? "›" : "‹";
+      } else {
+        const isOpen = els.wikiSidebar.classList.contains("open");
+        els.sidebarToggleBtn.textContent = isOpen ? "‹" : "›";
+      }
+    });
+
     els.sidebarToggleBtn.addEventListener("click", () => {
       if (window.innerWidth <= 860) {
-        const isOpen = els.wikiSidebar.classList.toggle("open");
-        els.sidebarToggleBtn.textContent = isOpen ? "‹" : "›";
+        const isOpen = !els.wikiSidebar.classList.contains("open");
+        setMobileSidebarOpen(isOpen);
       } else {
         const collapsed = els.wikiShell.classList.toggle("sidebar-collapsed");
         els.sidebarToggleBtn.textContent = collapsed ? "›" : "‹";
@@ -1771,7 +1866,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       if (!a) return;
       if (a.dataset.wikiPath) {
         e.preventDefault();
-        openWikiPage(a.dataset.wikiPath);
+        openWikiPage(a.dataset.wikiPath, true, a.dataset.wikiAnchor || "");
       } else if (a.dataset.simSource) {
         e.preventDefault();
         const ex = DATA.exams.find((x) => x.source === a.dataset.simSource);
@@ -1780,6 +1875,14 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
           startExam(ex, getSelectedMode());
         } else {
           renderSimHome();
+        }
+      } else {
+        const hrefAttr = a.getAttribute("href") || "";
+        if (hrefAttr.startsWith("#") && hrefAttr !== "#simulator" && !hrefAttr.startsWith("#wiki/")) {
+          e.preventDefault();
+          const anchor = hrefAttr.slice(1);
+          window.location.hash = `#wiki/${encodeURIComponent(state.currentWikiPath)}#${encodeURIComponent(anchor)}`;
+          scrollToWikiAnchor(anchor);
         }
       }
     });
