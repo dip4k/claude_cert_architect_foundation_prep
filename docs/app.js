@@ -21,6 +21,7 @@
     secondsLeft: 0,
     secondsElapsed: 0,
     timerId: null,
+    paused: false,
   };
 
   const els = {
@@ -63,6 +64,12 @@
     runnerModeBadge: document.getElementById("runnerModeBadge"),
     timerBox: document.getElementById("timerBox"),
     timerDisplay: document.getElementById("timerDisplay"),
+    pausePracticeBtn: document.getElementById("pausePracticeBtn"),
+    pauseOverlay: document.getElementById("pauseOverlay"),
+    pauseSummary: document.getElementById("pauseSummary"),
+    resumePracticeBtn: document.getElementById("resumePracticeBtn"),
+    savePauseExitBtn: document.getElementById("savePauseExitBtn"),
+    runnerLayout: document.getElementById("runnerLayout"),
     submitExamBtn: document.getElementById("submitExamBtn"),
     qNumberBadge: document.getElementById("qNumberBadge"),
     qIdBadge: document.getElementById("qIdBadge"),
@@ -1229,11 +1236,32 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     );
   }
 
+  function setPracticePaused(isPaused) {
+    const canPause = state.mode === "practice" && Boolean(state.exam);
+    state.paused = canPause ? Boolean(isPaused) : false;
+    if (els.pauseOverlay) els.pauseOverlay.classList.toggle("hidden", !state.paused);
+    if (els.runnerLayout) els.runnerLayout.classList.toggle("hidden", state.paused);
+    if (els.pausePracticeBtn) {
+      els.pausePracticeBtn.classList.toggle("hidden", state.mode !== "practice");
+      els.pausePracticeBtn.textContent = state.paused ? "▶ Resume" : "⏸ Pause";
+    }
+    if (state.paused && els.pauseSummary && state.exam) {
+      const total = state.exam.questions.length;
+      const answered = Object.keys(state.answers || {}).length;
+      els.pauseSummary.textContent = `Question ${state.currentIndex + 1} of ${total} · ${answered} answered. Your progress is saved in this browser.`;
+      saveSession();
+    }
+  }
+
   function openRunner() {
     showSimView("runner");
     els.runnerTitle.textContent = state.exam.title;
     els.runnerModeBadge.textContent =
       state.mode === "exam" ? "Timed Exam Mode" : "Study / Practice Mode";
+    if (els.exitExamBtn) {
+      els.exitExamBtn.textContent = state.mode === "practice" ? "← Save & Exit" : "← Back";
+    }
+    setPracticePaused(false);
     renderQuestion();
     renderNavigator();
     startTimer();
@@ -1918,8 +1946,23 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     els.exitExamBtn.addEventListener("click", () => {
       stopTimer();
       saveSession();
+      setPracticePaused(false);
       renderSimHome();
     });
+    if (els.pausePracticeBtn) {
+      els.pausePracticeBtn.addEventListener("click", () => setPracticePaused(!state.paused));
+    }
+    if (els.resumePracticeBtn) {
+      els.resumePracticeBtn.addEventListener("click", () => setPracticePaused(false));
+    }
+    if (els.savePauseExitBtn) {
+      els.savePauseExitBtn.addEventListener("click", () => {
+        stopTimer();
+        saveSession();
+        setPracticePaused(false);
+        renderSimHome();
+      });
+    }
     els.submitExamBtn.addEventListener("click", () => submitExam(false));
     els.flagBtn.addEventListener("click", () => {
       const q = state.exam.questions[state.currentIndex];
@@ -1970,6 +2013,11 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       if (state.workspace !== "sim" || els.runnerView.classList.contains("hidden")) return;
       if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
       const key = e.key.toUpperCase();
+      if (key === "P" && state.mode === "practice") {
+        setPracticePaused(!state.paused);
+        return;
+      }
+      if (state.paused) return;
       const q = state.exam.questions[state.currentIndex];
       if (["A", "B", "C", "D", "E"].includes(key) && q.options[key]) handleSelectOption(q, key);
       else if (e.key === "ArrowLeft" && state.currentIndex > 0) els.prevBtn.click();

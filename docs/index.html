@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261225e" />
+  <link rel="stylesheet" href="./styles.css?v=20261225f" />
 </head>
 <body>
   <header class="topbar">
@@ -151,11 +151,24 @@
             <span class="timer-label">Time Left</span>
             <strong id="timerDisplay">60:00</strong>
           </div>
+          <button id="pausePracticeBtn" class="btn btn-secondary hidden" type="button" title="Pause practice session (P)">⏸ Pause</button>
           <button id="submitExamBtn" class="btn btn-primary" type="button">Submit Exam</button>
         </div>
       </div>
 
-      <div class="runner-layout">
+      <div id="pauseOverlay" class="pause-overlay hidden">
+        <div class="pause-card">
+          <span class="badge badge-accent">Session Paused</span>
+          <h3>Practice Mode Paused</h3>
+          <p id="pauseSummary" class="muted">Your progress is saved automatically in this browser.</p>
+          <div class="pause-actions">
+            <button id="resumePracticeBtn" class="btn btn-primary" type="button">▶ Resume Practice</button>
+            <button id="savePauseExitBtn" class="btn btn-secondary" type="button">← Save &amp; Exit to Exams</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="runnerLayout" class="runner-layout">
         <article class="question-card">
           <div class="question-top">
             <div class="question-tags">
@@ -274,6 +287,6 @@
   <script src="./wiki-data.js?v=20261225b"></script>
   <script src="./exams-data.js?v=20261225b"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
-  <script src="./app.js?v=20261225e" defer></script>
+  <script src="./app.js?v=20261225f" defer></script>
 </body>
 </html>
