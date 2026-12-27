@@ -8,6 +8,8 @@
   const STORAGE_THEME_KEY = "ccdvf_theme_v1";
   const STORAGE_SIDEBAR_KEY = "ccdvf_sidebar_collapsed_v1";
   const STORAGE_COMPLETED_KEY = "ccdvf_completed_pages_v1";
+  const STORAGE_WIKI_NOTES_KEY = "ccarf_wiki_notes_v1";
+  const MASTER_NOTES_PATH = "CCAR-F-One-Doc-Master-Notes.md";
 
   const state = {
     workspace: "wiki", // "wiki" | "sim"
@@ -25,6 +27,8 @@
   };
 
   const els = {
+    navHomeBtn: document.getElementById("navHomeBtn"),
+    navNotesBtn: document.getElementById("navNotesBtn"),
     navWikiBtn: document.getElementById("navWikiBtn"),
     navSimBtn: document.getElementById("navSimBtn"),
     sidebarToggleBtn: document.getElementById("sidebarToggleBtn"),
@@ -40,6 +44,11 @@
     wikiNavTree: document.getElementById("wikiNavTree"),
     wikiBreadcrumb: document.getElementById("wikiBreadcrumb"),
     wikiCompleteBtn: document.getElementById("wikiCompleteBtn"),
+    wikiNotesToggleBtn: document.getElementById("wikiNotesToggleBtn"),
+    wikiNotesPanel: document.getElementById("wikiNotesPanel"),
+    wikiNotesInput: document.getElementById("wikiNotesInput"),
+    wikiNotesStatus: document.getElementById("wikiNotesStatus"),
+    wikiNotesClearBtn: document.getElementById("wikiNotesClearBtn"),
     wikiDomainPracticeBtn: document.getElementById("wikiDomainPracticeBtn"),
     wikiBody: document.getElementById("wikiBody"),
     wikiPager: document.getElementById("wikiPager"),
@@ -499,6 +508,55 @@
     els.sidebarToggleBtn.textContent = isOpen ? "‹" : "›";
   }
 
+  function updateTopbarNavState(ws) {
+    const isWiki = ws === "wiki";
+    const isHome = isWiki && state.currentWikiPath === "README.md";
+    const isNotes = isWiki && state.currentWikiPath === MASTER_NOTES_PATH;
+    if (els.navHomeBtn) {
+      els.navHomeBtn.className = `btn btn-sm ${isHome ? "btn-primary" : "btn-ghost"}`;
+    }
+    if (els.navNotesBtn) {
+      els.navNotesBtn.className = `btn btn-sm ${isNotes ? "btn-primary" : "btn-ghost"}`;
+    }
+    els.navWikiBtn.className = `btn btn-sm ${isWiki && !isHome && !isNotes ? "btn-primary" : "btn-ghost"}`;
+    els.navSimBtn.className = `btn btn-sm ${ws === "sim" ? "btn-primary" : "btn-ghost"}`;
+  }
+
+  function loadWikiNote(path) {
+    if (!path) return "";
+    try {
+      const map = JSON.parse(localStorage.getItem(STORAGE_WIKI_NOTES_KEY) || "{}");
+      return map[path] || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function saveWikiNote(path, text) {
+    if (!path) return;
+    try {
+      const map = JSON.parse(localStorage.getItem(STORAGE_WIKI_NOTES_KEY) || "{}");
+      if (text && text.trim()) map[path] = text;
+      else delete map[path];
+      localStorage.setItem(STORAGE_WIKI_NOTES_KEY, JSON.stringify(map));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function syncWikiNotesUI(path) {
+    const text = loadWikiNote(path);
+    const hasNotes = Boolean(text.trim());
+    if (els.wikiNotesInput) els.wikiNotesInput.value = text;
+    if (els.wikiNotesToggleBtn) {
+      els.wikiNotesToggleBtn.textContent = hasNotes ? "📝 My Notes •" : "📝 My Notes";
+      els.wikiNotesToggleBtn.classList.toggle("has-notes", hasNotes);
+    }
+    if (els.wikiNotesStatus) {
+      els.wikiNotesStatus.textContent = hasNotes ? "Saved locally in browser" : "No notes yet for this page";
+    }
+  }
+
   function switchWorkspace(ws) {
     state.workspace = ws;
     els.wikiShell.classList.toggle("hidden", ws !== "wiki");
@@ -509,8 +567,7 @@
     if (ws !== "wiki") {
       setMobileSidebarOpen(false);
     }
-    els.navWikiBtn.className = `btn btn-sm ${ws === "wiki" ? "btn-primary" : "btn-ghost"}`;
-    els.navSimBtn.className = `btn btn-sm ${ws === "sim" ? "btn-primary" : "btn-ghost"}`;
+    updateTopbarNavState(ws);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
@@ -746,6 +803,7 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
 
     state.currentWikiPath = path;
     switchWorkspace("wiki");
+    syncWikiNotesUI(path);
     if (pushHash) {
       const hashSuffix = anchor ? `#${encodeURIComponent(anchor)}` : "";
       window.location.hash = `#wiki/${encodeURIComponent(path)}${hashSuffix}`;
@@ -762,9 +820,9 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       els.wikiDomainPracticeBtn.onclick = () => startDomainDrill(dom);
     } else if (
       path === "README.md" ||
-      path === "practice_exam_bank_300/README.md" ||
-      path === "Mock-Exams/README.md" ||
-      path === "Question-Bank/README.md"
+      path === MASTER_NOTES_PATH ||
+      path === "EXAM_BLUEPRINT.md" ||
+      path === "practice_exam_bank_300/README.md"
     ) {
       els.wikiDomainPracticeBtn.classList.remove("hidden");
       els.wikiDomainPracticeBtn.textContent = "📝 Start Exam Simulator →";
@@ -1075,6 +1133,9 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
               primaryColor: "#1a2e4c",
               primaryTextColor: "#dbeafe",
               primaryBorderColor: "#60a5fa",
+              clusterBkg: "#161b22",
+              clusterBorder: "#3b4252",
+              titleColor: "#e2e8f0",
               lineColor: "#94a3b8",
               edgeLabelBackground: "#1e2024",
               fontFamily: "Inter, -apple-system, sans-serif",
@@ -1086,6 +1147,9 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
               primaryColor: "#dbeafe",
               primaryTextColor: "#1e3a8a",
               primaryBorderColor: "#2563eb",
+              clusterBkg: "#f8fafc",
+              clusterBorder: "#cbd5e1",
+              titleColor: "#0f172a",
               lineColor: "#475569",
               edgeLabelBackground: "#ffffff",
               fontFamily: "Inter, -apple-system, sans-serif",
@@ -1710,9 +1774,15 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       openWikiPage("README.md");
     };
     const brandHomeLink = document.getElementById("brandHomeLink");
-    const navHomeBtn = document.getElementById("navHomeBtn");
     if (brandHomeLink) brandHomeLink.addEventListener("click", goHome);
-    if (navHomeBtn) navHomeBtn.addEventListener("click", goHome);
+    if (els.navHomeBtn) els.navHomeBtn.addEventListener("click", goHome);
+    if (els.navNotesBtn) {
+      els.navNotesBtn.addEventListener("click", () => {
+        els.wikiShell.classList.remove("sidebar-collapsed");
+        localStorage.setItem(STORAGE_SIDEBAR_KEY, "0");
+        openWikiPage(MASTER_NOTES_PATH);
+      });
+    }
 
     els.navWikiBtn.addEventListener("click", () => {
       if (state.workspace !== "wiki") {
@@ -1792,6 +1862,35 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         else map[state.currentWikiPath] = true;
         localStorage.setItem(STORAGE_COMPLETED_KEY, JSON.stringify(map));
         renderWikiSidebar();
+      });
+    }
+    if (els.wikiNotesToggleBtn && els.wikiNotesPanel) {
+      els.wikiNotesToggleBtn.addEventListener("click", () => {
+        const isHidden = els.wikiNotesPanel.classList.toggle("hidden");
+        els.wikiNotesToggleBtn.setAttribute("aria-expanded", String(!isHidden));
+        if (!isHidden && els.wikiNotesInput) els.wikiNotesInput.focus();
+      });
+    }
+    if (els.wikiNotesInput) {
+      els.wikiNotesInput.addEventListener("input", () => {
+        if (!state.currentWikiPath) return;
+        saveWikiNote(state.currentWikiPath, els.wikiNotesInput.value);
+        const hasNotes = Boolean(els.wikiNotesInput.value.trim());
+        if (els.wikiNotesToggleBtn) {
+          els.wikiNotesToggleBtn.textContent = hasNotes ? "📝 My Notes •" : "📝 My Notes";
+          els.wikiNotesToggleBtn.classList.toggle("has-notes", hasNotes);
+        }
+        if (els.wikiNotesStatus) {
+          els.wikiNotesStatus.textContent = hasNotes ? "Saved ✓" : "Cleared";
+        }
+      });
+    }
+    if (els.wikiNotesClearBtn && els.wikiNotesInput) {
+      els.wikiNotesClearBtn.addEventListener("click", () => {
+        if (!state.currentWikiPath) return;
+        els.wikiNotesInput.value = "";
+        saveWikiNote(state.currentWikiPath, "");
+        syncWikiNotesUI(state.currentWikiPath);
       });
     }
     document.addEventListener("keydown", (e) => {

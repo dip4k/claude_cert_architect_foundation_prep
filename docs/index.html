@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261225f" />
+  <link rel="stylesheet" href="./styles.css?v=20261227a" />
 </head>
 <body>
   <header class="topbar">
@@ -19,6 +19,7 @@
       </a>
       <nav class="topbar-nav" aria-label="Primary sections">
         <button id="navHomeBtn" class="btn btn-sm btn-ghost" type="button" title="Go to Home page">🏠 Home</button>
+        <button id="navNotesBtn" class="btn btn-sm btn-ghost" type="button" title="Open One-Doc Master Notes">📘 Master Notes</button>
         <button id="navWikiBtn" class="btn btn-sm btn-primary" type="button">📚 Study Wiki</button>
         <button id="navSimBtn" class="btn btn-sm btn-ghost" type="button">📝 Exam Simulator</button>
         <a class="btn btn-sm btn-ghost" href="https://github.com/dip4k/claude_cert_architect_foundation_prep" target="_blank" rel="noopener">↗ GitHub</a>
@@ -57,12 +58,23 @@
             <div id="wikiBreadcrumb" class="wiki-breadcrumb muted"></div>
             <div class="wiki-header-actions">
               <button id="wikiCompleteBtn" class="btn btn-ghost btn-sm" type="button">○ Mark as Read</button>
+              <button id="wikiNotesToggleBtn" class="btn btn-ghost btn-sm" type="button" aria-expanded="false" aria-controls="wikiNotesPanel">📝 My Notes</button>
               <button id="tocToggleBtn" class="btn btn-ghost btn-sm" type="button" title="Toggle right sidebar">📑 TOC</button>
               <button id="wikiDomainPracticeBtn" class="btn btn-secondary btn-sm hidden" type="button">
                 Practice Domain Questions →
               </button>
             </div>
           </div>
+          <section id="wikiNotesPanel" class="wiki-notes-panel hidden" aria-label="Personal study notes for this page">
+            <div class="wiki-notes-header">
+              <strong>📝 Study Notes for This Page</strong>
+              <div class="wiki-notes-meta">
+                <span id="wikiNotesStatus" class="muted">Saved locally in browser</span>
+                <button id="wikiNotesClearBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+              </div>
+            </div>
+            <textarea id="wikiNotesInput" rows="4" placeholder="Write key rules, scenario SLAs, or personal reminders for this guide..."></textarea>
+          </section>
           <div id="wikiBody" class="wiki-body"></div>
           <div id="wikiPager" class="wiki-pager"></div>
         </article>
@@ -284,9 +296,9 @@
     ↑ Top
   </button>
 
-  <script src="./wiki-data.js?v=20261225b"></script>
-  <script src="./exams-data.js?v=20261225b"></script>
+  <script src="./wiki-data.js?v=20261227a"></script>
+  <script src="./exams-data.js?v=20261227a"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
-  <script src="./app.js?v=20261225f" defer></script>
+  <script src="./app.js?v=20261227a" defer></script>
 </body>
 </html>

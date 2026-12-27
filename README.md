@@ -11,8 +11,11 @@ Features end-to-end production implementations for **100% of the 5 Exam Domains 
 
 ## ⚡ Quick Start & Refreshers
 
-- **Refreshers & Cheat Sheets:** [Quick-Reference Cheat Sheet](QUICK_REFERENCE.md) · [Pre-Exam Rapid Refresher (15–30 min)](PRE_EXAM_REFRESHER.md) · [Complete Exam Refresher](EXAM_REFRESHER.md) · [Exam Distractors Playbook](EXAM_DISTRACTORS_PLAYBOOK.md)
-- **Interactive Practice:** [Start Exam Simulator →](#simulator) (or run `python -m http.server 8002 --directory docs` locally; see [docs/README.md](./docs/README.md)).
+| Track | Start Here | Next Step |
+| :--- | :--- | :--- |
+| **⚡ Exam-Week Refresh** | [One-Doc Master Notes](CCAR-F-One-Doc-Master-Notes.md) | [Quick-Reference Cheat Sheet](QUICK_REFERENCE.md) → [Pre-Exam Rapid Refresher](PRE_EXAM_REFRESHER.md) |
+| **🎯 Scenario Mastery** | [Master Scenario Practice (`60` Qs)](scenarios/MASTER_SCENARIO_PRACTICE.md) | [Exam Distractors Playbook](EXAM_DISTRACTORS_PLAYBOOK.md) → [Complete Exam Refresher](EXAM_REFRESHER.md) |
+| **📝 Timed Simulator** | [Start Exam Simulator →](#simulator) (`400` items) | Run `python -m http.server 8002 --directory docs` locally ([docs/README.md](./docs/README.md)) |
 
 ---
 
@@ -156,6 +159,7 @@ On the CCAR-F certification exam, **4 out of these 6 production scenarios are ch
 ## 📚 Master Study & Exam Preparation References
 
 - 📋 [**Exam Blueprint (`EXAM_BLUEPRINT.md`)**](EXAM_BLUEPRINT.md): 5-domain syllabus, exam weighting, and 30 task statements matrix.
+- 📘 [**One-Doc Master Notes (`CCAR-F-One-Doc-Master-Notes.md`)**](CCAR-F-One-Doc-Master-Notes.md): All 5 domains, 30 task statements, and 6 production scenarios in one simplified sheet.
 - ⚡ [**Quick-Reference Cheat Sheet (`QUICK_REFERENCE.md`)**](QUICK_REFERENCE.md): One-page high-yield reference for D1–D5 patterns, `tool_choice` rules, MCP errors, and scenario SLAs.
 - ⏱️ [**Pre-Exam Rapid Refresher (`PRE_EXAM_REFRESHER.md`)**](PRE_EXAM_REFRESHER.md): Focused 15–30 minute exam-day warm-up, symptom-to-architecture table, and 3-pass pacing strategy.
 - 🎓 [**Complete Exam Refresher (`EXAM_REFRESHER.md`)**](EXAM_REFRESHER.md): The 27 Golden Architectural Rules, deep-dive specs, and domain decision matrices.

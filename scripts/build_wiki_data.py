@@ -48,6 +48,7 @@ SECTIONS: list[tuple[str, str, list[str]]] = [
         "Overview & Blueprint",
         [
             "README.md",
+            "CCAR-F-One-Doc-Master-Notes.md",
             "EXAM_BLUEPRINT.md",
             "PROGRESS.md",
             "practice_exam_bank_300/README.md",
@@ -76,6 +77,7 @@ def _friendly_sidebar_title(rel: str, raw_title: str, path: Path) -> str:
     """Create concise, consistently cased sidebar titles for CCAR-F."""
     overview_map = {
         "README.md": "Suite Home & Overview",
+        "CCAR-F-One-Doc-Master-Notes.md": "One-Doc Master Notes",
         "EXAM_BLUEPRINT.md": "Exam Blueprint",
         "QUICK_REFERENCE.md": "Quick-Reference Cheat Sheet",
         "EXAM_DISTRACTORS_PLAYBOOK.md": "Exam Distractors Playbook",
