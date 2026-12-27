@@ -24,16 +24,10 @@ config:
   flowchart:
     padding: 16
 ---
-flowchart LR
-    subgraph C["Column A: Control & Context"]
-        direction TB
-        L1["stop_reason == end_turn"] --> L2["PreToolUse / Code Gates"]
-        L2 --> L3["Immutable Case Facts"]
-    end
-    subgraph T["Column B: Tools & Evals"]
-        direction TB
-        R1["4-5 Scoped Tools\nRich Descriptions"] --> R2["isError=False on 0 Hits\nNullable JSON Schema"]
-    end
+flowchart TD
+    IN["1. User Request /\nDocument Input"] --> L1["2. Control & Guardrails\nstop_reason == tool_use loop +\nPreToolUse / Code Gates"]
+    L1 --> R1["3. Tools & Schemas\n4-5 Scoped Tools;\nisError=False on 0 Hits"]
+    R1 --> L3["4. Context & Output\nImmutable Case Facts +\nNullable JSON Schema"]
 ```
 
 ---

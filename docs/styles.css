@@ -563,7 +563,7 @@ strong, b {
 
 .wiki-body h1 { font-size: 1.8rem; margin-top: 0; font-weight: 600; line-height: 1.28; padding-bottom: 0.55rem; border-bottom: 2px solid var(--border); }
 .wiki-body h2 { font-size: 1.38rem; margin-top: 2.15rem; padding-top: 1.1rem; font-weight: 600; padding-bottom: 0.4rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border-subtle); }
-.wiki-body h3 { font-size: 1.16rem; margin-top: 1.55rem; padding: 0.4rem 0 0.2rem 0.65rem; font-weight: 600; border-left: 3px solid var(--primary); border-top: 1px dashed var(--border-subtle); }
+.wiki-body h3 { font-size: 1.16rem; margin-top: 1.55rem; padding: 0.4rem 0 0.2rem 0.65rem; font-weight: 600; border-left: 3px solid var(--muted); border-top: 1px dashed var(--border-subtle); }
 .wiki-body h4 { font-size: 1.04rem; margin-top: 1.15rem; padding-left: 0.55rem; font-weight: 550; border-left: 2px solid var(--border); }
 .wiki-body hr + h2,
 .wiki-body hr + h3 { border-top: none; margin-top: 0.85rem; padding-top: 0.25rem; }
@@ -573,19 +573,26 @@ strong, b {
 .wiki-body li { margin: 0.52rem 0; line-height: 1.74; }
 .wiki-body li > code:first-child,
 .wiki-body li > strong:first-child > code {
-  color: var(--primary);
-  background: rgba(37, 99, 235, 0.1);
+  color: var(--text-strong);
+  background: var(--surface-2);
+  border: 1px solid var(--code-inline-border);
   font-weight: 600;
-  padding: 0.14rem 0.48rem;
+  padding: 0.1rem 0.44rem;
   border-radius: 5px;
 }
 [data-theme="dark"] .wiki-body li > code:first-child,
 [data-theme="dark"] .wiki-body li > strong:first-child > code {
-  color: #7dd3fc;
-  background: rgba(59, 130, 246, 0.18);
+  color: var(--text-strong);
+  background: var(--code-inline-bg);
+  border-color: var(--code-inline-border);
 }
 
 .wiki-body a { color: var(--primary); text-decoration: none; }
+.wiki-body a code {
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px solid transparent;
+}
 .wiki-body a:hover { text-decoration: underline; }
 
 .code-block-wrap {
@@ -710,14 +717,17 @@ strong, b {
 .param-row:last-child { border-bottom: none; }
 .param-name { font-size: 0.92rem; word-break: break-word; }
 .param-name code {
-  color: var(--primary);
-  background: rgba(37, 99, 235, 0.1);
+  color: var(--text-strong);
+  background: var(--surface-2);
+  border: 1px solid var(--code-inline-border);
   font-weight: 600;
-  padding: 0.14rem 0.48rem;
+  padding: 0.12rem 0.44rem;
+  border-radius: 5px;
 }
 [data-theme="dark"] .param-name code {
-  color: #7dd3fc;
-  background: rgba(59, 130, 246, 0.18);
+  color: var(--text-strong);
+  background: var(--code-inline-bg);
+  border-color: var(--code-inline-border);
 }
 .param-desc { font-size: 0.96rem; line-height: 1.68; color: var(--text); }
 @media (max-width: 680px) {
