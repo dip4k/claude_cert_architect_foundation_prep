@@ -957,13 +957,22 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       els.wikiBody.innerHTML = renderMarkdown(page.content, path, toc);
     }
 
-    const displayToc = toc.length > 18 && toc.some((t) => t.level === 2)
-      ? toc.filter((t) => t.level === 2)
-      : toc;
-    els.wikiTocList.innerHTML = displayToc
+    const simplifyTocLabel = (raw) => {
+      let s = String(raw || "").replace(/`/g, "").trim();
+      s = s.replace(/\s*\([^)]{1,32}\)\s*$/g, "").trim();
+      const sepMatch = s.match(/^(.{6,}?)(?:\s*[:—–]\s+.+)$/);
+      if (sepMatch && !/^(?:D\d+|TS\s*\d+|Scenario\s*\d+|AD\d+)$/i.test(sepMatch[1].trim())) {
+        s = sepMatch[1].trim();
+      }
+      if (s.length > 38) {
+        s = s.slice(0, 36).replace(/\s+\S*$/, "").trim() + "…";
+      }
+      return s;
+    };
+    els.wikiTocList.innerHTML = toc
       .map(
         (t) =>
-          `<li class="toc-h${t.level}"><a href="#${escapeHtml(t.id)}" data-toc-id="${escapeHtml(t.id)}" title="${escapeHtml(t.text)}">${escapeHtml(t.text)}</a></li>`
+          `<li class="toc-h${t.level}"><a href="#${escapeHtml(t.id)}" data-toc-id="${escapeHtml(t.id)}" title="${escapeHtml(t.text)}">${escapeHtml(simplifyTocLabel(t.text))}</a></li>`
       )
       .join("");
 
