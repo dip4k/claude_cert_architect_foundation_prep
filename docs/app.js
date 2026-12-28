@@ -746,6 +746,8 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     }
   }
 
+  const openSidebarSections = new Set();
+
   function renderWikiSidebar() {
     if (!WIKI) return;
     const completed = getCompletedMap();
@@ -753,19 +755,17 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     els.wikiNavTree.innerHTML = "";
     WIKI.sections.forEach((sec) => {
       const isActiveGroup = sec.items.some((it) => it.path === state.currentWikiPath);
+      if (isActiveGroup) openSidebarSections.add(sec.id);
       const details = document.createElement("details");
       details.className = "wiki-nav-group";
-      details.open = isActiveGroup;
+      details.open = openSidebarSections.has(sec.id);
 
       const summary = document.createElement("summary");
       summary.title = sec.title;
       summary.innerHTML = `<span class="tree-chevron" aria-hidden="true">▸</span><span>${escapeHtml(sec.title)}</span>`;
-      summary.addEventListener("click", () => {
-        if (!details.open) {
-          els.wikiNavTree.querySelectorAll(".wiki-nav-group[open]").forEach((other) => {
-            if (other !== details) other.open = false;
-          });
-        }
+      details.addEventListener("toggle", () => {
+        if (details.open) openSidebarSections.add(sec.id);
+        else openSidebarSections.delete(sec.id);
       });
       details.appendChild(summary);
 
@@ -793,6 +793,10 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       details.appendChild(list);
       els.wikiNavTree.appendChild(details);
     });
+    const activeBtn = els.wikiNavTree.querySelector(".wiki-nav-link.active");
+    if (activeBtn) {
+      activeBtn.scrollIntoView({ block: "nearest" });
+    }
   }
 
   function findWikiAnchorTarget(anchor) {
@@ -825,8 +829,10 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     return true;
   }
 
-  function openWikiPage(path, pushHash = true, anchor = "") {
-    if (!WIKI || !WIKI.pages[path]) return;
+  function openWikiPage(rawPath, pushHash = true, anchor = "") {
+    if (!WIKI || !WIKI.pages[rawPath]) return;
+    const page = WIKI.pages[rawPath];
+    const path = page.path || rawPath;
     const isSameLoadedPage =
       state.workspace === "wiki" &&
       state.currentWikiPath === path &&
@@ -848,7 +854,6 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       window.location.hash = `#wiki/${encodeURIComponent(path)}${hashSuffix}`;
     }
 
-    const page = WIKI.pages[path];
     const rawWords = page.kind === "notebook"
       ? (page.cells || []).map((c) => c.source || "").join(" ").trim().split(/\s+/).filter(Boolean).length
       : String(page.content || "").trim().split(/\s+/).filter(Boolean).length;
