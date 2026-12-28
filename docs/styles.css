@@ -1692,3 +1692,28 @@ h1 code, h2 code, h3 code { font-size: 0.84em; padding: 0.06rem 0.3rem; }
 .runner-layout .q-grid {
   grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
 }
+
+/* Distinct, accessible link color inside Study Wiki */
+.wiki-body a {
+  color: #0369a1;
+  text-decoration: underline;
+  text-decoration-color: rgba(3, 105, 161, 0.38);
+  text-underline-offset: 2px;
+}
+.wiki-body a strong {
+  color: inherit;
+}
+.wiki-body a em {
+  color: var(--text);
+}
+.wiki-body a:hover {
+  color: #0284c7;
+  text-decoration-color: currentColor;
+}
+[data-theme="dark"] .wiki-body a {
+  color: #38bdf8;
+  text-decoration-color: rgba(56, 189, 248, 0.42);
+}
+[data-theme="dark"] .wiki-body a:hover {
+  color: #7dd3fc;
+}
