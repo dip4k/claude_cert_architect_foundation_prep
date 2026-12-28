@@ -1,21 +1,33 @@
-# Claude Certified Architect – Foundations (CCAR-F) Practice Repository
+# 🎓 Claude Certified Architect – Foundations (`CCAR-F`)
 
-[![Tests](https://img.shields.io/badge/pytest-247%20passed%20offline-brightgreen)](tests/)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
-[![Package Manager](https://img.shields.io/badge/uv-fast%20sync-purple)](https://astral.sh/uv)
-[![Exam](https://img.shields.io/badge/Claude%20Certified%20Architect-Foundations%20(720%2F1000)-orange)](EXAM_BLUEPRINT.md)
+> **Pass the `CCAR-F` exam with zero local setup.** Browse the interactive Study Wiki, explore all `30` Task Statements and `6` Production Scenarios, and drill **`400` exam-style questions** live on GitHub Pages.
 
-Comprehensive hands-on curriculum and practice repository for the **Claude Certified Architect – Foundations Certification (CCAR-F)** (passing score 720/1000, 60 scenario-based questions, 120 minutes).
+[![Open Study Wiki](https://img.shields.io/badge/Live_Study_Wiki-Interactive-2563eb?style=for-the-badge)](https://dip4k.github.io/claude_cert_architect_foundation_prep/)
+[![Launch Exam Simulator](https://img.shields.io/badge/Exam_Simulator-400_Questions-059669?style=for-the-badge)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#simulator)
+[![Tests](https://img.shields.io/badge/pytest-247_passed_offline-brightgreen?style=for-the-badge)](tests/)
+[![Exam](https://img.shields.io/badge/Passing_Score-720%2F1000-orange?style=for-the-badge)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/EXAM_BLUEPRINT.md)
 
-Features end-to-end production implementations for **100% of the 5 Exam Domains (all 30 Task Statements)**, interactive simulations for the **6 Official Production Scenarios**, and a **250+ test zero-token offline test suite**.
+A hands-on curriculum and practice suite for the **Claude Certified Architect – Foundations (`CCAR-F`)** exam (`720/1,000` passing score, `60` scenario-based questions, `120` minutes), covering **100% of the 5 Exam Domains (30 Task Statements)**, the **6 Official Production Scenarios**, and **250+ zero-token offline tests**.
+
+---
+
+## 🌐 Study Online via GitHub Pages (Recommended)
+
+You do **not** need to clone this repository or read raw Markdown files one by one on GitHub. Everything in this suite is published as an interactive web app:
+
+- **📚 [Open the Interactive Study Wiki](https://dip4k.github.io/claude_cert_architect_foundation_prep/)** — Read domain guides, scenario walkthroughs, Mermaid architecture diagrams, full-text search (`Ctrl+K` or `/`), and per-page **`📝 My Notes`** saved in your browser.
+- **📝 [Launch the 400-Item Exam Simulator](https://dip4k.github.io/claude_cert_architect_foundation_prep/#simulator)** — Practice in **Timed Exam Mode** or **Study / Practice Mode** with instant rationales, `720` scaled scoring, and domain drills.
+- **📘 [Jump Straight to One-Doc Master Notes](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/CCAR-F-One-Doc-Master-Notes.md)** — Want all `5` domains, `30` task statements, and `6` production scenarios in one plain-English document? Start here.
+
+---
 
 ## ⚡ Quick Start & Refreshers
 
 | Track | Start Here | Next Step |
 | :--- | :--- | :--- |
-| **⚡ Exam-Week Refresh** | [One-Doc Master Notes](CCAR-F-One-Doc-Master-Notes.md) | [Quick-Reference Cheat Sheet](QUICK_REFERENCE.md) → [Pre-Exam Rapid Refresher](PRE_EXAM_REFRESHER.md) |
-| **🎯 Scenario Mastery** | [Master Scenario Practice (`60` Qs)](scenarios/MASTER_SCENARIO_PRACTICE.md) | [Exam Distractors Playbook](EXAM_DISTRACTORS_PLAYBOOK.md) → [Complete Exam Refresher](EXAM_REFRESHER.md) |
-| **📝 Timed Simulator** | [Start Exam Simulator →](#simulator) (`400` items) | Run `python -m http.server 8002 --directory docs` locally ([docs/README.md](./docs/README.md)) |
+| **⚡ Exam-Week Refresh** | [One-Doc Master Notes (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/CCAR-F-One-Doc-Master-Notes.md) | [Quick-Reference (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/QUICK_REFERENCE.md) → [Pre-Exam Rapid Refresher (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/PRE_EXAM_REFRESHER.md) |
+| **🎯 Scenario Mastery** | [Master Scenario Practice (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/scenarios%2FMASTER_SCENARIO_PRACTICE.md) | [Exam Distractors Playbook (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/EXAM_DISTRACTORS_PLAYBOOK.md) → [Complete Exam Refresher (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/EXAM_REFRESHER.md) |
+| **📝 Timed Simulator** | [**Open Exam Simulator (`400` items) →**](https://dip4k.github.io/claude_cert_architect_foundation_prep/#simulator) | Or run `python -m http.server 8002 --directory docs` locally ([docs/README.md](./docs/README.md)) |
 
 ---
 
@@ -86,7 +98,7 @@ flowchart TD
     CCAR --> Workflows
 ```
 
-### [Domain 1: Agentic Architecture & Orchestration (27%)](domain1/README.md) · [Deep Dive Concepts](domain1/KEY_CONCEPTS.md)
+### [Domain 1: Agentic Architecture & Orchestration (27%) (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/domain1%2FREADME.md) · [Deep Dive Concepts (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/domain1%2FKEY_CONCEPTS.md)
 
 | Task Statement | Topic | Architectural Pattern | Notebook & Code |
 | :--- | :--- | :--- | :--- |
@@ -98,7 +110,7 @@ flowchart TD
 | **TS 1.6** | Task Decomposition | Two-pass prompt chaining (file-level + integration) to prevent attention dilution | [Notebook](domain1/ts_1_6_task_decomposition/ts_1_6_task_decomposition.ipynb) · [`main.py`](domain1/ts_1_6_task_decomposition/main.py) |
 | **TS 1.7** | Session Management | `--resume`, `fork_session` branching; injecting summaries over stale sessions | [Notebook](domain1/ts_1_7_session_management/ts_1_7_session_management.ipynb) · [`main.py`](domain1/ts_1_7_session_management/main.py) |
 
-### [Domain 2: Tool Design & MCP Integration (18%)](domain2/README.md) · [Deep Dive Concepts](domain2/KEY_CONCEPTS.md)
+### [Domain 2: Tool Design & MCP Integration (18%) (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/domain2%2FREADME.md) · [Deep Dive Concepts (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/domain2%2FKEY_CONCEPTS.md)
 | Task Statement | Topic | Architectural Pattern | Notebook & Code |
 | :--- | :--- | :--- | :--- |
 | **TS 2.1** | Tool Interfaces | Differentiated descriptions, explicit input formats, and boundary constraints | [Notebook](domain2/ts_2_1_tool_interface_design/ts_2_1_tool_interface_design.ipynb) · [`main.py`](domain2/ts_2_1_tool_interface_design/main.py) |
@@ -107,7 +119,7 @@ flowchart TD
 | **TS 2.4** | MCP Server Integration | `.mcp.json` scoping with `${ENV_VAR}` expansion; read-only MCP Resources | [Notebook](domain2/ts_2_4_mcp_server_integration/ts_2_4_mcp_server_integration.ipynb) · [`main.py`](domain2/ts_2_4_mcp_server_integration/main.py) |
 | **TS 2.5** | Built-in Tools Selection | Progressive discovery: `Glob` → `Grep` → `Read`; `Edit` collision fallback to `Read + Write` | [Notebook](domain2/ts_2_5_builtin_tools_usage/ts_2_5_builtin_tools_usage.ipynb) · [`main.py`](domain2/ts_2_5_builtin_tools_usage/main.py) |
 
-### [Domain 3: Claude Code Configuration & Workflows (20%)](domain3/README.md) · [Deep Dive Concepts](domain3/KEY_CONCEPTS.md)
+### [Domain 3: Claude Code Configuration & Workflows (20%) (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/domain3%2FREADME.md) · [Deep Dive Concepts (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/domain3%2FKEY_CONCEPTS.md)
 | Task Statement | Topic | Architectural Pattern | Notebook & Code |
 | :--- | :--- | :--- | :--- |
 | **TS 3.1** | CLAUDE.md Hierarchy | User (`~/.claude/`) → Project (`.claude/`) → Directory scoping; `@import` modularity | [Notebook](domain3/ts_3_1_claude_code_workflows/ts_3_1_claude_code_workflows.ipynb) · [`main.py`](domain3/ts_3_1_claude_code_workflows/main.py) |
@@ -117,7 +129,7 @@ flowchart TD
 | **TS 3.5** | Iterative Refinement | Test-driven iteration, 2–3 I/O examples, and the Interview Pattern for ambiguity | [Notebook](domain3/ts_3_5_iterative_refinement_interview/ts_3_5_iterative_refinement_interview.ipynb) · [`main.py`](domain3/ts_3_5_iterative_refinement_interview/main.py) |
 | **TS 3.6** | CI/CD Automation | Non-interactive `-p` / `--print`, `--output-format json`, independent review sessions | [Notebook](domain3/ts_3_6_cicd_pipeline_automation/ts_3_6_cicd_pipeline_automation.ipynb) · [`main.py`](domain3/ts_3_6_cicd_pipeline_automation/main.py) |
 
-### [Domain 4: Prompt Engineering & Structured Output (20%)](domain4/README.md) · [Deep Dive Concepts](domain4/KEY_CONCEPTS.md)
+### [Domain 4: Prompt Engineering & Structured Output (20%) (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/domain4%2FREADME.md) · [Deep Dive Concepts (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/domain4%2FKEY_CONCEPTS.md)
 | Task Statement | Topic | Architectural Pattern | Notebook & Code |
 | :--- | :--- | :--- | :--- |
 | **TS 4.1** | Explicit Criteria | Concrete categorical rubrics with negative boundaries to minimize false positives | [Notebook](domain4/ts_4_1_explicit_criteria_classification/ts_4_1_explicit_criteria_classification.ipynb) · [`main.py`](domain4/ts_4_1_explicit_criteria_classification/main.py) |
@@ -127,7 +139,7 @@ flowchart TD
 | **TS 4.5** | Message Batches API | 50% discount for 24h non-blocking jobs; `custom_id` tracking; never for blocking CI | [Notebook](domain4/ts_4_5_message_batches_api/ts_4_5_message_batches_api.ipynb) · [`main.py`](domain4/ts_4_5_message_batches_api/main.py) |
 | **TS 4.6** | Multi-Pass Review | Independent review instances; Pass 1 file-level correctness, Pass 2 cross-file integration | [Notebook](domain4/ts_4_6_multi_pass_review/ts_4_6_multi_pass_review.ipynb) · [`main.py`](domain4/ts_4_6_multi_pass_review/main.py) |
 
-### [Domain 5: Context Management & Reliability (15%)](domain5/README.md) · [Deep Dive Concepts](domain5/KEY_CONCEPTS.md)
+### [Domain 5: Context Management & Reliability (15%) (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/domain5%2FREADME.md) · [Deep Dive Concepts (Wiki)](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/domain5%2FKEY_CONCEPTS.md)
 | Task Statement | Topic | Architectural Pattern | Notebook & Code |
 | :--- | :--- | :--- | :--- |
 | **TS 5.1** | Context Preservation | Immutable "Case Facts" block outside summarized history; aggressive tool output trimming | [Notebook](domain5/ts_5_1_context_preservation/ts_5_1_context_preservation.ipynb) · [`main.py`](domain5/ts_5_1_context_preservation/main.py) |
@@ -143,7 +155,7 @@ flowchart TD
 
 On the CCAR-F certification exam, **4 out of these 6 production scenarios are chosen at random**, anchoring the majority of scenario questions.
 
-👉 **Master Study Engine**: See [**`scenarios/MASTER_SCENARIO_PRACTICE.md`**](scenarios/MASTER_SCENARIO_PRACTICE.md) for the consolidated 6-scenario comparative matrix, decision trees, trade-offs, and complete 60-question authentic diagnostic practice exam.
+👉 **Master Study Engine**: See [**`Master Scenario Practice` (Wiki)**](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/scenarios%2FMASTER_SCENARIO_PRACTICE.md) for the consolidated 6-scenario comparative matrix, decision trees, trade-offs, and complete 60-question authentic diagnostic practice exam.
 
 | Scenario | Primary Domains & Task Statements | Core Architectural Patterns & SLAs | Quick Links |
 | :--- | :--- | :--- | :--- |
@@ -158,12 +170,25 @@ On the CCAR-F certification exam, **4 out of these 6 production scenarios are ch
 
 ## 📚 Master Study & Exam Preparation References
 
-- 📋 [**Exam Blueprint (`EXAM_BLUEPRINT.md`)**](EXAM_BLUEPRINT.md): 5-domain syllabus, exam weighting, and 30 task statements matrix.
-- 📘 [**One-Doc Master Notes (`CCAR-F-One-Doc-Master-Notes.md`)**](CCAR-F-One-Doc-Master-Notes.md): All 5 domains, 30 task statements, and 6 production scenarios in one simplified sheet.
-- ⚡ [**Quick-Reference Cheat Sheet (`QUICK_REFERENCE.md`)**](QUICK_REFERENCE.md): One-page high-yield reference for D1–D5 patterns, `tool_choice` rules, MCP errors, and scenario SLAs.
-- ⏱️ [**Pre-Exam Rapid Refresher (`PRE_EXAM_REFRESHER.md`)**](PRE_EXAM_REFRESHER.md): Focused 15–30 minute exam-day warm-up, symptom-to-architecture table, and 3-pass pacing strategy.
-- 🎓 [**Complete Exam Refresher (`EXAM_REFRESHER.md`)**](EXAM_REFRESHER.md): The 27 Golden Architectural Rules, deep-dive specs, and domain decision matrices.
-- 🚫 [**Exam Distractors Playbook (`EXAM_DISTRACTORS_PLAYBOOK.md`)**](EXAM_DISTRACTORS_PLAYBOOK.md): Red-flag phrases and fast distractor elimination patterns.
-- 🎯 [**Master Scenario Practice (`scenarios/MASTER_SCENARIO_PRACTICE.md`)**](scenarios/MASTER_SCENARIO_PRACTICE.md): 6-scenario decision trees, trade-offs, and 60-question diagnostic exam.
-- 📖 [**Official Scenarios Guide (`scenarios/README.md`)**](scenarios/README.md): Deep-dive walkthrough of the 6 production scenarios.
-- 🛡️ [**Execution Policy (`EXECUTION_POLICY.md`)**](EXECUTION_POLICY.md): Detailed API safety and zero-token testing standards.
+- 📋 [**Exam Blueprint (Wiki)**](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/EXAM_BLUEPRINT.md): 5-domain syllabus, exam weighting, and 30 task statements matrix.
+- 📘 [**One-Doc Master Notes (Wiki)**](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/CCAR-F-One-Doc-Master-Notes.md): All 5 domains, 30 task statements, and 6 production scenarios in one simplified sheet.
+- ⚡ [**Quick-Reference Cheat Sheet (Wiki)**](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/QUICK_REFERENCE.md): One-page high-yield reference for D1–D5 patterns, `tool_choice` rules, MCP errors, and scenario SLAs.
+- ⏱️ [**Pre-Exam Rapid Refresher (Wiki)**](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/PRE_EXAM_REFRESHER.md): Focused 15–30 minute exam-day warm-up, symptom-to-architecture table, and 3-pass pacing strategy.
+- 🎓 [**Complete Exam Refresher (Wiki)**](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/EXAM_REFRESHER.md): The 27 Golden Architectural Rules, deep-dive specs, and domain decision matrices.
+- 🚫 [**Exam Distractors Playbook (Wiki)**](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/EXAM_DISTRACTORS_PLAYBOOK.md): Red-flag phrases and fast distractor elimination patterns.
+- 🎯 [**Master Scenario Practice (Wiki)**](https://dip4k.github.io/claude_cert_architect_foundation_prep/#wiki/scenarios%2FMASTER_SCENARIO_PRACTICE.md): 6-scenario decision trees, trade-offs, and 60-question diagnostic exam.
+- 📖 [**Official Scenarios Guide (`scenarios/README.md`)**](./scenarios/README.md): Deep-dive walkthrough of the 6 production scenarios.
+- 🛡️ [**Execution Policy (`EXECUTION_POLICY.md`)**](./EXECUTION_POLICY.md): Detailed API safety and zero-token testing standards.
+
+---
+
+## 🎓 Other Claude Certification Prep Suites
+
+Preparing for another Claude certification track? Each companion course includes its own Study Wiki and interactive Exam Simulator on GitHub Pages:
+
+| Certification Track | Focus | Live GitHub Pages (Wiki & Simulator) | Source Repo |
+| :--- | :--- | :--- | :--- |
+| **Claude Certified Architect – Foundations (`CCAR-F`)** | Systems architecture, 5 exam domains, 6 production scenarios (`400` items) *(this repo)* | [Open `CCAR-F` Wiki & Simulator](https://dip4k.github.io/claude_cert_architect_foundation_prep/) | [`dip4k/claude_cert_architect_foundation_prep`](https://github.com/dip4k/claude_cert_architect_foundation_prep) |
+| **Claude Certified Developer – Foundations (`CCDV-F`)** | Core API, agents, Claude Code, evals, security, MCP (`627` items) | [Open `CCDV-F` Wiki & Simulator](https://dip4k.github.io/claude_cert_developer_foundation_prep/) | [`dip4k/claude_cert_developer_foundation_prep`](https://github.com/dip4k/claude_cert_developer_foundation_prep) |
+| **Claude Certified Developer – Professional (`CCDV-P`)** | Production integration, OpenTelemetry, Zero Data Retention (`ZDR`), guardrails, fleet ops (`312` items) | [Open `CCDV-P` Wiki & Simulator](https://dip4k.github.io/claude_cert_developer_professional_prep/) | [`dip4k/claude_cert_developer_professional_prep`](https://github.com/dip4k/claude_cert_developer_professional_prep) |
+| **Claude Certified Architect – Professional (`CCAR-P`)** | Enterprise design, cloud residency, governance, Architecture Decision Records (`ADR`s) (`310` items) | [Open `CCAR-P` Wiki & Simulator](https://dip4k.github.io/claude_cert_architect_professional_prep/) | [`dip4k/claude_cert_architect_professional_prep`](https://github.com/dip4k/claude_cert_architect_professional_prep) |
