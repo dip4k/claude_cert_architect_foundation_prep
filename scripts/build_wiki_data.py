@@ -184,7 +184,8 @@ def build_wiki_data() -> dict[str, Any]:
                     "cells": parsed["cells"],
                 }
             else:
-                md_text = path.read_text(encoding="utf-8")
+                src_path = (DOCS_DIR / "WIKI-HOME.md") if rel == "README.md" and (DOCS_DIR / "WIKI-HOME.md").exists() else path
+                md_text = src_path.read_text(encoding="utf-8")
                 raw_title = _extract_md_title(md_text, path.stem)
                 sidebar_title = _friendly_sidebar_title(rel, raw_title, path)
                 page_obj = {
