@@ -1717,3 +1717,27 @@ h1 code, h2 code, h3 code { font-size: 0.84em; padding: 0.06rem 0.3rem; }
 [data-theme="dark"] .wiki-body a:hover {
   color: #7dd3fc;
 }
+
+/* Clean non-slanted emphasis for readability */
+.wiki-body em {
+  font-style: normal;
+  font-weight: 550;
+  color: var(--text-strong);
+}
+.wiki-body a em {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* Clean indented sub-items without redundant bullet dots */
+.wiki-body .sub-items {
+  margin: 0.45rem 0 0.25rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--border);
+  display: grid;
+  gap: 0.35rem;
+}
+.wiki-body .sub-item {
+  line-height: 1.65;
+}

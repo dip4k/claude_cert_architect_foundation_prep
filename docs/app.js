@@ -3,11 +3,11 @@
 
   const DATA = window.CCDVF_EXAMS_DATA;
   const WIKI = window.CCDVF_WIKI_DATA;
-  const STORAGE_SESSION_KEY = "ccdvf_active_session_v1";
-  const STORAGE_HISTORY_KEY = "ccdvf_attempt_history_v1";
-  const STORAGE_THEME_KEY = "ccdvf_theme_v1";
-  const STORAGE_SIDEBAR_KEY = "ccdvf_sidebar_collapsed_v1";
-  const STORAGE_COMPLETED_KEY = "ccdvf_completed_pages_v1";
+  const STORAGE_SESSION_KEY = "ccarf_active_session_v1";
+  const STORAGE_HISTORY_KEY = "ccarf_attempt_history_v1";
+  const STORAGE_THEME_KEY = "ccarf_theme_v1";
+  const STORAGE_SIDEBAR_KEY = "ccarf_sidebar_collapsed_v1";
+  const STORAGE_COMPLETED_KEY = "ccarf_completed_pages_v1";
   const STORAGE_WIKI_NOTES_KEY = "ccarf_wiki_notes_v1";
   const MASTER_NOTES_PATH = "CCAR-F-One-Doc-Master-Notes.md";
 
@@ -384,26 +384,45 @@
 
       if (/^[-*]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
         const ordered = /^\d+\.\s+/.test(trimmed);
+        const startMatch = ordered ? trimmed.match(/^(\d+)\.\s+/) : null;
+        const startNum = startMatch ? Number(startMatch[1]) : 1;
         const tag = ordered ? "ol" : "ul";
         const rawItems = [];
         while (
           i < lines.length &&
           (ordered ? /^\d+\.\s+/.test(lines[i].trim()) : /^[-*]\s+/.test(lines[i].trim()))
         ) {
-          rawItems.push(lines[i].trim().replace(ordered ? /^\d+\.\s+/ : /^[-*]\s+/, ""));
+          const itemText = lines[i].trim().replace(ordered ? /^\d+\.\s+/ : /^[-*]\s+/, "");
+          const subBullets = [];
           i += 1;
+          while (i < lines.length && (/^\s{2,}[-*]\s+/.test(lines[i]) || (!lines[i].trim() && i + 1 < lines.length && /^\s{2,}[-*]\s+/.test(lines[i + 1])))) {
+            if (lines[i].trim()) {
+              subBullets.push(lines[i].trim().replace(/^[-*]\s+/, ""));
+            }
+            i += 1;
+          }
+          rawItems.push({ text: itemText, subBullets });
         }
         const paramPattern = /^(?:\*\*`([^`]+)`(?::)?\*\*|`([^`]+)`)(?::)?\s+(.+)$/;
-        if (!ordered && rawItems.length >= 2 && rawItems.every((it) => paramPattern.test(it))) {
+        if (!ordered && rawItems.length >= 2 && rawItems.every((it) => !it.subBullets.length && paramPattern.test(it.text))) {
           const rows = rawItems.map((it) => {
-            const m = it.match(paramPattern);
+            const m = it.text.match(paramPattern);
             const term = m[1] || m[2];
             const desc = m[3];
             return `<div class="param-row"><div class="param-name"><code>${escapeHtml(term)}</code></div><div class="param-desc">${renderInline(desc, basePath)}</div></div>`;
           });
           html.push(`<div class="param-list">${rows.join("")}</div>`);
         } else {
-          html.push(`<${tag}>${rawItems.map((it) => `<li>${renderInline(it, basePath)}</li>`).join("")}</${tag}>`);
+          const startAttr = ordered && startNum !== 1 ? ` start="${startNum}"` : "";
+          const listHtml = rawItems
+            .map((it) => {
+              const nested = it.subBullets.length
+                ? `<div class="sub-items">${it.subBullets.map((sb) => `<div class="sub-item">${renderInline(sb, basePath)}</div>`).join("")}</div>`
+                : "";
+              return `<li>${renderInline(it.text, basePath)}${nested}</li>`;
+            })
+            .join("");
+          html.push(`<${tag}${startAttr}>${listHtml}</${tag}>`);
         }
         continue;
       }
