@@ -1228,6 +1228,12 @@ strong, b {
   overflow-x: hidden;
 }
 
+.wiki-content-wrap > .wiki-toc-card {
+  position: sticky;
+  top: 70px;
+  max-height: calc(100vh - 88px);
+}
+
 .wiki-toc-card h4 { margin: 0 0 0.55rem; font-size: 0.82rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .wiki-toc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.36rem; }
 .wiki-toc-list a { font-size: 0.85rem; color: var(--muted); text-decoration: none; display: block; line-height: 1.42; padding-left: 0.55rem; border-left: 2px solid transparent; overflow-wrap: break-word; word-break: normal; }
