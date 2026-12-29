@@ -888,8 +888,14 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       els.wikiNavTree.appendChild(details);
     });
     const activeBtn = els.wikiNavTree.querySelector(".wiki-nav-link.active");
-    if (activeBtn) {
-      activeBtn.scrollIntoView({ block: "nearest" });
+    if (activeBtn && els.wikiSidebar) {
+      const cRect = els.wikiSidebar.getBoundingClientRect();
+      const elRect = activeBtn.getBoundingClientRect();
+      if (elRect.top < cRect.top + 8) {
+        els.wikiSidebar.scrollTop -= cRect.top - elRect.top + 12;
+      } else if (elRect.bottom > cRect.bottom - 8) {
+        els.wikiSidebar.scrollTop += elRect.bottom - cRect.bottom + 12;
+      }
     }
   }
 
@@ -2023,7 +2029,15 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       els.wikiTocList.querySelectorAll("a[data-toc-id]").forEach((a) => {
         const isActive = a.dataset.tocId === activeId;
         a.classList.toggle("toc-active", isActive);
-        if (isActive) a.scrollIntoView({ block: "nearest" });
+        if (isActive && els.wikiTocCard) {
+          const cRect = els.wikiTocCard.getBoundingClientRect();
+          const elRect = a.getBoundingClientRect();
+          if (elRect.top < cRect.top + 16) {
+            els.wikiTocCard.scrollTop -= cRect.top - elRect.top + 20;
+          } else if (elRect.bottom > cRect.bottom - 16) {
+            els.wikiTocCard.scrollTop += elRect.bottom - cRect.bottom + 20;
+          }
+        }
       });
     }
     window.addEventListener("scroll", () => {
