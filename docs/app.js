@@ -413,13 +413,67 @@
           });
           html.push(`<div class="param-list">${rows.join("")}</div>`);
         } else {
+          const classifySubItem = (raw) => {
+            const m = String(raw || "").match(/^\*\*([^*]+?):\*\*/);
+            if (!m) return null;
+            const label = m[1].trim().toLowerCase();
+            if (label === "likely cause" || label === "cause" || label === "root cause") {
+              return { cls: "sub-cause", icon: "🔎" };
+            }
+            if (label === "evidence to inspect" || label === "evidence") {
+              return { cls: "sub-evidence", icon: "📋" };
+            }
+            if (label === "correct diagnosis" || label === "diagnosis") {
+              return { cls: "sub-diagnosis", icon: "🩺" };
+            }
+            if (label === "recommended fix" || label === "fix" || label === "exact fix" || label === "diagnosis and fix") {
+              return { cls: "sub-fix", icon: "✅" };
+            }
+            if (label === "exam trap" || label === "warning" || label === "pitfall") {
+              return { cls: "sub-trap", icon: "⚠️" };
+            }
+            if (/^[a-e]\s+is\s+(wrong|incorrect)\b/.test(label)) {
+              return { cls: "sub-wrong", icon: "❌" };
+            }
+            return null;
+          };
+          const classifyRecallItem = (raw) => {
+            const m = String(raw || "").match(/^\*\*([^*]+?):\*\*/);
+            if (!m) return null;
+            const label = m[1].trim().toLowerCase();
+            if (/^flashcard\b/.test(label)) return { cls: "recall-flashcard", icon: "🃏" };
+            if (/^scenario prompt\b/.test(label)) return { cls: "recall-scenario", icon: "🎯" };
+            if (/^teach-back prompt\b/.test(label)) return { cls: "recall-teach", icon: "🗣️" };
+            if (/^debug prompt\b/.test(label)) return { cls: "recall-debug", icon: "🐞" };
+            if (/^active recall\b/.test(label)) return { cls: "recall-flashcard", icon: "🧠" };
+            if (/\bdrill\b/.test(label)) return { cls: "recall-scenario", icon: "🛠️" };
+            if (/^answer\s+\d+\b/.test(label)) return { cls: "recall-answer", icon: "✅" };
+            return null;
+          };
           const startAttr = ordered && startNum !== 1 ? ` start="${startNum}"` : "";
           const listHtml = rawItems
             .map((it) => {
+              const metaList = it.subBullets.map((sb) => classifySubItem(sb));
+              const isFailureCard = metaList.some((m) => m && m.cls !== "sub-wrong");
+              const recallMeta = !isFailureCard ? classifyRecallItem(it.text) : null;
               const nested = it.subBullets.length
-                ? `<div class="sub-items">${it.subBullets.map((sb) => `<div class="sub-item">${renderInline(sb, basePath)}</div>`).join("")}</div>`
+                ? `<div class="sub-items${isFailureCard ? " fm-sub-items" : ""}">${it.subBullets
+                    .map((sb, idx) => {
+                      const meta = metaList[idx];
+                      if (meta) {
+                        return `<div class="sub-item sub-tagged ${meta.cls}"><span class="sub-icon" aria-hidden="true">${meta.icon}</span><div class="sub-content">${renderInline(sb, basePath)}</div></div>`;
+                      }
+                      return `<div class="sub-item">${renderInline(sb, basePath)}</div>`;
+                    })
+                    .join("")}</div>`
                 : "";
-              return `<li>${renderInline(it.text, basePath)}${nested}</li>`;
+              if (recallMeta) {
+                return `<li class="recall-card ${recallMeta.cls}"><span class="recall-icon" aria-hidden="true">${recallMeta.icon}</span><div class="recall-content">${renderInline(it.text, basePath)}${nested}</div></li>`;
+              }
+              const leadIcon = isFailureCard && !/^\s*[\u{1F300}-\u{1FAFF}⚠️❌✅]/u.test(it.text)
+                ? '<span class="fm-lead-icon" aria-hidden="true">🚨</span>'
+                : "";
+              return `<li${isFailureCard ? ' class="fm-card"' : ""}>${leadIcon}${renderInline(it.text, basePath)}${nested}</li>`;
             })
             .join("");
           html.push(`<${tag}${startAttr}>${listHtml}</${tag}>`);
@@ -748,6 +802,43 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
 
   const openSidebarSections = new Set();
 
+  const SECTION_ICONS = {
+    overview: "🧭",
+    domains: "📘",
+    scenarios: "🧪",
+    diagnostics: "⚡",
+    cheatsheets: "⚡",
+    notebooks: "📓",
+    labs: "🛠️",
+    capstone: "🛠️",
+  };
+
+  const DOMAIN_ICONS = {
+    D1: "🤖",
+    D2: "🌐",
+    D3: "💻",
+    D4: "🧪",
+    D5: "💰",
+    D6: "✍️",
+    D7: "🔒",
+    D8: "🛠️",
+  };
+
+  function getNavItemIcon(item) {
+    const match = /\b(D[1-8])\b/.exec(item.title || "");
+    if (match && DOMAIN_ICONS[match[1]]) return DOMAIN_ICONS[match[1]];
+    if (item.path === "README.md") return "🏠";
+    if (item.path === "LEARNING-ACTION-PLAN.md") return "🗺️";
+    if ((item.path || "").includes("One-Doc-Master-Notes")) return "📘";
+    if ((item.path || "").includes("Exam-Blueprint")) return "📋";
+    if ((item.path || "").includes("Delta")) return "🔄";
+    if ((item.path || "").includes("Coverage-Matrix")) return "📊";
+    if ((item.path || "").includes("Error-Notebook")) return "⚠️";
+    if (item.kind === "notebook") return "📓";
+    if (item.kind === "python") return "🐍";
+    return "";
+  }
+
   function renderWikiSidebar() {
     if (!WIKI) return;
     const completed = getCompletedMap();
@@ -760,9 +851,10 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       details.className = "wiki-nav-group";
       details.open = openSidebarSections.has(sec.id);
 
+      const secIcon = SECTION_ICONS[sec.id] || "📄";
       const summary = document.createElement("summary");
       summary.title = sec.title;
-      summary.innerHTML = `<span class="tree-chevron" aria-hidden="true">▸</span><span>${escapeHtml(sec.title)}</span>`;
+      summary.innerHTML = `<span class="tree-chevron" aria-hidden="true">▸</span><span class="nav-sec-icon" aria-hidden="true">${secIcon}</span><span>${escapeHtml(sec.title)}</span>`;
       details.addEventListener("toggle", () => {
         if (details.open) openSidebarSections.add(sec.id);
         else openSidebarSections.delete(sec.id);
@@ -777,13 +869,15 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         btn.className = `wiki-nav-link${item.path === state.currentWikiPath ? " active" : ""}`;
         btn.title = item.title;
         const doneMark = completed[item.path] ? '<span class="nav-done-mark" title="Completed">✓</span>' : "";
+        const itemIcon = getNavItemIcon(item);
+        const iconHtml = itemIcon ? `<span class="nav-item-icon" aria-hidden="true">${itemIcon}</span>` : "";
         const pill =
           item.kind === "notebook"
-            ? '<span class="nb-pill">.ipynb</span>'
+            ? '<span class="nb-pill">📓 .ipynb</span>'
             : item.kind === "python"
-            ? '<span class="nb-pill py-pill">.py</span>'
+            ? '<span class="nb-pill py-pill">🐍 .py</span>'
             : "";
-        btn.innerHTML = `<span class="tree-label">${doneMark}${escapeHtml(item.title)}</span>${pill}`;
+        btn.innerHTML = `<span class="tree-label">${doneMark}${iconHtml}${escapeHtml(item.title)}</span>${pill}`;
         btn.addEventListener("click", () => {
           openWikiPage(item.path);
           setMobileSidebarOpen(false);
@@ -1135,22 +1229,25 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
   function colorizeMermaidSvgs(nodes, isDark) {
     const palettes = isDark
       ? {
-          sec:  { fill: "#3b1820", stroke: "#f87171", text: "#ffe4e6" },
-          eval: { fill: "#133128", stroke: "#34d399", text: "#d1fae5" },
-          tool: { fill: "#2a1f42", stroke: "#a78bfa", text: "#ede9fe" },
-          ops:  { fill: "#143038", stroke: "#22d3ee", text: "#cffafe" },
-          warn: { fill: "#382810", stroke: "#fbbf24", text: "#fef3c7" },
-          core: { fill: "#1a2e4c", stroke: "#60a5fa", text: "#dbeafe" },
+          sec:  { fill: "#3b1522", stroke: "#fb7185", text: "#fff1f2" },
+          eval: { fill: "#0f2e26", stroke: "#34d399", text: "#ecfdf5" },
+          tool: { fill: "#261b45", stroke: "#a78bfa", text: "#f5f3ff" },
+          ops:  { fill: "#0f293d", stroke: "#38bdf8", text: "#f0f9ff" },
+          warn: { fill: "#38250b", stroke: "#fbbf24", text: "#fffbeb" },
+          core: { fill: "#17254a", stroke: "#60a5fa", text: "#eff6ff" },
         }
       : {
-          sec:  { fill: "#fee2e2", stroke: "#dc2626", text: "#7f1d1d" },
-          eval: { fill: "#d1fae5", stroke: "#059669", text: "#064e3b" },
-          tool: { fill: "#ede9fe", stroke: "#7c3aed", text: "#4c1d95" },
-          ops:  { fill: "#cffafe", stroke: "#0891b2", text: "#164e63" },
-          warn: { fill: "#fef3c7", stroke: "#d97706", text: "#78350f" },
-          core: { fill: "#dbeafe", stroke: "#2563eb", text: "#1e3a8a" },
+          sec:  { fill: "#fef2f2", stroke: "#b91c1c", text: "#450a0a" },
+          eval: { fill: "#ecfdf5", stroke: "#047857", text: "#022c22" },
+          tool: { fill: "#f5f3ff", stroke: "#6d28d9", text: "#2e1065" },
+          ops:  { fill: "#f0f9ff", stroke: "#0369a1", text: "#082f49" },
+          warn: { fill: "#fffbeb", stroke: "#b45309", text: "#451a03" },
+          core: { fill: "#eff6ff", stroke: "#1d4ed8", text: "#172554" },
         };
 
+    const edgeText = isDark ? "#f1f5f9" : "#0f172a";
+    const edgeBg = isDark ? "#12192b" : "#ffffff";
+    const arrowColor = isDark ? "#94a3b8" : "#334155";
     const fallbackOrder = ["core", "eval", "tool", "ops", "warn"];
     nodes.forEach((container) => {
       const nodeEls = container.querySelectorAll("g.node");
@@ -1166,12 +1263,27 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         g.querySelectorAll("rect, polygon, circle, ellipse, path").forEach((shape) => {
           shape.style.fill = pal.fill;
           shape.style.stroke = pal.stroke;
-          shape.style.strokeWidth = "1.75px";
+          shape.style.strokeWidth = "2px";
         });
         g.querySelectorAll("text, tspan, span, p, div").forEach((txt) => {
           txt.style.color = pal.text;
           txt.style.fill = pal.text;
         });
+      });
+      container.querySelectorAll(".edgeLabel, .edgeLabel span, .edgeLabel p, .edgeLabel div").forEach((el) => {
+        el.style.color = edgeText;
+        el.style.fill = edgeText;
+        if (el.classList.contains("edgeLabel")) {
+          el.style.backgroundColor = edgeBg;
+        }
+      });
+      container.querySelectorAll(".edgePath path.path, path.flowchart-link").forEach((p) => {
+        p.style.stroke = arrowColor;
+        p.style.strokeWidth = "1.75px";
+      });
+      container.querySelectorAll("marker path").forEach((m) => {
+        m.style.fill = arrowColor;
+        m.style.stroke = arrowColor;
       });
     });
   }
@@ -1186,34 +1298,39 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
       window.mermaid.initialize({
         startOnLoad: false,
         theme: "base",
+        flowchart: {
+          padding: 20,
+          nodeSpacing: 50,
+          rankSpacing: 55,
+        },
         themeVariables: isDark
           ? {
               darkMode: true,
-              background: "#1e2024",
-              primaryColor: "#1a2e4c",
-              primaryTextColor: "#dbeafe",
+              background: "#12192b",
+              primaryColor: "#17254a",
+              primaryTextColor: "#eff6ff",
               primaryBorderColor: "#60a5fa",
-              clusterBkg: "#161b22",
-              clusterBorder: "#3b4252",
-              titleColor: "#e2e8f0",
+              clusterBkg: "#1a2338",
+              clusterBorder: "#2f3f5e",
+              titleColor: "#f8fafc",
               lineColor: "#94a3b8",
-              edgeLabelBackground: "#1e2024",
+              edgeLabelBackground: "#12192b",
               fontFamily: "Inter, -apple-system, sans-serif",
-              fontSize: "14px",
+              fontSize: "13px",
             }
           : {
               darkMode: false,
               background: "#ffffff",
-              primaryColor: "#dbeafe",
-              primaryTextColor: "#1e3a8a",
-              primaryBorderColor: "#2563eb",
-              clusterBkg: "#f8fafc",
+              primaryColor: "#eff6ff",
+              primaryTextColor: "#172554",
+              primaryBorderColor: "#1d4ed8",
+              clusterBkg: "#f8faff",
               clusterBorder: "#cbd5e1",
               titleColor: "#0f172a",
-              lineColor: "#475569",
+              lineColor: "#334155",
               edgeLabelBackground: "#ffffff",
               fontFamily: "Inter, -apple-system, sans-serif",
-              fontSize: "14px",
+              fontSize: "13px",
             },
       });
       const nodes = Array.from(els.wikiBody.querySelectorAll(".mermaid"));
@@ -2185,17 +2302,6 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
     });
 
     window.addEventListener("hashchange", handleHashRoute);
-
-    const topBtn = document.createElement("button");
-    topBtn.type = "button";
-    topBtn.className = "scroll-top-btn hidden";
-    topBtn.setAttribute("aria-label", "Scroll back to top");
-    topBtn.textContent = "↑ Top";
-    topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-    document.body.appendChild(topBtn);
-    window.addEventListener("scroll", () => {
-      topBtn.classList.toggle("hidden", window.scrollY < 360);
-    }, { passive: true });
   }
 
   initTheme();

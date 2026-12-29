@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261228i" />
+  <link rel="stylesheet" href="./styles.css?v=20261229q" />
 </head>
 <body>
   <header class="topbar">
@@ -79,7 +79,7 @@
           <div id="wikiPager" class="wiki-pager"></div>
         </article>
         <aside id="wikiTocCard" class="wiki-toc-card">
-          <h4>On This Page</h4>
+          <h4>📑 On This Page</h4>
           <ul id="wikiTocList" class="wiki-toc-list"></ul>
         </aside>
       </div>
@@ -101,14 +101,14 @@
           <label class="mode-pill">
             <input type="radio" name="simMode" value="exam" checked />
             <span>
-              <strong>Timed Exam Mode</strong>
+              <strong>⏱️ Timed Exam Mode</strong>
               <small>Countdown timer, answers hidden until submit</small>
             </span>
           </label>
           <label class="mode-pill">
             <input type="radio" name="simMode" value="practice" />
             <span>
-              <strong>Study / Practice Mode</strong>
+              <strong>📖 Study / Practice Mode</strong>
               <small>Instant answer check &amp; detailed explanations</small>
             </span>
           </label>
@@ -131,7 +131,7 @@
 
       <div class="domain-drill-card">
         <div>
-          <h3>Custom Domain Drill</h3>
+          <h3>🎯 Custom Domain Drill</h3>
           <p class="muted">Practice all questions for a specific blueprint domain across the full item pool.</p>
         </div>
         <div class="domain-drill-controls">
@@ -142,7 +142,7 @@
 
       <div id="historySection" class="history-section hidden">
         <div class="history-header">
-          <h3 class="section-title">Recent Attempts (Saved in Browser)</h3>
+          <h3 class="section-title">🕒 Recent Attempts (Saved in Browser)</h3>
           <button id="clearHistoryBtn" class="btn btn-ghost btn-sm" type="button">Clear History</button>
         </div>
         <div id="historyList" class="history-list"></div>
@@ -212,7 +212,7 @@
 
         <aside class="navigator-card">
           <div class="nav-card-header">
-            <h3>Question Map</h3>
+            <h3>🗺️ Question Map</h3>
             <span id="answeredCountLabel" class="muted">0 / 30 answered</span>
           </div>
           <div id="questionGrid" class="q-grid"></div>
@@ -239,7 +239,7 @@
 
       <div class="score-summary-grid">
         <div class="score-card">
-          <span class="score-label">Scaled Score (100–1,000)</span>
+          <span class="score-label">🏆 Scaled Score (100–1,000)</span>
           <div class="score-big">
             <strong id="scaledScoreVal">0</strong>
             <span id="passBadge" class="badge">PASS</span>
@@ -247,25 +247,25 @@
           <small class="muted">Passing benchmark: 720</small>
         </div>
         <div class="score-card">
-          <span class="score-label">Raw Accuracy</span>
+          <span class="score-label">🎯 Raw Accuracy</span>
           <div class="score-big"><strong id="rawScoreVal">0 / 0</strong></div>
           <small id="percentVal" class="muted">0%</small>
         </div>
         <div class="score-card">
-          <span class="score-label">Time Used</span>
+          <span class="score-label">⏱️ Time Used</span>
           <div class="score-big"><strong id="timeUsedVal">0m 00s</strong></div>
           <small id="flaggedSummaryVal" class="muted">0 flagged</small>
         </div>
       </div>
 
       <div class="domain-breakdown-card">
-        <h3>Domain Breakdown</h3>
+        <h3>📊 Domain Breakdown</h3>
         <div id="domainBars" class="domain-bars"></div>
       </div>
 
       <div class="review-section">
         <div class="review-toolbar">
-          <h3>Question-by-Question Review</h3>
+          <h3>🔍 Question-by-Question Review</h3>
           <div class="filter-pills" role="group" aria-label="Filter review items">
             <button class="btn btn-sm btn-secondary filter-btn active" data-filter="all" type="button">All</button>
             <button class="btn btn-sm btn-ghost filter-btn" data-filter="incorrect" type="button">Incorrect Only</button>
@@ -296,9 +296,9 @@
     ↑ Top
   </button>
 
-  <script src="./wiki-data.js?v=20261228i"></script>
-  <script src="./exams-data.js?v=20261228i"></script>
+  <script src="./wiki-data.js?v=20261229q"></script>
+  <script src="./exams-data.js?v=20261229q"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
-  <script src="./app.js?v=20261228i" defer></script>
+  <script src="./app.js?v=20261229q" defer></script>
 </body>
 </html>
