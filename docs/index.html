@@ -22,6 +22,7 @@
         <button id="navNotesBtn" class="btn btn-sm btn-ghost" type="button" title="Open One-Doc Master Notes">📘 Master Notes</button>
         <button id="navWikiBtn" class="btn btn-sm btn-primary" type="button">📚 Study Wiki</button>
         <button id="navSimBtn" class="btn btn-sm btn-ghost" type="button">📝 Exam Simulator</button>
+        <button id="navNotesToggleBtn" class="btn btn-sm btn-ghost" type="button" aria-expanded="false" aria-controls="wikiNotesPanel" title="Toggle Study Notes at any scroll position">🗒 Notes</button>
         <a class="btn btn-sm btn-ghost" href="https://github.com/dip4k/claude_cert_architect_foundation_prep" target="_blank" rel="noopener">↗ GitHub</a>
         <button id="themeToggleBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Toggle color theme">
           🌙 Dark
@@ -65,12 +66,13 @@
               </button>
             </div>
           </div>
-          <section id="wikiNotesPanel" class="wiki-notes-panel hidden" aria-label="Personal study notes for this page">
+          <section id="wikiNotesPanel" class="wiki-notes-panel is-floating hidden" aria-label="Personal study notes for this page">
             <div class="wiki-notes-header">
               <strong>📝 Study Notes for This Page</strong>
               <div class="wiki-notes-meta">
                 <span id="wikiNotesStatus" class="muted">Saved locally in browser</span>
                 <button id="wikiNotesClearBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+                <button id="wikiNotesCloseBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Close notes" title="Close notes">✕</button>
               </div>
             </div>
             <textarea id="wikiNotesInput" rows="4" placeholder="Write key rules, scenario SLAs, or personal reminders for this guide..."></textarea>
@@ -299,6 +301,6 @@
   <script src="./wiki-data.js?v=20261229q"></script>
   <script src="./exams-data.js?v=20261229q"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
-  <script src="./app.js?v=20261229s" defer></script>
+  <script src="./app.js?v=20261229v" defer></script>
 </body>
 </html>

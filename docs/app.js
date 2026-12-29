@@ -31,6 +31,7 @@
     navNotesBtn: document.getElementById("navNotesBtn"),
     navWikiBtn: document.getElementById("navWikiBtn"),
     navSimBtn: document.getElementById("navSimBtn"),
+    navNotesToggleBtn: document.getElementById("navNotesToggleBtn"),
     sidebarToggleBtn: document.getElementById("sidebarToggleBtn"),
     tocToggleBtn: document.getElementById("tocToggleBtn"),
     wikiContentWrap: document.getElementById("wikiContentWrap"),
@@ -49,6 +50,7 @@
     wikiNotesInput: document.getElementById("wikiNotesInput"),
     wikiNotesStatus: document.getElementById("wikiNotesStatus"),
     wikiNotesClearBtn: document.getElementById("wikiNotesClearBtn"),
+    wikiNotesCloseBtn: document.getElementById("wikiNotesCloseBtn"),
     wikiDomainPracticeBtn: document.getElementById("wikiDomainPracticeBtn"),
     wikiBody: document.getElementById("wikiBody"),
     wikiPager: document.getElementById("wikiPager"),
@@ -644,6 +646,10 @@
     if (els.wikiNotesToggleBtn) {
       els.wikiNotesToggleBtn.textContent = hasNotes ? "📝 My Notes •" : "📝 My Notes";
       els.wikiNotesToggleBtn.classList.toggle("has-notes", hasNotes);
+    }
+    if (els.navNotesToggleBtn) {
+      els.navNotesToggleBtn.textContent = hasNotes ? "🗒 Notes •" : "🗒 Notes";
+      els.navNotesToggleBtn.classList.toggle("has-notes", hasNotes);
     }
     if (els.wikiNotesStatus) {
       els.wikiNotesStatus.textContent = hasNotes ? "Saved locally in browser" : "No notes yet for this page";
@@ -2055,11 +2061,28 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         renderWikiSidebar();
       });
     }
-    if (els.wikiNotesToggleBtn && els.wikiNotesPanel) {
-      els.wikiNotesToggleBtn.addEventListener("click", () => {
-        const isHidden = els.wikiNotesPanel.classList.toggle("hidden");
+    const toggleNotesPanel = () => {
+      if (!els.wikiNotesPanel) return;
+      const isHidden = els.wikiNotesPanel.classList.toggle("hidden");
+      if (els.wikiNotesToggleBtn) {
         els.wikiNotesToggleBtn.setAttribute("aria-expanded", String(!isHidden));
-        if (!isHidden && els.wikiNotesInput) els.wikiNotesInput.focus();
+      }
+      if (els.navNotesToggleBtn) {
+        els.navNotesToggleBtn.setAttribute("aria-expanded", String(!isHidden));
+      }
+      if (!isHidden && els.wikiNotesInput) els.wikiNotesInput.focus();
+    };
+    if (els.wikiNotesToggleBtn && els.wikiNotesPanel) {
+      els.wikiNotesToggleBtn.addEventListener("click", toggleNotesPanel);
+    }
+    if (els.navNotesToggleBtn && els.wikiNotesPanel) {
+      els.navNotesToggleBtn.addEventListener("click", toggleNotesPanel);
+    }
+    if (els.wikiNotesCloseBtn && els.wikiNotesPanel) {
+      els.wikiNotesCloseBtn.addEventListener("click", () => {
+        els.wikiNotesPanel.classList.add("hidden");
+        if (els.wikiNotesToggleBtn) els.wikiNotesToggleBtn.setAttribute("aria-expanded", "false");
+        if (els.navNotesToggleBtn) els.navNotesToggleBtn.setAttribute("aria-expanded", "false");
       });
     }
     if (els.wikiNotesInput) {
@@ -2070,6 +2093,10 @@ json.dumps({"ok": _ok, "out": _buf_out.getvalue(), "err": _buf_err.getvalue()})
         if (els.wikiNotesToggleBtn) {
           els.wikiNotesToggleBtn.textContent = hasNotes ? "📝 My Notes •" : "📝 My Notes";
           els.wikiNotesToggleBtn.classList.toggle("has-notes", hasNotes);
+        }
+        if (els.navNotesToggleBtn) {
+          els.navNotesToggleBtn.textContent = hasNotes ? "🗒 Notes •" : "🗒 Notes";
+          els.navNotesToggleBtn.classList.toggle("has-notes", hasNotes);
         }
         if (els.wikiNotesStatus) {
           els.wikiNotesStatus.textContent = hasNotes ? "Saved ✓" : "Cleared";
